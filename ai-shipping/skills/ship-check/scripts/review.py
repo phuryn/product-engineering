@@ -108,10 +108,11 @@ CODEX_BIN_NAME = "codex.exe" if platform.system() == "Windows" else "codex"
 
 # A real round argues its way to its conclusion over paragraphs. Measured on
 # 2026-09-16, a genuine round over a two-commit range came back at 15,292
-# bytes; the 2026-09-08 silent failures were "a sentence or two". 1500 sits far
-# enough below a real round to avoid false alarms and far enough above a
-# preamble to catch the failure this wrapper exists for.
-DEFAULT_MIN_CHARS = 1500
+# bytes; the 2026-09-08 silent failures were "a sentence or two". The first
+# floor, 1500, failed four honest fix-sized rounds of one finding or none, at
+# 1,101 to 1,424 characters (2026-11-20 to 2026-11-30). 800 is an assumption
+# placed below those and still far above a preamble.
+DEFAULT_MIN_CHARS = 800
 
 # An account out of credit answers in a line, which reads as a failed round with no next step.
 # Observed 2026-10-31: a signed-in Grok CLI answered "402 usage balance exhausted".

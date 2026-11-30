@@ -211,13 +211,20 @@ class ShortRoundMessageTests(unittest.TestCase):
             {"type": "item.completed", "item": {"type": "agent_message", "text": "Nothing found."}},
             {"type": "turn.completed"},
         ))
-        args = argparse.Namespace(out=None, min_chars=1500, allow_short=False, timeout=60)
+        args = argparse.Namespace(out=None, min_chars=review.DEFAULT_MIN_CHARS, allow_short=False, timeout=60)
         err = io.StringIO()
         with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), \
                 self.assertRaises(SystemExit) as failed:
             review.finish_codex_round(raw, "", args, 1.0, 0)
         self.assertEqual(failed.exception.code, 2)
         self.assertIn(sentence, " ".join(err.getvalue().split()))
+
+    def test_the_skills_state_the_wrappers_floor(self):
+        """The floor moved from 1,500 to 800 on 2026-11-30; the skills that state it move with it."""
+        stated = f"under {review.DEFAULT_MIN_CHARS:,} characters"
+        for rel in ("ai-shipping/skills/independent-review/SKILL.md",
+                    "agent-teams/skills/delegation/references/codex-manual-review.md"):
+            self.assertIn(stated, (ROOT / rel).read_text(encoding="utf-8"), rel)
 
 
 if __name__ == "__main__":
