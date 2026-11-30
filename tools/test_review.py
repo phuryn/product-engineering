@@ -12,6 +12,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -220,11 +221,13 @@ class ShortRoundMessageTests(unittest.TestCase):
         self.assertIn(sentence, " ".join(err.getvalue().split()))
 
     def test_the_skills_state_the_wrappers_floor(self):
-        """The floor moved from 1,500 to 800 on 2026-11-30; the skills that state it move with it."""
-        stated = f"under {review.DEFAULT_MIN_CHARS:,} characters"
+        """The floor moved from 1,500 to 800 on 2026-11-30; every sentence that states it moves with it."""
         for rel in ("ai-shipping/skills/independent-review/SKILL.md",
+                    "ai-shipping/skills/ship-check/SKILL.md",
                     "agent-teams/skills/delegation/references/codex-manual-review.md"):
-            self.assertIn(stated, (ROOT / rel).read_text(encoding="utf-8"), rel)
+            stated = re.findall(r"(?:under|fewer than) ([\d,]+) characters", (ROOT / rel).read_text(encoding="utf-8"))
+            self.assertTrue(stated, rel)
+            self.assertEqual({int(n.replace(",", "")) for n in stated}, {review.DEFAULT_MIN_CHARS}, rel)
 
 
 if __name__ == "__main__":

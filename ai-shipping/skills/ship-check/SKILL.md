@@ -87,7 +87,7 @@ python <skill dir>/scripts/review.py --brief <scratch>/brief.md --cwd <repo> --s
 
 Use `--reviewer` to select a CLI explicitly. Record the actual reviewer in the packet, why it ran and whatever it could not switch off. Keep the brief, report and Codex's `<out>.events.jsonl` outside the repository. When the wrapper warns about untracked files, keep every file that belongs to the change, including step 2's edits, and step 1's docs as context. For other files, delete only what this session generated. Otherwise gitignore them or ask the owner.
 
-**A failed round leaves the packet waiting.** Exit 2 means failure, including insufficient read evidence, missing Codex events or failed isolation checks. For exit 3, use the qualifying fallback or the printed next reviewer without asking. For a manual round, require successful reads and a report naming what was read. Accept fewer than 1,500 characters only when saved events show commands that printed the subject's content and the report names what was read.
+**A failed round leaves the packet waiting.** Exit 2 means failure, including insufficient read evidence, missing Codex events or failed isolation checks. For exit 3, use the qualifying fallback or the printed next reviewer without asking. For a manual round, require successful reads and a report naming what was read. Accept fewer than 800 characters only when saved events show commands that printed the subject's content and the report names what was read.
 
 #### Compute the subject from releases and the working tree
 
