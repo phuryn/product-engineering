@@ -68,6 +68,7 @@ Those decisions are here.
     - a provider-less surface linking into one that needs Clerk;
     - Clerk's menus opening behind a modal dialog, and a design token that loops through Clerk's own variable;
     - the border colour Clerk fades itself, and the dark logos it leaves black in dark mode;
+    - social buttons that change form when a third provider is switched on;
     - the plan tab that must match the workspace model;
     - the organization profile's navigation, hidden rather than unmounted below its breakpoint;
     - a dashboard feature's slug derived from its name, and a billing patch that moves features to Free;

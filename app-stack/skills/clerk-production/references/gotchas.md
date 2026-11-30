@@ -156,6 +156,16 @@ Clerk paints its resting borders and input rings from `colorBorder` (`colorNeutr
 
 (`2026-11-21`, three live products had passed their kit's edge or hairline token. On their production sign-in pages the social buttons and the email field measured 1.02 to 1.11:1 against the card, and on one the field showed no box at all.)
 
+## Clerk's social buttons change form with the number of providers
+
+With one or two social providers enabled, Clerk draws full-width block buttons (`socialButtonsBlockButton`). From three on, it draws a row of icon buttons (`socialButtonsIconButton`), and a returning visitor's last-used provider stays a block above that row, so one form can show both (observed `2026-11-30`). The form is set by `appearance.layout.socialButtonsVariant`; left at its default, Clerk picks it from the count. So a provider switched on in the dashboard changes the live sign-in page with no deploy.
+
+- An appearance override for one social-button element covers both forms.
+- Hold both with a test: render the sign-in with `socialButtonsVariant` forced to `blockButton` and then to `iconButton`, and assert that each button's computed edge meets the kit's floor against the card, in each mode the product has.
+- After any provider change in the dashboard, measure the live page again.
+
+(`2026-11-30`, a remote-control product's overrides styled only the block buttons. When its owner enabled a third provider, the icon buttons kept only Clerk's faint ring; the fix gave them the same outlined edge, measured at 3.67:1 in both themes.)
+
 ## The plan's tab must match the workspace model
 
 Plans live in separate *User* and *Organization* tabs, slugs are scoped per tab, and a plan cannot move between tabs after it is created. `has({ feature })` evaluates the **active** entity.
