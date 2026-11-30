@@ -182,3 +182,12 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** the proposing session conceded the first four. The large build's rounds ran on the reviewer's labels; its first round with triage applied closed its stage. No stage between 2,191 and 12,973 added lines was measured.
 - **Reopen when:** a stage reviewed with triage from its first round still runs past its estimate on round count.
 - **Decided by:** the owner, picking the maintaining session's recommendation; the same review's fresh-session, phase-numbers, like-for-like estimate and live-premise rules were taken.
+
+## A one-line check on `npm version`'s rewrite of package.json
+
+- **2026-11-30 · rejected.**
+- **Request:** from a release of a remote-control product: after `npm version <x> --no-git-tag-version`, check that the package.json diff is one line (package-lock.json two), and edit the version by hand when npm has reformatted the file.
+- **Reason:** npm re-serializes the whole file, so hand-formatted inline arrays come back multi-line. The cost is a noisy diff a reviewer can read past; nothing fails, ships wrong or is lost, and a rule every release reader loads should prevent a failure.
+- **Evidence:** the one case: two inline arrays rewritten, restored from HEAD by hand.
+- **Reopen when:** a reformatted file hides a real change from a review or breaks a tool that reads it.
+- **Decided by:** the maintaining session; the owner can overrule.

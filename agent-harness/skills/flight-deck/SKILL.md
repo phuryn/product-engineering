@@ -86,7 +86,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Record measurements with their numbers and verdict, not the conclusion alone.** The highest-value lines are probe results, benchmark numbers, verdicts, costs, and "we tested X and it does not work". Losing task state costs a re-read; losing evidence costs money and credibility. You might re-run a paid experiment or restate a number from a summary and get it wrong.
 
-**Record each phase's hours, review rounds, findings and added lines.** For a build, add them to `LOG.md` when the phase closes, counting fixed and listed findings apart, and the AI usage where the harness records it. The next plan estimates from them (the `app-lifecycle` skill), and drift shows in them long before it shows in a calendar.
+**Record each phase's hours, review rounds, findings and added lines.** For a build, add them to `LOG.md` when the phase closes, beside the phase's estimate, counting fixed and listed findings apart, and the AI usage where the harness records it. The next plan estimates from them (the `app-lifecycle` skill), and drift shows in them long before it shows in a calendar.
 
 ## Where to put them
 
