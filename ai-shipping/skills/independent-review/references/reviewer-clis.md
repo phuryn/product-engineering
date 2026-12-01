@@ -52,8 +52,8 @@ Use `subject-scope.md` to split an oversized subject.
 
 ## Related work
 
-The method holds for any reviewer. Apply the `delegation` skill's Codex, Claude Code or Grok reference to drive its CLI from another agent.
+The method holds for any reviewer. Apply the `delegation` skill's Codex, Claude Code, Grok or Gemini reference to drive its CLI from another agent.
 
-**Bring in a peer early for design or arguing a decision through.** Apply the `delegation` skill's Codex, Claude Code or Grok reference. This skill reviews what was built.
+**Bring in a peer early for design or arguing a decision through.** Apply the `delegation` skill's Codex, Claude Code, Grok or Gemini reference. This skill reviews what was built.
 
-**Use the related skills for CLI mechanics, delegation and reading defects.** Apply the `delegation` skill's Codex, Claude Code or Grok reference to drive its CLI from another agent in any role, including reviewer. Apply the `delegation` skill for briefing and verifying any delegate, and `code-review` for reading code for defects.
+**Use the related skills for CLI mechanics, delegation and reading defects.** Apply the `delegation` skill's Codex, Claude Code, Grok or Gemini reference to drive its CLI from another agent in any role, including reviewer. Apply the `delegation` skill for briefing and verifying any delegate, and `code-review` for reading code for defects.

@@ -334,7 +334,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn(str(Path(str(self.state) + ".handoff")), record["argv"])
         self.assertTrue(Path(record["brief"]).is_file())
         self.assertNotIn("Message with spaces", " ".join(record["argv"]))
-        self.assertIn("Google does not support", result.stderr)
+        self.assertIn("sign-in route: a Google account sign-in", result.stderr)
+        self.assertNotIn("does not support", result.stderr)
 
     def test_read_file_and_stdin(self):
         folder = self.root / "external input"
@@ -363,7 +364,6 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("--sandbox", argv)
         self.assertNotIn("--mode", argv)
         self.assertNotIn("-c", argv)
-        self.assertNotIn("Google does not support", result.stderr)
         self.assertNotIn("sign-in route", result.stderr)
         settings = json.loads(argv[argv.index("--settings") + 1])
         self.assertEqual(settings, {"permissions":{"deny":["read_url(*)","execute_url(*)","mcp(*)"]}})
@@ -1107,9 +1107,11 @@ class IntegrationTests(unittest.TestCase):
         self.env["GEMINI_API_KEY"] = "synthetic-secret-never-print"
         result = self.invoke("--check")
         self.assertIn("AI Studio key", result.stderr)
+        self.assertIn("as a tool or subagent", result.stderr)
         self.assertNotIn("synthetic-secret-never-print", result.stderr + result.stdout)
         result = self.invoke("Question")
-        self.assertNotIn("Google does not support", result.stderr)
+        self.assertIn("sign-in route: AI Studio key", result.stderr)
+        self.assertNotIn("synthetic-secret-never-print", result.stderr + result.stdout)
 
     def test_streams_flush_before_process_completes(self):
         child = self.root / "slow-child.py"

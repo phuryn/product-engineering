@@ -222,15 +222,14 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-11-14`, the owner allowed builder-run development suites while retaining operational changes and final verification. This does not establish that this CLI can run every suite; a tool or platform blocker still names the check handed back to the session agent.
 
-## Google does not support another agent driving `agy` on a consumer plan.
+## Google's terms let another agent run the unmodified `agy` as a subagent.
 
 - `2026-10-07`: a developer-forum answer said another agent could use a consumer-signed-in Antigravity CLI.
 - `2026-10-16`: a reply in Google's voice on its developer forum said the FAQ superseded that earlier yes. It named Free, Google AI Plus, Pro and Ultra, including the unmodified binary run as a Claude Code or Codex subprocess.
 - Google's FAQ, read on `2026-11-13`, describes headless `-p` as intended for direct scripts and CI. It says use inside a third-party coding agent is unsupported on consumer plans. A neighbouring answer says third-party access through an Antigravity sign-in breaks the terms and can lead to suspension. It recommends Gemini Enterprise or a Google AI Studio API key.
-
-## The owner chooses the sign-in, and the agent never chooses it for them.
-
 - `2026-11-14`: the owner chose to test the official CLI on a paid consumer sign-in of their own, knowing Google's stated support status. The owner asked for the skill to exist with that status stated plainly, and for no workflow in the collection to recommend Gemini. The choice was one person's, about one account; it settles nothing for a reader.
+- `2026-11-14`: the first build made this a skill only the user could start, so nobody would be offered Gemini unasked. The owner replaced that the same day with automatic loading and an informed, clear yes before a run, or an explicit standing preference. Naming Gemini before hearing the support status does not supply that agreement. The agent keeps any standing preference outside the skill and wrapper; no consent flag or state was requested.
+- `2026-12-01`: Google's Terms, clause 6, and its FAQ, both read that day, permitted calling the unmodified harness as a tool or subagent from another harness, headless included, and named no plan. Credentials used in other software, a raw model proxy and shared entitlements stayed barred. The owner made Gemini a partner like the others the same day ("It should be a subagent like any other"), so the agreement before a run and the rule against proposing it were dropped.
 
 ## An empty answer or a denied permission means the turn failed.
 
@@ -255,10 +254,6 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## Report the instructions that still load and cannot be switched off.
 
 - `2026-11-14`, CLI 1.5.8, macOS: headless runs loaded workspace instructions, user rules and five built-in skills. `--disable-slash-commands` did not remove them. The registry still advertised 60 tools after deny rules were applied, including subagent tools, so registry membership did not establish a usable permission.
-
-## Get the user's clear agreement before driving Gemini through this CLI.
-
-- `2026-11-14`: the first build made this a skill only the user could start, so nobody would be offered Gemini unasked. The owner replaced that the same day with automatic loading and an informed, clear yes before a run, or an explicit standing preference. Naming Gemini before hearing the support status does not supply that agreement. The agent keeps any standing preference outside the skill and wrapper; no consent flag or state was requested.
 
 ## Pass copies of external briefs and attachments in a dedicated folder.
 

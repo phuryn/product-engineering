@@ -1,24 +1,16 @@
 # Gemini agents — Google's Antigravity CLI as a partner
 
-**Get the user's clear agreement before driving Gemini through this CLI.** Consumer sign-in this way may break Google's terms. Loading this reference is not agreement. A request naming Gemini is not agreement until the user has heard the support status.
+**Run Google's Antigravity CLI as a peer, builder or second reviewer.** It is a partner from another model family, driven like the Codex, Grok and Claude Code CLIs. This reference covers its terms, modes and mechanics through `<skill dir>/scripts/agy.py`, which runs the CLI (`agy`) headless.
 
-Before the first run, use `--check`, say which sign-in the machine appears to use and what Google says (§ Support), and ask. A clear yes covers that run. A standing preference covers later runs only when the user clearly says it applies from now on. Keep that preference in the agent's own memory or the user's agent instructions, outside the `delegation` skill. Neither the skill nor its wrapper stores agreement.
+The CLI recipes were run on `2026-11-14`, Antigravity CLI 1.5.8, macOS, on a paid consumer sign-in. Follow-up wrapper runs used `gemini-3.8-flash-medium` (observed `2026-11-14`, CLI 1.5.8, macOS).
 
-> “This looks like a Google sign-in; consumer use here can breach Google's terms and risk suspension. Do you agree to this run?”
+## Terms
 
-**Loading this reference never makes Gemini a default or recommendation.** No skill in this collection names it as a default partner, builder or reviewer. An agent does not propose it unasked. It drives Google's Antigravity CLI (`agy`) as a requested peer, builder or second reviewer through `<skill dir>/scripts/agy.py`.
-
-The CLI recipes were run on `2026-11-14`, Antigravity CLI 1.5.8, macOS, on a paid consumer sign-in. The collection's author chose that for an account of their own; it is evidence, not a recommendation. Follow-up wrapper runs used `gemini-3.8-flash-medium` (observed `2026-11-14`, CLI 1.5.8, macOS).
-
-## Support
-
-**Google does not support another agent driving `agy` on a consumer plan.** Its FAQ, read on `2026-11-13`, says headless `-p` is intended for direct scripts and CI. It names Free, Google AI Plus, Pro and Ultra as unsupported for use inside a third-party coding agent. A neighbouring answer says third-party access through an Antigravity sign-in breaks the terms and can lead to suspension. It recommends Gemini Enterprise or a Google AI Studio API key. API-key and Cloud credential routes are documented below.
-
-**The owner chooses the sign-in, and the agent never chooses it for them.** The wrapper's `--check` reports the apparent route without printing credentials. State that route and Google's position before asking for agreement. Apply the opening rule on each run unless a standing preference already covers it.
+**Google's terms let another agent run the unmodified `agy` as a subagent.** Clause 6 of the Antigravity Terms and the FAQ, read on `2026-12-01`, permit calling it "as a tool or subagent from another harness", headless `-p` included, and name no plan. The wrapper runs the official binary unmodified. Three uses stay barred, and Google can suspend Antigravity access for any of them. They are its credentials, such as OAuth tokens, used inside other software; the harness used as a raw model proxy; and one person's entitlement shared, pooled or resold.
 
 **The owner puts an API key in the environment themselves.** Never ask for it in chat, type it for them or write it to a file.
 
-**Token spend on the paid routes is the owner's decision.** Both API-key and Cloud routes charge per token (read on `2026-11-13`). The agent never selects that spend for the owner.
+**Token spend on the paid routes is the owner's decision.** Both API-key and Cloud routes charge per token (read on `2026-11-13`). The wrapper's `--check` reports the apparent sign-in route without printing credentials; the agent never switches the route for the owner.
 
 ## The partner discipline (compact)
 
@@ -65,7 +57,6 @@ For consult and build, copied inputs stay beside the state file in a stable hand
 
 ```bash
 python3 <skill dir>/scripts/agy.py --check
-# Model turns below require the agreement described above.
 python3 <skill dir>/scripts/agy.py --probe
 python3 <skill dir>/scripts/agy.py --dry-run --mode consult --cwd <repo> --read <brief>
 ```
@@ -186,7 +177,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside `SKILL.m
 
 ## How you can tell it worked
 
-The user's agreement covers the run, workspace command customizations were absent or explicitly allowed, and any user-level entries were named; the intended session resumes. Events show successful reads and claimed work, with searches and tool errors counted separately; a review reports clone changes and remaining reach beside the release reviewer's findings.
+Workspace command customizations were absent or explicitly allowed, any user-level entries were named, and the intended session resumes. Events show successful reads and claimed work, with searches and tool errors counted separately; a review reports clone changes and remaining reach beside the release reviewer's findings.
 
 ## Related guidance
 

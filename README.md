@@ -148,7 +148,7 @@ Most start themselves when the work matches what they're for. You start four, ma
 
 **agent-teams**: Other agents as partners
 
-- `delegation`: The brief, what never delegates, and Codex, Claude Code or Grok as a peer, builder or reviewer. Gemini, through Google's Antigravity CLI, only when you ask and agree first: Google doesn't support this on consumer plans (FAQ read 2026-11-13) and says it can lead to suspension
+- `delegation`: The brief, what never delegates, and Codex, Claude Code, Grok or Gemini (through Google's Antigravity CLI) as a peer, builder or reviewer
 
 **agent-harness**: A reliable agent setup, with you in the loop
 

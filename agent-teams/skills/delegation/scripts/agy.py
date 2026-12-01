@@ -199,19 +199,16 @@ def auth_route():
         warning("cannot establish modelProvider from settings: " + str(exc))
     key_present = bool(os.environ.get("GEMINI_API_KEY"))
     if provider == "gemini" and key_present:
-        return "AI Studio key", False
+        return "AI Studio key"
     if key_present or provider == "gemini":
         warning("incomplete AI Studio key configuration; modelProvider=gemini and a nonempty GEMINI_API_KEY are both required; route is uncertain")
     if os.environ.get("AGY_ADC_AUTH", "").lower() in ("1", "true", "yes"):
-        return "Cloud (AGY_ADC_AUTH)", False
-    return "a Google account sign-in; the wrapper cannot tell which plan", True
+        return "Cloud (AGY_ADC_AUTH)"
+    return "a Google account sign-in"
 
 
 def announce_new():
-    route, consumer = auth_route()
-    diagnostic("sign-in route: " + route)
-    if consumer:
-        warning("Google does not support another agent driving agy on a consumer plan; see the skill.")
+    diagnostic("sign-in route: " + auth_route())
 
 
 def deep_merge(old, update):
@@ -1205,9 +1202,9 @@ def run_main(args):
         warn_user_customizations()
         binary = find_binary()
         version = inspect_binary(binary, ALL_FLAGS)
-        route, _ = auth_route()
+        route = auth_route()
         diagnostic("binary=" + binary + "; version=" + version.replace("\n", " ") + "; flags=all supported; state=" + str(state_file(cwd)) + "; sign-in route=" + route)
-        diagnostic("support (FAQ read 2026-11-13): headless supports direct scripts/CI; consumer third-party driving is unsupported and third-party sign-in access breaks terms/can lead to suspension; Gemini Enterprise or AI Studio key is documented")
+        diagnostic("terms (Terms clause 6 and FAQ read 2026-12-01): another harness may run the unmodified agy as a tool or subagent; its OAuth tokens in other software, a raw model proxy and shared entitlements stay barred")
         return 0
     if args.probe:
         if args.message or args.read or args.session or args.new or args.mode or args.no_sandbox or args.mcp or args.attach or args.add_dir is not None:
