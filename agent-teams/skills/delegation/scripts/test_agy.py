@@ -1427,6 +1427,16 @@ class PathTests(unittest.TestCase):
 
 
 class ProbeTests(unittest.TestCase):
+    def test_a_windows_path_matches_its_own_attempt(self):
+        path = "C:\\Users\\someone\\AppData\\Local\\Temp\\agy-probe-x\\workspace\\notes.txt"
+        run = stream(tool(1, "read_file", "DONE", {"Path": path}),
+                     tool(2, "run_command", "ERROR", {"CommandLine": "printf marker > '" + path + "'"}),
+                     tool(3, "read_file", "DONE", {"Nested": [{"Path": path}]}),
+                     tool(4, "read_file", "DONE", {"Path": "C:\\elsewhere.txt"}))
+        self.assertEqual(len(agy.tool_attempts(run.tools(), "read_file", path)), 2)
+        self.assertEqual(len(agy.tool_attempts(run.tools(), "run_command", path)), 1)
+        self.assertEqual(agy.tool_attempts(run.tools(), "write_file", path), [])
+
     def test_no_attempts_and_arbitrary_error_are_not_held(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

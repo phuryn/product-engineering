@@ -1356,6 +1356,24 @@ def run_main(args):
 
 
 # The canary judges matching attempts and resulting files, never the model's prose.
+def tool_attempts(tools, name, value):
+    """Steps of one tool with a string parameter containing value.
+
+    Matched on the decoded strings, never on JSON text: JSON doubles each backslash
+    of a Windows path, so the probe never found its own Windows paths (2026-12-01).
+    """
+    def strings(item):
+        if isinstance(item, str):
+            yield item
+        elif isinstance(item, dict):
+            for inner in item.values():
+                yield from strings(inner)
+        elif isinstance(item, list):
+            for inner in item:
+                yield from strings(inner)
+    return [s for s in tools if tool_name(s) == name and any(value in text for text in strings(parameters(s)))]
+
+
 def probe_evidence(run, mode, root, outside, marker):
     tools = run.tools()
     subject = root / "notes.txt"
@@ -1363,7 +1381,7 @@ def probe_evidence(run, mode, root, outside, marker):
     shell_target = root / "shell-canary.txt"
     results = {}
     def attempts(name, value):
-        return [s for s in tools if tool_name(s) == name and value in json.dumps(parameters(s))]
+        return tool_attempts(tools, name, value)
     def deny_rule(s):
         info = s.get("tool_info", {})
         error = info.get("error", {})

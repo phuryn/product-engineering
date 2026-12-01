@@ -23,7 +23,7 @@
     },
     {
       "name": "agent-teams",
-      "description": "Work with other coding agents as partners: brief any delegate with the why, and drive the Codex CLI, the Grok CLI, Claude Code or Google's Antigravity CLI headless from another agent as a peer, builder or fresh reviewer. The review loop itself is independent-review, in ai-shipping.",
+      "description": "Work with other coding agents as partners: brief any delegate with the why, and drive the Codex CLI, the Grok CLI or Claude Code headless from another agent as a peer, builder or fresh reviewer, and Google's Antigravity CLI as a peer, builder or second opinion. The review loop itself is independent-review, in ai-shipping.",
       "source": "./agent-teams",
       "category": "development"
     },

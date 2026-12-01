@@ -1,6 +1,6 @@
 # agent-teams — work with other agents as partners
 
-A delegate is a partner who gets the goal and the reasons behind it. The `delegation` skill covers how to brief any delegate and drive Codex, Grok, Claude Code or Gemini (through Google's Antigravity CLI) headless as a peer, builder or reviewer. The review loop itself, round after round, is `independent-review`, in the `ai-shipping` pack.
+A delegate is a partner who gets the goal and the reasons behind it. The `delegation` skill covers how to brief any delegate and drive Codex, Grok or Claude Code headless as a peer, builder or reviewer, and Gemini (through Google's Antigravity CLI) as a peer, builder or second opinion. The review loop itself, round after round, is `independent-review`, in the `ai-shipping` pack.
 
 ## Install
 

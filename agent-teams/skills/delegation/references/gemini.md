@@ -10,7 +10,7 @@ The CLI recipes were run on `2026-11-14`, Antigravity CLI 1.5.8, macOS, on a pai
 
 **The owner puts an API key in the environment themselves.** Never ask for it in chat, type it for them or write it to a file.
 
-**Token spend on the paid routes is the owner's decision.** Both API-key and Cloud routes charge per token (read on `2026-11-13`). The wrapper's `--check` reports the apparent sign-in route without printing credentials; the agent never switches the route for the owner.
+**Token spend on the paid routes is the owner's decision.** Both API-key and Cloud routes charge per token (read on `2026-11-13`). Run `--check` before the first model turn on a machine, `--probe` included: it reports the apparent sign-in route without printing credentials. On a paid route, get the owner's go before any turn. The agent never switches the route for the owner.
 
 ## The partner discipline (compact)
 
@@ -57,6 +57,7 @@ For consult and build, copied inputs stay beside the state file in a stable hand
 
 ```bash
 python3 <skill dir>/scripts/agy.py --check
+# A paid route (AI Studio key or Cloud) waits for the owner's go before the turns below.
 python3 <skill dir>/scripts/agy.py --probe
 python3 <skill dir>/scripts/agy.py --dry-run --mode consult --cwd <repo> --read <brief>
 ```
@@ -170,7 +171,7 @@ Known workspace hook and plugin entries are refused unless `--allow-hooks` is pa
 - Plugin hooks, a plugin's MCP server starting under `mcp(*)`, and `plugins.json` registration paths; these routes are documentation-only.
 - How far the CLI walks for customization roots outside a repository.
 - Whether a subagent inherits deny rules, or anything carries between separate conversations.
-- Linux and Windows; the sandbox observations above are macOS's.
+- Linux, and the build and review sandbox on Windows; the sandbox observations above are macOS's. On Windows (observed `2026-12-01`, CLI 1.5.21), consult's denials held and the probe confirmed them. Under the sandbox, commands ran in PowerShell, and a shell write was refused inside the workspace as well as outside it. The probe's sandbox checks expect macOS's wording and POSIX commands, so there they report `NOT HELD` and prove nothing yet.
 - The API-key and Cloud routes.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside `SKILL.md`. Read it when a rule's edge is unclear.
