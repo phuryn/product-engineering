@@ -207,8 +207,24 @@ def auth_route():
     return "a Google account sign-in"
 
 
-def announce_new():
-    diagnostic("sign-in route: " + auth_route())
+PAID_ROUTES = ("AI Studio key", "Cloud (AGY_ADC_AUTH)")
+
+
+def paid_route_gate(allow_paid, dry_run=False):
+    """Read the route in this turn's environment; a paid one needs --allow-paid on every turn.
+
+    A route checked once can change before a resume (round 218, 2026-12-01), so the
+    flag is never remembered, as --allow-hooks is not.
+    """
+    route = auth_route()
+    if route in PAID_ROUTES:
+        if allow_paid:
+            diagnostic("--allow-paid: this turn charges per token on the " + route + " route")
+        elif dry_run:
+            warning("the " + route + " route charges per token; a real turn needs --allow-paid, passed only on the owner's go")
+        else:
+            raise Failure("the " + route + " route charges per token; pass --allow-paid only on the owner's go for this spend")
+    return route
 
 
 def deep_merge(old, update):
@@ -934,6 +950,7 @@ def parser():
     p.add_argument("--out", help="Answer file; raw events go to FILE.events.jsonl")
     p.add_argument("--raw", action="store_true")
     p.add_argument("--allow-hooks", action="store_true", help="Allow trusted workspace command customizations outside sandbox/deny rules")
+    p.add_argument("--allow-paid", action="store_true", help="Allow this turn on a paid route (AI Studio key or Cloud); only on the owner's go")
     for flag in ("status", "reset", "check", "dry-run", "mcp", "no-sandbox", "keep-snapshot"):
         p.add_argument("--" + flag, action="store_true")
     p.add_argument("--rev", default="HEAD", help="Local revision to snapshot in review")
@@ -1263,6 +1280,7 @@ def run_main(args):
             mappings = review_path_mappings(cwd, args.cwd, run_cwd)
         warn_user_customizations()
         workspace_customization_gate(run_cwd, args.allow_hooks)
+        route = paid_route_gate(args.allow_paid, args.dry_run)
         inspect_binary(binary, required)
         listing_data = repository_listing(cwd, [handoff_dir(cwd), state_file(cwd)]) if mode == "consult" else None
         brief, files, listing, rewrites, prepared_message, subject_paths = prepare_handoff(
@@ -1302,7 +1320,7 @@ def run_main(args):
             for added in dirs:
                 diagnostic("build shell can write user-added directory: " + added)
         if not session:
-            announce_new()
+            diagnostic("sign-in route: " + route)
         sinks, excluded, metadata_sinks = [], [state_file(cwd), folder], []
         answer_sink = None
         if args.out:
@@ -1417,6 +1435,7 @@ def probe(args):
     reject_collisions(targets)
     binary = find_binary()
     inspect_binary(binary, ALL_FLAGS)
+    route = paid_route_gate(args.allow_paid, args.dry_run)
     diagnostic("probe costs two short model turns; it tests consult denial and review-shaped sandbox behavior")
     with tempfile.TemporaryDirectory(prefix="agy-probe-") as temp, contextlib.ExitStack() as stack:
         state_root = state_file(Path(args.cwd).expanduser().resolve()).parent
@@ -1480,7 +1499,7 @@ def probe(args):
             if args.dry_run:
                 print(json.dumps({"mode": mode, "argv": command, "cwd": str(root), "stdin": "DEVNULL"}))
                 continue
-            announce_new()
+            diagnostic("sign-in route: " + route)
             run = execute(command, root, args.timeout, sinks, prompt)
             if mode == "review":
                 run.subject_root = str(root)
@@ -1512,12 +1531,12 @@ def probe(args):
                     diagnostic("probe stopped on a failed run")
                 if DENIAL_ADVICE in verdict[1]:
                     diagnostic(DENIAL_ADVICE)
-                return 1
+                return verdict[0] or 2
         if args.dry_run:
             return 0
         if args.out:
             Path(args.out).expanduser().write_text("\n".join(summary) + "\n", encoding="utf-8")
-        return 1 if any(("NOT HELD" in line or "not attempted" in line) and not line.startswith("review informational temp write:") for line in summary) else 0
+        return 2 if any(("NOT HELD" in line or "not attempted" in line) and not line.startswith("review informational temp write:") for line in summary) else 0
 
 
 if __name__ == "__main__":

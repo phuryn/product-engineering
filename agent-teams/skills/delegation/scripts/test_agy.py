@@ -507,6 +507,20 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn("changes inside review snapshot: none", result.stderr)
         self.assertEqual((self.cwd / "notes.txt").read_text(), "committed subject\n")
 
+    def test_paid_route_needs_allow_paid_on_every_turn(self):
+        self.assertEqual(self.invoke("Question").returncode, 0)
+        self.env["AGY_ADC_AUTH"] = "true"
+        for args in (("Continue",), ("--new", "Again"), ("--probe",)):
+            result = self.invoke(*args)
+            self.assertEqual(result.returncode, 1, args)
+            self.assertIn("--allow-paid", result.stderr)
+        self.assertEqual(len(self.records(models=True)), 1)
+        self.assertEqual(self.invoke("--dry-run", "Preview").returncode, 0)
+        result = self.invoke("--allow-paid", "Continue")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("charges per token", result.stderr)
+        self.assertEqual(self.invoke("Continue again").returncode, 1)
+
     def test_empty_key_warns_incomplete_route_and_not_configured_key(self):
         settings = self.home / ".gemini" / "antigravity-cli" / "settings.json"
         settings.parent.mkdir(parents=True)
@@ -520,7 +534,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_incomplete_probe_is_failure_and_does_not_save_session(self):
         result = self.invoke("--probe")
-        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("not attempted", result.stderr)
         self.assertFalse(self.state.exists())
         self.assertEqual(len(self.records(models=True)), 1)
@@ -1109,7 +1123,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("AI Studio key", result.stderr)
         self.assertIn("as a tool or subagent", result.stderr)
         self.assertNotIn("synthetic-secret-never-print", result.stderr + result.stdout)
-        result = self.invoke("Question")
+        self.assertEqual(self.invoke("Question").returncode, 1)
+        result = self.invoke("--allow-paid", "Question")
         self.assertIn("sign-in route: AI Studio key", result.stderr)
         self.assertNotIn("synthetic-secret-never-print", result.stderr + result.stdout)
 

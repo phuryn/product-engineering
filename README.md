@@ -178,7 +178,7 @@ Most start themselves when the work matches what they're for. You start four, ma
 
 - `work-humanizer`: Edits AI-sounding text, or interviews you
 
-23 of the 38 skills were learned on real products built with Claude Code, Codex and Grok; 13 are established methods (the strategy frameworks in `product`, the documentation and review methods in `ai-shipping`); `product-analytics` rests on its vendors' docs and `work-humanizer` on a detector test. The `embedded-agents` skill's Managed Agents reference rests on one day of live API runs and Anthropic's documentation, and `delegation`'s Gemini reference on one day of CLI runs and Google's documentation. Each pack's `README.md` says more about every skill.
+23 of the 38 skills were learned on real products built with Claude Code, Codex and Grok; 13 are established methods (the strategy frameworks in `product`, the documentation and review methods in `ai-shipping`); `product-analytics` rests on its vendors' docs and `work-humanizer` on a detector test. The `embedded-agents` skill's Managed Agents reference rests on one day of live API runs and Anthropic's documentation, and `delegation`'s Gemini reference on a day of CLI runs on macOS, a Windows probe and Google's documentation. Each pack's `README.md` says more about every skill.
 
 <details>
 <summary>What the skills cost your agent</summary>

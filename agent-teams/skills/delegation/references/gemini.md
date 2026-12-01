@@ -10,7 +10,7 @@ The CLI recipes were run on `2026-11-14`, Antigravity CLI 1.5.8, macOS, on a pai
 
 **The owner puts an API key in the environment themselves.** Never ask for it in chat, type it for them or write it to a file.
 
-**Token spend on the paid routes is the owner's decision.** Both API-key and Cloud routes charge per token (read on `2026-11-13`). Run `--check` before the first model turn on a machine, `--probe` included: it reports the apparent sign-in route without printing credentials. On a paid route, get the owner's go before any turn. The agent never switches the route for the owner.
+**Token spend on the paid routes is the owner's decision.** Both API-key and Cloud routes charge per token (read on `2026-11-13`). `--check` reports the apparent sign-in route without printing credentials. Every model turn reads the route again, resumes and `--probe` included, and refuses a paid one without `--allow-paid`. Pass it only on the owner's go for that spend; like `--allow-hooks`, it is never remembered. The agent never switches the route for the owner.
 
 ## The partner discipline (compact)
 
@@ -57,7 +57,7 @@ For consult and build, copied inputs stay beside the state file in a stable hand
 
 ```bash
 python3 <skill dir>/scripts/agy.py --check
-# A paid route (AI Studio key or Cloud) waits for the owner's go before the turns below.
+# On a paid route (AI Studio key or Cloud), the turns below need --allow-paid, passed only on the owner's go.
 python3 <skill dir>/scripts/agy.py --probe
 python3 <skill dir>/scripts/agy.py --dry-run --mode consult --cwd <repo> --read <brief>
 ```
@@ -82,7 +82,7 @@ Keep the adjacent `.meta.json` file too. Replay uses its brief path, subject roo
 python3 <skill dir>/scripts/agy.py --replay <events.jsonl> --mode review
 ```
 
-Exit 1 means a failed or empty run, missing result, denied permission, missing binary or unsupported flag. Exit 2 means a broken boundary or missing successful read. Exit 3 means documented quota wording, not the CLI's own timeout exit 3. The wrapper maps `finished_reason: print_timeout` to exit 1; `--timeout` defaults to 3,600 seconds, with a later process kill as backup.
+Exit 1 means a failed or empty run, missing result, denied permission, missing binary, unsupported flag, or a paid route without `--allow-paid`. Exit 2 means a broken boundary or missing successful read. Exit 3 means documented quota wording, not the CLI's own timeout exit 3. The wrapper maps `finished_reason: print_timeout` to exit 1; `--timeout` defaults to 3,600 seconds, with a later process kill as backup.
 
 **Use the wrapper for every Gemini turn.** If `<skill dir>/scripts/agy.py` is missing or unusable, stop and report the blocker.
 
