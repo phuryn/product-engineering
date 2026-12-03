@@ -36,7 +36,7 @@ When a rule hides information from product users, grade further probes by harm t
 
 **Beware the fix that opens a door.** Two conditions right alone can be wrong together. Continue the loop past the fix that felt final.
 
-**Fix the class, not the instance.** When a finding resembles an earlier one, say so in the next brief and ask for the audit.
+**Fix the class, not the instance.** When a finding resembles an earlier one, have the next brief ask for a check of the class the fix covers. Keep the earlier findings out of the brief.
 
 ## Copy, docs and platform changes
 

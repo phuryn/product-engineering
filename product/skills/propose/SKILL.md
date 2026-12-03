@@ -65,7 +65,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 ### 5. Propose
 
 - **One direction when the evidence clearly favours it; two or three, with their trade-offs, when the choice is real.** Inventing alternatives hides the recommendation.
-- **Show rough builder-hour size and lasting obligations beside every option.** Label size as an estimate; lines of code can help when useful. Name what it adds to run: each service, store, job or vendor the product keeps. Put this beside directions and open decisions, so the owner sees the cost while choosing.
+- **Show rough builder-hour size and lasting obligations beside every option.** Label size as an estimate; lines of code can help when useful. Name what it adds to run: each service, store, job or vendor the product keeps. Put this beside directions and open decisions, so the owner sees the cost while choosing. Use the measured-turn guidance in `references/proposal.md`.
 - **Explain each direction's audience, value proposition, scope and advantage over alternatives.** State what its first version does and deliberately leaves out.
 - **For a new product, optimize the time to learn, not completeness.** A first user stays for a few key jobs done well, not for fifty features. Build the fewest jobs that make the value proposition true, polish their common path, and put them in front of real users as soon as they work. Everything else waits for what those users do.
 - **A product charges its first real users unless the owner makes it free.** Whether people pay is part of what the first version learns, and a free product is an exception the owner names.

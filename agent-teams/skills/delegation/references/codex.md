@@ -36,7 +36,7 @@ python <skill dir>/scripts/codex.py --new --read <brief_file>
 
 **Name `$ai-shipping:test-harness` in builds that run tests or the gate.** Extend the installed-pack check above: `ai-shipping@product-engineering` must be installed and enabled. If absent, add it from that marketplace before dispatch. A Windows builder had only `app-stack` and `agent-harness` installed; naming a skill in prose did not make it load (observed `2026-11-16`).
 
-**Budget real-database integration tests in the build brief.** Include the session agent's integration-fix pass when the sandbox cannot run them. Apply `test-harness`'s round-trip budget (§ Tests and docs are part of the change). State the target's measured latency and which checks the session agent runs.
+**Budget real-database integration tests in the build brief.** Include the session agent's integration-fix pass when the sandbox cannot run them. Apply `test-harness`'s round-trip budget (§ Tests and docs are part of the change). State the target's measured latency and which checks the session agent runs. If the chosen sandbox blocks development access, the session agent takes on every suite and recheck.
 
 ## Follow-up turns
 

@@ -116,11 +116,11 @@ When planning a whole-range release round while another build is running, open `
 
 1. Say what the product is in two sentences. Name its binding spec files, such as agent instructions and architecture docs. Explain how its pieces fit: trust boundaries, ownership and where writes go. A diff alone cannot show interactions.
 2. Paste the subject from the git commands above, naming the earlier range as context.
-3. Give the usage model: who uses which surface, how many and at what moment. State what stays serious however exotic the trigger. For most products: another tenant's data, private data on a public surface, lost or duplicated writes, anonymous access to a member capability. State what does not block, such as cosmetic divergence the next refresh fixes. When information is hidden from users, explain from whom, why, what honest users might expose accidentally, and what requires deliberately defeating their own measurement (§ Triage).
-4. Ask what would block or break this release. Label every finding INTRODUCED or PRE-EXISTING. Require the literal triggering sequence and who performs it. A finding unable to name its trigger usually has none; requiring it exposes over-claiming before a fix is briefed.
+3. Give the usage model: who uses which surface, how many and at what moment. State what stays serious however exotic the trigger, in terms of harm to a person. For most products, that includes someone seeing another tenant's data, receiving someone else's personal information, or reading private content on a public surface. Someone who lacks permission to see a credential finds it in a log. A person loses work or has it written twice. An outcome is attributed to the wrong person or happens without their approval. A member-only action becomes available to a signed-out visitor. State what does not block, such as cosmetic divergence the next refresh fixes. When information is hidden from users, explain from whom, why, what honest users might expose accidentally, and what requires deliberately defeating their own measurement (§ Triage).
+4. Ask what would block or break this release. State that the round reads the code; it does not build requests against a running system. Label every finding INTRODUCED or PRE-EXISTING. Require the literal triggering sequence and who performs it. A finding unable to name its trigger usually has none; requiring it exposes over-claiming before a fix is briefed.
 5. Request a numbered list: claim, `file:line` evidence, what to change. Keep it terse, without praise, ranked. End with those most likely to bite.
 
-Do not include earlier findings, suspected files, your argument for the design, or a request for approval. A reviewer asked whether it approves will tell you it approves.
+Do not include earlier findings, suspected files, your argument for the design, or a request for approval. A reviewer asked whether it approves will tell you it approves. For documented product limits, open `references/subject-scope.md` § Known limits.
 
 ## Triage — the part that goes wrong
 
@@ -169,13 +169,13 @@ When a repair changes user-facing copy, shared doc claims or what the platform d
 
 **Stop at no INTRODUCED finding above Low and no High or Critical of any age.** A finding's level is the one Triage gives it, not the reviewer's label. Fix High and Critical now, regardless of age. Small releases reach that bar fastest; later releases review only their own commits.
 
-**A Low goes to the owner's list, not into the loop.** An introduced Low needs no fix and opens no round. Record it with its round number where pre-existing findings are recorded, and name it in the summary to the owner. Fix one only in a batch that already needs another round, or when the owner asks. Any fix is new code and gets a round.
+**A Low goes to the owner's list, not into the loop.** An introduced Low needs no fix and opens no round. Record it with its round number and revisit trigger where pre-existing findings are recorded, and name it in the summary to the owner. Fix one only in a batch that already needs another round, or when the owner asks. Any fix is new code and gets a round.
 
 If one mechanism draws findings two rounds running, open `references/triage-cases.md` before fixing it again.
 
 When planning work in ingest, queue or concurrency code, open `references/triage-cases.md`.
 
-**Record pre-existing findings with their deferral reason and a revisit trigger.** Include the trigger because it is what gets the finding fixed. Use the repository's backlog file or issue tracker; ask if it names none. High and Critical are the exception: fix them now, regardless of age. Never silently drop a finding. The release summary states each round's finding count and what happened to each, including those not worth fixing and why.
+**Record pre-existing findings with their deferral reason and a revisit trigger.** Include the trigger because it is what gets the finding fixed. Use the product's existing durable backlog or issue tracker; ask if it names none. High and Critical are the exception: fix them now, regardless of age. Never silently drop a finding. The release summary states each round's finding count and what happened to each, including those not worth fixing and why.
 
 **Number rounds in one sequence per repository.** Cite the number wherever the outcome lands: fix commit, backlog row, merge and release record.
 

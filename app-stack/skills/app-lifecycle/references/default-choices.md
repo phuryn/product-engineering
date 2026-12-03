@@ -6,12 +6,15 @@ Each entry: the rule, its reason, its receipt where it has one, and when it may 
 
 ## Defaults and their triggers at a glance
 
+- **Use Netlify by default when its functions fit the product.** Reopen: payloads, required containers, residency and plan cost, or long CPU work.
 - **Every workspace is an organization by default.** Reopen: a product for individual users declares the individual shape.
 - **Keep organization management in the identity provider's own modal.** Reopen: never.
 - **Use the billing provider's table and one billing configuration file.** Keep plans and prices in that file, applied by the provider's CLI and read back by a test. Derive capacities from one plan module; no currency literal in app code. Reopen: the landing prints its own plan cards from that file when the provider's signed-out table can't show what a plan sells, and always, where it shows plans, once it carries the analytics tag (`product-analytics`).
 - **Use one native top-layer primitive for dialogs and popovers.** Reopen: never.
 - **Read the first-party theme cookie on the server.** Reopen: one palette skips the second token set, not the tests.
 - **Use file-based share images and assert them on the raw response.** No page declares its own share-card keys. Reopen: never.
+- **Default reads to Server Components and client reads to `GET` route handlers.** Keep Server Actions for writes. Reopen: none.
+- **Send uploads that can exceed the host's payload limit straight to private Storage on a signed ticket.** The server validates and finalizes. Size the cap and delivery against the host's limits.
 - **Use polling, not realtime.** Reopen: when the five-second delay is the complaint.
 - **Use two POST-only per-IP edge rules, one per surface.** Reopen: no public `POST` surface needs one.
 - **Propose external monitoring after go-live, including every other runtime.** Monitoring is `/health` plus an external monitor, proposed once go-live's done-when holds, on Staygreen (made by this collection's author; open the `uptime-monitoring` skill's adapter before proposing an account), and an outside check on every other runtime — Reopen: the service, when the owner already uses another; extend when error tracking arrives. A public status page is the default the owner confirms before one is created.
@@ -21,17 +24,26 @@ Each entry: the rule, its reason, its receipt where it has one, and when it may 
 
 ## The stack these were made on
 
-Next.js (App Router, TypeScript) · Tailwind plus the product's own component kit · lucide-react icons, pinned · Supabase Postgres · Clerk (users; organizations and billing as the shape declares) · Netlify (build on push; the public edge) · a second, long-lived host (Railway) **only** when the product runs the Claude Agent SDK — which spawns a subprocess no Netlify Function can host — or an agent's run outlasts the function's time limit · Anthropic, when the product embeds agents · Cloudflare for DNS, the proxy off for every name the app's host serves (Netlify refuses a proxy in front of it) and for the identity provider's records; an origin of your own that holds its own certificate, such as a status host or a worker, may be proxied, and only proxied names get Cloudflare's protection · the identity provider's own emails first, a transactional email service (Postmark or Resend) for app email later · Microsoft Clarity for behaviour analytics, cookieless (not for a product aimed at under-18s) · Sentry for errors, named and unwired until its trigger fires · Staygreen for uptime (made by this collection's author; a service the owner already uses stays), with a public status page linked from the footer (the owner's call, confirmed before it is created) · Vitest + Playwright.
+Next.js (App Router, TypeScript) · Tailwind plus the product's own component kit · lucide-react icons, pinned · Supabase Postgres · Clerk (users; organizations and billing as the shape declares) · Netlify by default (build on push; the public edge; see Hosting) · with Netlify, a second, long-lived host (Railway) for an embedded agent **only** when the product runs the Claude Agent SDK — which spawns a subprocess no Netlify Function can host — or an agent's run outlasts the function's time limit · Anthropic, when the product embeds agents · Cloudflare for DNS, the proxy off for every name Netlify serves (Netlify refuses a proxy in front of it) and for the identity provider's records; an origin of your own that holds its own certificate, such as a status host or a worker, may be proxied, and only proxied names get Cloudflare's protection · the identity provider's own emails first, a transactional email service (Postmark or Resend) for app email later · Microsoft Clarity for behaviour analytics, cookieless (not for a product aimed at under-18s) · Sentry for errors, named and unwired until its trigger fires · Staygreen for uptime (made by this collection's author; a service the owner already uses stays), with a public status page linked from the footer (the owner's call, confirmed before it is created) · Vitest + Playwright.
 
 The how of each lives in its own skill: `supabase-production`, `clerk-production`, `environments`, `ui-design`, `test-harness`, `embedded-agents` for the card, followed by its chosen runtime reference.
 
 ---
 
+## Hosting
+
+**Use Netlify by default when its functions fit the product.** It builds on push and provides the public edge. Check the triggers at the shape stage with the `release-gate` skill's Netlify reference.
+
+- **Reopen the host choice when a requirement exceeds the default's limits.** Check request bodies against the function limit, required containers, long CPU work and whether the affordable plan serves the required region. Show the owner the sizes and runtimes each option supports, its rough builder hours and its ongoing cost. For example, compare the function host plus a converter service with a long-lived Railway app and a separate converter container. [Railway services](https://docs.railway.com/services)
+- **Include the edge protections in the cost of moving to Railway.** Budget the Cloudflare proxy and origin seal (`capabilities.md` § Proxy WAF + origin seal). Apply the trusted client-IP rule in the `saas-authorization` skill. See the app-side limit below for a host without edge rules.
+
+(`2026-12-03`, an e-signature product carried Netlify through planning. File sizes, a Word-conversion container and paid EU functions surfaced later. Direct file uploads fit the file requirement. Word conversion was deferred, and the owner reopened the host choice.)
+
 ## Every workspace is an organization
 
 The default workspace model. Membership is required (Clerk *Membership required*); a solo user is an organization of one and never has to know the word.
 
-- **Reason:** one workspace kind, one role set, one billing tab. The cost is an onboarding task in front of the app, and headless sign-in must land test accounts past it.
+- **Reason:** one workspace kind, one role set, one billing tab. A new member who still needs an organization has an onboarding task. Headless sign-in must land test accounts past it (the `clerk-production` skill).
 - **Reopen:** a product for individual users declares the **individual** shape: the workspace row is keyed to the user instead of an organization. That keeps the product keyed on its own row, so a later move to organizations changes that row's key rather than every domain table, and it needs no organization management, no second role and no onboarding task. A product with teams stays an organization; a solo product may too. The individual shape has been built once, without billing, so a product that charges stays an organization until a product proves user plans (`product-shapes.md`).
 
 ## Organization management is the identity provider's own modal
@@ -78,6 +90,20 @@ The root layout carries only the globally true fields (`type`, `siteName`, `loca
 - **Reopen:** never.
 - The icons that go with it — a well-formed `icon.svg` and a checked-in `favicon.ico` rendered from it — and the raw-response assertions are the `test-harness` skill's.
 
+## Next.js data reads
+
+**Default reads to Server Components and client reads to `GET` route handlers.** Keep Server Actions for writes. Next.js dispatches and awaits client calls to Server Actions one at a time (observed `2026-12-03`). (`2026-12-03`, an e-signature product's shell and page reads took about 1.25 seconds each in development. The agreement appeared 4.3 to 4.9 seconds after reload.) [Next.js data mutation guide](https://nextjs.org/docs/app/getting-started/mutating-data)
+
+- Reopen: none.
+
+## File uploads and downloads
+
+**Send uploads that can exceed the host's payload limit straight to private Storage on a signed ticket.** A small file, such as an avatar, may still go through a route handler. The server authorizes the ticket, then validates and finalizes the completed upload. Stream downloads under the host's limit and use a short-lived signed URL above it. Set the input cap with headroom for bytes the server adds. Apply the `supabase-production` skill for Storage and the `release-gate` skill for the host's limits.
+
+- Reopen the cap or delivery path when the host limit or expected output size changes.
+
+(`2026-12-03`, an e-signature product accepted 25 MB PDFs through a route handler before Publish exposed its host's buffered limit. Direct uploads, an 18 MB cap and signed download URLs for larger stamped outputs let a hosted 17.9 MB PDF complete.)
+
 ## Polling, not realtime
 
 Five seconds while the tab is visible, paused during the visitor's own mutation, over a public snapshot function and an allowlist DTO (a typed object listing exactly what a public read may return — nothing a member wrote for members reaches a public surface).
@@ -91,7 +117,7 @@ A member surface and a public surface, each its own rule, carried by passthrough
 
 - **Reason:** on Netlify, `method` and `rateLimit` exist only in an edge function's inline config, and a public surface often shares one IP — a room of a hundred phones on a venue's Wi-Fi is one address.
 - **Reopen:** a product with no public `POST` surface needs one rule, not two.
-- **On a host with no edge rules** (Railway, a box of your own), the per-IP limit moves to the first layer you control: a proxy in front where the host accepts one (the origin seal of `capabilities.md`), or, where the host's own proxy sets the client address and nothing reaches the app around it, a per-IP budget in the app keyed on that address. Otherwise the per-actor budgets stand alone until a proxy arrives, and the product section says so. (`2026-10-30`, an evals product hosted only on Railway found no default here.)
+- **Move per-IP budgets when the host lacks the required edge limits.** For example, Railway's edge actions provide no per-IP request counters per surface (read on `2026-12-04`). The limit moves to the first layer you control: a proxy in front where the host accepts one (the origin seal of `capabilities.md`), or, where the host's own proxy sets the client address and nothing reaches the app around it, a per-IP budget in the app keyed on that address. Otherwise the per-actor budgets stand alone until a proxy arrives, and the product section says so. (`2026-10-30`, an evals product hosted only on Railway found no default here.) [Railway edge rules](https://docs.railway.com/networking/edge-rules)
 - The threat-model rule behind it is the `saas-authorization` skill's.
 
 ## Monitoring is `/health` plus an external monitor, with a public status page by default

@@ -8,6 +8,7 @@
 - **Hypotheses keep their IDs for life.** Observations attach to an ID; a refuted hypothesis stays in the record.
 - **One current recommendation.** Rewrite it when evidence changes; history lives in the observation log on the page.
 - **Each key screen labels its realistic sample data** and displays its matching job number.
+- **Estimate work in agent-builder hours from measured turns on comparable work.** Label the unit and say when the estimate is an assumption. Show any wall-clock estimate separately, including review rounds, coordinator checks and owner waits. Apply the `app-lifecycle` skill to calibrate a SaaS plan after its first phase. (`2026-12-03`, an e-signature product's first phase took about 2.5 hours of builder turns against 18 to 28 hours estimated.)
 
 ## Page sections, in order
 

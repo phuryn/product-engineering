@@ -29,7 +29,7 @@ Read these before touching Clerk. Each one failed silently, or looked like a dif
 
 ## A Clerk *task* runs before the app does
 
-With `force_organization_selection` on, a new member meets Clerk's `choose-organization` screen first. Until it is finished, the session is **pending**, which `auth()` treats as signed out by default, so a protected route sends the member back to sign-in.
+With `force_organization_selection` on, a new member who still needs an organization meets Clerk's `choose-organization` screen first. Until it is finished, the session is **pending**, which `auth()` treats as signed out by default, so a protected route sends the member back to sign-in.
 
 - Finishing the task is an onboarding step in front of the app.
 - A headless sign-in needs an account already past it (`authenticated-mile.md`).

@@ -6,6 +6,7 @@ Every multi-tenant app has these classes, whatever it does. Each section gives t
 
 - Untrusted text
 - Abuse and floods
+- Client IP provenance
 - Cross-tenant access
 - Origin bypass
 - Leaked tokens and credentials
@@ -75,7 +76,7 @@ A route handler reads its body through one helper that counts bytes while the bo
 
 ### On Netlify (as documented 2026-10)
 
-- **Why `POST`:** in an App Router app every write is a Server Action, sent as a `POST` to the page the caller is on, and every read is a `GET`. So limiting `POST` limits writes without moving anything under `/api/`.
+- **Why `POST`:** on this stack, a Server Action sends a write as a `POST` to the page the caller is on. Reads use Server Components or `GET` handlers. So limiting `POST` limits these writes without moving anything under `/api/`.
 - **The rule is a passthrough edge function**, because `method`, `excludedPath` and `onError` exist only in an edge function's inline `config`, never in `netlify.toml`:
 
   ```ts
@@ -96,17 +97,24 @@ A route handler reads its body through one helper that counts bytes while the bo
 - **An invalid rule is logged, not failed.** Read the deploy log after touching rules.
 - **The number of code-based rules per site depends on the plan.** It is two on the smallest plans, which is why there are two rules.
 - **When a webhook route arrives, add it to the member rule's `excludedPath`.** A provider retries in bursts, and a refused webhook is a lost event.
-- **An app-side per-IP limit trusts one header: `x-nf-client-connection-ip`.** Use one only for an anonymous action with no token to key on.
-  - While Cloudflare is DNS-only, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP` and every other forwarded header are whatever the caller sent.
-  - Validate the address as an IP and normalise IPv4-mapped IPv6.
-  - Fall back to loopback only when the app URL is local. Refuse a deployed request with no usable address, rather than giving it a shared bucket.
-  - Store a daily keyed hash, never the address.
-  - (`2026-10-01`, a live Q&A product's anonymous start limits.)
+- App-side per-IP limits follow § Client IP provenance.
 - **Verify on the deploy, because nothing runs locally.** `next dev` has no edge.
   - The proof is the deploy log plus a smoke test against the URL. It trips the member rule with write-free `POST`s and checks that the health route and the other surface still answer.
   - The smoke runs **last**, because it refuses your own address for a minute.
   - Re-run it after every deploy: across deploys of byte-identical configuration, the same rule has been seen to enforce, stop enforcing and enforce again (`2026-09-17` and `2026-09-18`).
   - The release procedure is `release-gate`.
+
+## Client IP provenance
+
+**An app trusts one client-IP source for limits, audit records and evidence.** Every app read or record of the client IP uses only `x-nf-client-connection-ip` on Netlify.
+
+- While Cloudflare is DNS-only, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP` and every other forwarded header are whatever the caller sent.
+- On a host behind a proxy, trust a forwarded header the proxy sets only after the app authenticates the proxy (§ Origin bypass).
+- Validate the address as an IP and normalise IPv4-mapped IPv6.
+- Use an app-side per-IP limit only for an anonymous action with no token to key on. For that limit, fall back to loopback only when the app URL is local. Refuse a deployed request with no usable address, rather than giving it a shared bucket.
+- For the limit, store a daily keyed hash, never the address.
+
+(`2026-10-01`, a live Q&A product's anonymous start limits. `2026-12-03`, a static audit found that an e-signature product's signing evidence attributed the request to a caller-controlled IP.)
 
 ## Cross-tenant access
 
@@ -152,7 +160,7 @@ Introducing a proxy is a hosting decision, not a configuration. Until it is made
 
 **Assume the database leaks, and make it worth little.** Store ids and hashes, not identities:
 
-- no emails, no profile copies, no IP addresses;
+- no emails, no profile copies, no IP addresses by default. If required for evidence, state that exception in the product's data constraints and apply § Client IP provenance;
 - for members, the identity provider's ids only. Read names and emails from the provider at render time;
 - for the anonymous public, a token hash and whatever display fields the product adds;
 - **logs hold ids, never bodies.**

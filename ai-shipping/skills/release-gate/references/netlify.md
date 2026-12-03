@@ -4,14 +4,42 @@ The host mechanics behind the release rules, for a Next.js (App Router) app on N
 
 Platform facts here are dated. Netlify changes plans and features without notice: read its current docs before relying on a number, and correct the line when it moves.
 
+For the host choice itself, apply the `app-lifecycle` skill's hosting comparison at the shape stage.
+
 ## The site
 
 - **Connected through the GitHub integration on the production branch** named in the release doc.
 - **Per-branch values are deploy contexts, and every plan has them; scopes are another feature.** A variable can hold a different value for production, deploy previews, branch deploys or one named branch on any plan; limiting a variable to *Builds*, *Functions*, *Runtime* or *Post processing* is the scopes feature, Pro and Enterprise only (Netlify's docs, read 2026-10-25). So giving the product branch development's values never needs a paid plan. The simpler shape is still two sites, each building only its own branch, with deploy previews and branch deploys off; Netlify was seen ignoring `skip_prs` and `allowed_branches` when a site was created through its API, so set them right after creation and read them back. (`2026-10-23`, a monitoring product created both its sites that way.)
 - **Build settings live in `netlify.toml`, not the dashboard** — command `npm run build`, publish `.next`, the Node major the app runs on — so a fresh site cannot come up unconfigured.
 - **`@netlify/plugin-nextjs` is the adapter** that turns the build into functions and edge functions. **Whether to pin it is a release decision**, recorded in the backlog: unpinned, every rebuild may re-derive the edge chain, and a control you did not touch can change behaviour with no diff to show for it (`SKILL.md § Verify`).
+- **Declare the Next.js adapter explicitly for a site linked through the API.** Put this block beside the build settings in `netlify.toml`.
+
+  ```toml
+  [[plugins]]
+  package = "@netlify/plugin-nextjs"
+  ```
+
+  Confirm in the deploy log that the Next.js handler deployed. Run `GET /` against that deploy and check for the expected app response before calling it green. Netlify documents automatic setup for new Next.js sites (read on `2026-12-04`). [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
+
+  (`2026-12-03`, an API-linked site for an e-signature product reported ready without a Next.js handler. `GET /` returned the host's 404. The explicit adapter declaration fixed the deploy.)
 - **Netlify does not read `.env`.** Every variable in the variables doc has to be set in the site's own environment, and `NEXT_PUBLIC_*` values are needed **at build time**, because they are compiled into the browser bundle (`environments`, `references/variables.md`).
 - **The build is not gated on hosted CI** (`go-live.md § Guards and hosted CI`).
+
+## Functions and database regions
+
+**Choose the functions and database regions together.** Put them in the same region where residency and plan eligibility allow it. If they differ, plan a move for whichever resource can meet those constraints. Time one app-to-database round trip from the deployed app. Record both regions, the measurement and its date in the environments doc.
+
+Netlify lists Ohio as the default Functions region for new sites and custom regions on Pro and Enterprise (read on `2026-12-04`). For adapter-generated Next.js functions, use the site's region setting. Credit-based Pro starts at $20/month (pricing read on `2026-12-04`). [Functions configuration](https://docs.netlify.com/build/functions/configuration/#region) · [Netlify pricing](https://www.netlify.com/pricing/)
+
+(`2026-12-03`, an e-signature product's database was in Oregon and its functions ran in Ohio. First byte took 1.6–1.9 seconds. The measurement did not isolate the effect of the regions. A region change on the Starter plan returned `422`.)
+
+## File transfers
+
+**Send large uploads directly from the browser to private storage.** Authorize a signed upload for one object. Have the server verify ownership, size and file contents before finalizing the record. For downloads, stream under the host's response cap when the route supports it. Use a short-lived signed download URL if the route cannot stream or the file exceeds its cap. Apply the `supabase-production` skill's private storage rules on Supabase. Set the input cap during upload design and leave headroom for anything that grows the output. Check the largest accepted file on hosted development (`preview.md` § Hosted development check).
+
+Netlify documents 6 MB for each buffered request and response, and 20 MB for a streamed response (read on `2026-12-04`). A binary request uses Base64 and effectively has about 4.5 MB. The same overhead applies to a buffered binary response that uses Base64. [Functions payload limits](https://docs.netlify.com/build/functions/configuration/#default-values) · [Netlify's Functions guide](https://www.netlify.com/knowledge-base/how-to-add-a-backend-api-endpoint-with-netlify-functions/)
+
+(`2026-12-03`, publishing an e-signature product exposed a design that buffered files up to 25 MB. Its hosted check passed with a 17.9 MB PDF after the download redirect was fixed.)
 
 ## How Netlify's edge works
 
@@ -63,7 +91,7 @@ The action never ran, so the browser's awaited call **rejects** with Next's *"An
 
 ### Why two rules, and why `POST`
 
-In an App Router app every write is a Server Action, and Next sends each one as a `POST` to the page the caller is on; every read is a `GET`. **So limiting `POST` is limiting writes**, without moving anything under `/api/`.
+On this stack, Next sends Server Action writes as a `POST` to the page the caller is on. Reads use Server Components or `GET` handlers. **So limiting `POST` is limiting those writes**, without moving anything under `/api/`.
 
 A **member surface** and a **public surface** get separate rules because the public one is often a shared IP — an office, a classroom, a venue's Wi-Fi is one address — and a number that is right for a person is wrong for a hall. The numbers are the product's: state them in the integrations doc and **pin them in a unit test that imports both configs**. When a webhook route arrives, add it to the member rule's `excludedPath` — a provider retries in bursts, and a refused webhook is a lost event. A product with no public `POST` surface needs one rule.
 
@@ -73,9 +101,15 @@ A **member surface** and a **public surface** get separate rules because the pub
 - **Bot challenges** are Turnstile, only where abuse shows.
 - **A WAF and an origin seal** wait on a plan or a host that has them.
 
-### An app-side per-IP limit trusts one header: `x-nf-client-connection-ip`
+### Client IP in app code and records
 
-The edge rules are the flood limit. When a product also needs a per-IP budget in its own code — an anonymous action with no token to key on — **read only the address Netlify sets.** While Cloudflare is DNS-only, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP` and every other forwarded header are whatever the caller sent.
+**Read the Netlify-set client IP wherever the app uses it.** On Netlify, use only `x-nf-client-connection-ip` for audit records, signing evidence and per-IP limits. On a host that supports an app-authorized proxy, trust a forwarded header only if that proxy overwrites it and requests cannot bypass the proxy to reach the app.
+
+(`2026-12-03`, a static audit of an e-signature product found that its signing evidence recorded the leftmost `X-Forwarded-For` value. The defect had survived independent review rounds.)
+
+#### App-side per-IP limits
+
+The edge rules are the flood limit. When a product also needs a per-IP budget in its own code — an anonymous action with no token to key on — use the trusted client IP above. While Cloudflare is DNS-only, `X-Forwarded-For`, `X-Real-IP`, `CF-Connecting-IP` and every other forwarded header are whatever the caller sent.
 
 - Validate it as an IP and normalise IPv4-mapped IPv6.
 - Fall back to loopback only when the app URL is local; **refuse a deployed request with no usable address** rather than giving it a shared bucket.

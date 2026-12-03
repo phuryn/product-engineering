@@ -15,12 +15,13 @@ The principle behind all of this is `saas-authorization`: a role says *who may a
 **In the organization shape (the default), every workspace is a Clerk organization**, a solo user's included. *Membership required* goes on at setup, before the first migration and before billing. Clerk calls the switch *Force organization selection*; the setting is `force_organization_selection`.
 
 - **Reason:** one workspace kind, one role set, and one billing tab, so a plan is built in the right tab the first time.
-- **Cost:** every new member meets Clerk's `choose-organization` screen before your app. Until they finish it, their session is **pending**, which `auth()` treats as signed out by default, so a protected page sends them back to sign-in.
+- **Cost:** a new member who still needs an organization meets Clerk's `choose-organization` screen before your app. Until they finish it, their session is **pending**, which `auth()` treats as signed out by default, so a protected page sends them back to sign-in.
   - A person continues through it in seconds.
   - A headless browser cannot, so the authenticated harness creates each test account's organization and lands it past the screen (`authenticated-mile.md`). The cost is known and handled, not avoided.
   - (`2026-08-31`.)
 - **The organization a person is in is the workspace that owns their data.** From the phase that adds roles, the setting is load-bearing, so check it rather than assuming it.
 - **`has({ feature })` evaluates whichever entity is active**, and with *Membership required* that is always the organization: the entity the workspace is keyed to. The subscription that pays and the workspace that is limited can then never disagree.
+- **Test the automatic organization name with a fresh sign-up.** For `{{user.first_name}} {{user.last_name}}`, require both names at sign-up.
 - **A sign-up that starts in an agent:** *Create first organization automatically* is an organization setting, covered by `mcp-server`.
 - **In the individual shape, organizations stay off.** There is no task, no role and no organization management.
 

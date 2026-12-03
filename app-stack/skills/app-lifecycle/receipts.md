@@ -17,6 +17,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Core docs arrive with the first real slice by default.
 
 - `2026-11-14`, an evals product: architecture, flows and assumptions were first written two weeks into the build, after its original session was lost. Five agents had to read code to reconstruct the system. Feature docs had become dated build notes with current truth in the last paragraph. Plan statuses stayed "click-through pending" for weeks, with no stage closed against its done-when. The owner moved core docs to stage 5 and added check-only docs and plan-status checks at each stage end.
+- `2026-12-03`, an e-signature product's deferred work accumulated in phase handoffs until the owner asked for a durable backlog with reopening triggers.
 
 ## Keep product decisions, operational changes and completion judgement with the coordinator.
 
@@ -44,6 +45,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Let the coordinator choose phase boundaries for agent capacity and quality.
 
 - `2026-11-16`, owner: "Rather than prescribing everything I’d rather trust the agent to choose best and propose the exact split that works for it considering what agents can handle and what will slow us down vs. what will improve quality." Three phases for a new product were a suggestion, not a mandated split.
+
+## Start the flight deck before the first phase of a long build.
+
+- `2026-12-03`, an e-signature product: a multi-phase build with background builders and review rounds went about five hours before an explicit request started its flight deck.
 
 ## Offer phase previews without making owner absence a coding dependency.
 

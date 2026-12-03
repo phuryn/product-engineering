@@ -22,11 +22,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-10-22`, a monitoring product: a review found the one-click route acting on a `POST` without RFC 8058's body; it now refuses one.
 
-## One provider server (or account, or project) and token per environment.
+## One provider server (or account, or project) and token per environment by default.
 
 - `2026-10-24`, a monitoring product gave production its own Postmark server and token at go-live.
 
-## Development sends every email to the provider's discard address, and production refuses that setting.
+## Development provider sends default to the discard address, and production refuses that setting.
 
 - `2026-10-23`, a monitoring product's backlog: nothing refused its redirect in a production build or the production sender's deploy, and its pre-go-live box for it was still unchecked a day later.
 

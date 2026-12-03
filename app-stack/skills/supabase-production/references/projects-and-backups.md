@@ -23,6 +23,7 @@ The general split between development and production (branches, the host's envir
 
 **Record which ref is development and which is production, with the date it was checked and the command that showed it.** Record each project's Postgres major version too: development and production can run different majors, and nothing announces the move (`gotchas.md`). Record that the CLI is linked to nothing (`supabase/.temp/project-ref` does not exist).
 
+- **Choose the database region with the host's intended function region.** Read the function region before provisioning the database beside it, or plan to move the functions to the database's region. Once the app is serving on the host, time one app-to-database round trip from there. Record both verified regions, the measurement and its date in the environments doc. Apply the `environments` skill for the go-live region decision.
 - **A development branch, where the owner chose one, is a child of the production project and never appears in `supabase projects list`.** The owner's read of the production project's branches (the dashboard, or `supabase branches list --project-ref <prod-ref>` on a time-boxed read-only token) shows it, and which git branch it is bound to.
 - **Never infer the target from the MCP configuration or the CLI's link.** Both are per machine, and the last thing either named may have been production.
 - (`2026-09-15`: the former development project was promoted to production and a new development branch created. Every remembered mapping was wrong from that moment.)
@@ -32,7 +33,7 @@ The general split between development and production (branches, the host's envir
 | Variable | Used by | Scope | Source | Risk if leaked |
 |---|---|---|---|---|
 | `SUPABASE_URL` | the database client; also the catalog suite's target | server | *Project Settings → API* | low |
-| `SUPABASE_SECRET_KEY` | the app server's database client only. It bypasses RLS | server | *Project Settings → API Keys*; a new one can be made beside the old (below) | **critical**: the full database |
+| `SUPABASE_SECRET_KEY` | the app server's Supabase client only. It bypasses RLS | server | *Project Settings → API Keys*; a new one can be made beside the old (below) | **critical**: the full database |
 | `SUPABASE_PUBLISHABLE_KEY` | **tests only**: the live grant-denial tests through the gateway. Absent skips loudly; configured and rejected with HTTP 401 fails. No application code reads it, so it is not in the app's env schema | test | *Project Settings → API*, for the exact development target | none (public by design) |
 | a second runtime's database URL, one per component and environment | that component only (`access-model.md § A second runtime`) | that runtime | generated when its login is made, saved before the role is created | what that component's functions can do |
 | production's `postgres` connection string | the operator's migration and login commands only, as `--db-url` | operator | *Connect* in the dashboard; the password set at project creation | **critical**: everything `postgres` can do, creating logins included |
@@ -48,6 +49,7 @@ The general split between development and production (branches, the host's envir
 - **Run a restore drill into an isolated project**, and record its date and result in the environments doc.
 - **Until a drill has run, write *not verified***, rather than repeating the provider's schedule as if it were evidence.
 - **A database backup is not the system.** Logins' passwords, the other runtimes' secrets and the keys that seal stored data live elsewhere (`environments`, § Backups and restore).
+- **Schedule a separate same-region copy before go-live when files are records.** For Storage, Supabase database backups save only object metadata (read on `2026-12-04`). Use the client libraries for version operations, which the S3 API currently lacks (read on `2026-12-04`). Copy the files to a second bucket. For evidence that must remain immutable, use a destination bucket that supports object lock and enable it. In the restore drill, restore the referenced bytes. Open or download a restored file through its reference, or compare the retrieved bytes' hash to the original. (`2026-12-03`, an e-signature product stored its PDFs at immutable paths with hashes, and still needed a second copy.) [Supabase database backups](https://supabase.com/docs/guides/platform/backups) · [Storage object versioning](https://supabase.com/docs/guides/storage/buckets/object-versioning)
 - Record the backup and point-in-time-recovery settings, read back with the command above, when they are set.
 
 ## Incidents and keys

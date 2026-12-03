@@ -3,6 +3,7 @@
 ## Contents
 
 - Only the app server holds the secret key
+- Private Storage
 - RLS on, zero policies, grants revoked
 - A second runtime: its own login, its own functions
 - What the permissions doc records
@@ -25,6 +26,12 @@
   - that migrations go through the CLI, each database by its own `--db-url`, the CLI never linked;
   - the per-machine, read-only MCP connection if a separate development project uses one for logs or advisors (`migrations.md` § The MCP is for looking);
   - backups.
+
+## Private Storage
+
+- **Authorize private uploads on the server and send bytes directly to Storage.** Check the caller's access to the workspace before issuing a signed upload URL for the intended object. The browser sends the file directly to the private bucket with that URL (read `2026-12-04`). The server rechecks access and validates the stored file before finalizing. [Supabase signed uploads](https://supabase.com/docs/reference/javascript/storage-from-createsigneduploadurl)
+- **Stream authorized downloads within the host's response limit.** For larger responses, have the server issue a short-lived signed download URL after authorization (docs read `2026-12-04`). Cap uploads with headroom for the bytes the server adds to the file. [Netlify function limits](https://docs.netlify.com/build/functions/configuration/) · [Supabase signed downloads](https://supabase.com/docs/reference/javascript/storage-from-createsignedurl)
+  - (`2026-12-03`, an e-signature product: a hosted run with a 17.9 MB file passed after the product replaced the buffered path.)
 
 ## RLS on, zero policies, grants revoked
 
@@ -79,7 +86,7 @@ It also names the catalog suite that proves all of this, and any legacy or platf
 
 ## The Realtime exception
 
-**Supabase never sees the identity provider's token. Writes stay server-side.** The one exception worth reopening is Realtime subscribed from the browser, and it has a price:
+**Supabase never sees the identity provider's token. Database writes stay server-side.** The one exception worth reopening is Realtime subscribed from the browser, and it has a price:
 
 - Clerk (or your provider) configured as a third-party auth provider in Supabase;
 - a read-only policy scoped to the public resource being watched;

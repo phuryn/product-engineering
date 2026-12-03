@@ -21,6 +21,7 @@ What the product holds, how long it keeps it, how it would get it back, and what
 - **A restore drill into an isolated project**, with its date and result recorded.
 - **Until a drill has run, write *not verified*** rather than repeating the provider's schedule as if it were evidence.
 - **A database backup is not the system.** Keep a table of what no database backup holds, where each lives, and how it comes back:
+  - stored file bytes, where the database contains their metadata only (`supabase-production`, `references/projects-and-backups.md § Backups and restore`);
   - each box's state and environment files, certificates and SSH host keys;
   - Worker secrets and the host's secret variables, which are write-only, so they come back only from the operator's files;
   - the operator's files themselves, and the keys that cannot be replaced without breaking stored data (`variables.md § The kinds of variable`);
@@ -28,6 +29,7 @@ What the product holds, how long it keeps it, how it would get it back, and what
   - DNS records and dashboard-only settings, which have no export.
 
   Anything whose only copy is one machine or one dashboard is a risk to rank, with its backlog row. (`2026-10-24`, a monitoring product's infrastructure pass found operator files, plain-text keys and DNS that existed nowhere but their one holder.)
+- **Schedule a separate same-region bucket copy before go-live when files are records.** For evidence that must remain immutable, use a destination bucket that supports object lock and enable it. In the isolated drill, restore the bytes the records reference. Open or download a restored file through its reference, or hash the retrieved bytes and compare with the original. (`2026-12-03`, an e-signature product kept its PDFs in one bucket and the database backup carried only their metadata.)
 - **Once the product runs more than its host builds, keep a runbook for rebuilding from nothing** (`rebuild-from-nothing.md`).
 
 ## Incident basics

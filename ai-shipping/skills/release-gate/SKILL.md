@@ -93,6 +93,7 @@ When the owner asks for an early preview, open `references/preview.md` before sh
 - **List changed flows as actions with their expected results.** For example: "Upload a 6 MB photo as the logo: the page shows it sharp." Then state missing or unverified work and unbuilt features, naming the stage that brings each. This keeps the owner's review focused on what exists.
 - **Every preview and go message names each suite that did not run.** Counts alone can imply the running app and real sign-in were tested. For example: "Unit and integration passed; `e2e:auth` did not run: development test mode is not configured." Name the reason and what brings each run back, even when the coverage map already records the gap.
 - **Link deployed development or use a temporary development tunnel.** Prefer the deployed development URL when hosting exists and contains the change. When the change lacks a deployed development URL, open `references/preview.md`.
+  Before the owner's phone preview on hosted development, open `references/preview.md` § Hosted development check.
 - **Keep owner feedback in the phase currently in flight.** Add stages for it and review fixes like any other change. A pending owner preview does not block the next phase. Track whether each visible phase was tried. Stage 3's explicit sample-data click-through remains its done-when; one link and list fulfil that request.
 - **Offer owner previews after phase checks without blocking the next phase.** Design direction, artboards, options, legal text and release go remain owner decisions. The release go message names every visible phase the owner has not tried.
 - **"Ready to test" means installed on every surface the owner holds, with nothing for the owner to do first.** When the change reaches an installed app, an extension or a phone the owner uses, open `references/preview.md` § Promotion and installed surfaces before sending the link.
@@ -149,3 +150,4 @@ The reviewed commit serves on the live site, beyond the deploy log, and the post
 When choosing a reference or related skill for a release task, open `references/records-and-audits.md` § Files.
 
 For a Netlify edge rule, client-IP check, redirect, or deploy whose behaviour changed without a diff, open `references/netlify.md`.
+Use the same reference for Netlify file transfers and Functions region checks.

@@ -21,6 +21,10 @@ Give generated docs as context for code questions, not review subject; prose can
 
 **Keep coordinator notes out of the review subject until its series closes.** Suspected defects and running triage steer a fresh reviewer. Commit those notes only after the series' final code-clearing round, or keep them outside the repository until the series closes.
 
+## Known limits
+
+**Point reviewers to documented product limits and reassess those the change worsens.** In the usage model, point to the existing section that records accepted limits, such as a deferred-work list. Ask for findings when the change broadens a trigger or increases harm. The usual bar for High and Critical findings still applies. Keep earlier findings out of the brief. (`2026-12-03`, rounds 2 and 3 on an e-signature product repeated accepted Lows. Round 4 pointed to the product's documented limits and reported no repeats.)
+
 ## Merges, removed code and excluded paths
 
 **A range that contains a merge also carries the range's cumulative diff.** `git log -p` shows merge commits without their diffs, omitting conflict resolutions or edits inside merges. The wrapper adds the cumulative diff for `A..B` and `<sha>^!`. A bare ref such as `HEAD` needs none: its subject includes every held file and every line removed in history. It warns on any other range shape. Each commit's change appears again, nearly doubling the subject; size the round accordingly.

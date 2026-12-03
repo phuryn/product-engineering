@@ -20,15 +20,10 @@ Those decisions are here.
 
 **Use the product's integration notes, permission module and member home.** Integration notes hold dated provider configuration: instances, settings, slugs and read-backs. The permission module maps roles to permission strings. The member home is the sign-in destination, `/dashboard` unless the product names another.
 
-## Clerk's own skills: get them, prefer them for the API
+## Clerk's own skills for its API
 
-- **Use Clerk's own skills for its API.** The set comes from the GitHub repository `clerk/skills`:
-  - `clerk` (a router);
-  - `clerk-setup`, `clerk-nextjs-patterns`, `clerk-custom-ui`, `clerk-orgs`, `clerk-billing`, `clerk-webhooks`, `clerk-testing`;
-  - `clerk-backend-api` (browse and call the Backend API);
-  - `clerk-cli`.
-- **Install and vendor the skills instead of relying on API memory.** Run `npx skills add clerk/skills` with the open `skills` CLI. Vendor them into the product's skills folder so they load whenever Clerk is touched, and prefer them over training-era memory of the API.
-- **Pin the skills and update them deliberately.** A `skills-lock.json` records each skill's source, its path and a content hash. `npx skills update` refreshes them on purpose.
+- **Install Clerk's current skills for the frameworks the product uses.** Run `npx skills add clerk/skills` with the open `skills` CLI. Keep the product's framework skills and the framework-independent ones it needs for setup, the Backend API and testing. Include organization or billing skills where the product uses those features. Remove the rest. Vendor the selected skills into the product's skills folder so they load whenever Clerk is touched. Prefer them over training-era memory of the API.
+- **Pin the skills and update them deliberately.** A `skills-lock.json` records each skill's source, its path and a content hash. `npx skills update` refreshes them on purpose. Recheck the selection after each update.
 - **Refuse vendor suggestions that contradict this skill.** These include:
   - `createRouteMatcher` path lists;
   - `<SignedIn>` and `<SignedOut>`, which Core 3 deleted;
@@ -85,8 +80,9 @@ Those decisions are here.
 1. **Create the application.** The dashboard offers a long "Add authentication" prompt: don't paste it. In a repository it does not recognise, it scaffolds an app of its own in a subfolder (observed 2026-08). The page you want is *Configure → API keys*. Choose the sign-in methods: email, and Google if you want one-click sign-in.
 2. **Set the workspace model before the first migration and billing.**
    - In the organization shape, turn *Organizations* on and set *Membership required* (the switch Clerk calls *Force organization selection*). Do it now, before the first migration and before billing.
+   - **Require first and last names when creating the first organization automatically.** Only the dashboard changes this sign-up requirement (observed `2026-12-03`).
    - In the individual shape, leave *Organizations* off.
-   - **Turn off Clerk's own deletion paths.** Keep them off until the product can delete what a workspace owns. This covers an admin deleting an organization and a user deleting their own account. → `references/organizations-and-billing.md § Webhooks and personal data`
+   - **Turn off Clerk's own deletion paths.** Keep them off until the product can delete what a workspace owns. This covers admin organization deletion and account self-deletion (`delete_self`, dashboard only, observed `2026-12-03`). → `references/organizations-and-billing.md § Webhooks and personal data`
 3. **Configure a second role only when the organization-shaped product has one.**
    - In *Configure → Organizations → Roles*, edit the default Member role and rename it, name and key, to the product's second role (for example `org:moderator`). A product whose second role is a plain member keeps `org:member`.
    - Leave Admin (`org:admin`) alone: Clerk gives it to whoever creates an organization, and an instance cannot be without it.
@@ -95,11 +91,12 @@ Those decisions are here.
    - Change the default verification code: it is the password to every test account on the instance.
    - Create one user with a `+clerk_test` address by hand, the fastest proof that Test mode is really on. → `references/authenticated-mile.md`
 
-**The agent can make three setup changes through the Backend API.** For steps 2–4, it can use development's secret key and get read-backs the dashboard does not give. Clerk's Backend API spec was read `2026-11-02` (spec of `2026-08-20`):
+**The agent can make four setup changes through the Backend API.** For steps 2–4, use development's secret key and get read-backs the dashboard does not give. The first three follow Clerk's `2026-08-20` spec (read `2026-11-02`).
 
 - the admin's deletion path: `PATCH /v1/instance/organization_settings` with `admin_delete_enabled: false`, read back with `GET` on the same path;
 - the second role: `PATCH /v1/organization_roles/{id}` with its new `name` and `key` (the key starts with `org:`, and a new key carries over to the organization settings where the role is the creator's or the default), read back with `GET /v1/organization_roles`;
 - test mode: `PATCH /v1/instance` with `test_mode: true`. No `GET` returns it, so the `+clerk_test` user above is its proof.
+- `organization_creation_defaults` on `PATCH /v1/instance/organization_settings` sets automatic first organization creation, the name template and email-domain detection (observed `2026-12-03`).
 
 The rest stays the owner's, in the dashboard.
 
@@ -122,6 +119,7 @@ The rest stays the owner's, in the dashboard.
 
 - the plans and features: the billing file, and each instance's read-back against it (§ The choices, 9);
 - the organization settings, `GET /v1/instance/organization_settings` with that instance's secret key: *Membership required*, automatic first organization, admin deletion off;
+- the resulting organization and its name, from a fresh sign-up when automatic creation is enabled;
 - for a member-authenticated MCP server, the OAuth settings, `GET /v1/instance/oauth_application_settings` (§ MCP OAuth);
 - sign-in methods, legal consent, self-deletion and social providers, from the instance's public settings, `GET https://<frontend API host>/v1/environment`, which needs no key;
 - a screenshot for the rest: *Roles* (each role's name and key, and who holds *Manage billing*), *Test mode* on (development only), *Webhooks* (the endpoint and its events, once the personal-data trigger fires).
@@ -144,7 +142,7 @@ A new user signs up on a phone against production and lands where they should, i
 |---|---|---|
 | `references/sessions-and-front-door.md` | the session seam; ids only; the sign-in surface and redirects; the front door and the member home: the rule, its shape on this stack, what was rejected, the tests that pin it | adding sign-in; touching the root layout, a public page, the member home or a redirect |
 | `references/organizations-and-billing.md` | organizations and the choose-organization task; roles and *Manage billing*; the organization modal and custom pages; Clerk Billing: the billing file and the CLI, in code (callers with no session included) and in tests; pricing; webhooks, personal data and Clerk's own deletion paths | adding organizations, a role, a plan, a limit, pricing or a deletion webhook |
-| `references/csp-and-variables.md` | the nonce CSP and static headers; every Clerk variable and the env schema's Clerk checks; what to record; the production instance | adding a CSP or a third-party origin; adding or checking a Clerk key; going live |
+| `references/csp-and-variables.md` | the nonce CSP and static headers; every Clerk variable and the env schema's Clerk checks; what to record; the production instance | adding Clerk, a CSP or a third-party origin; adding or checking a Clerk key; going live |
 | `references/authenticated-mile.md` | Clerk's half of a real-session browser suite: Test mode, test accounts, the testing token, organizations in `globalSetup`, signing in through `<SignIn />`, the signed-out-action trap, locators | writing or debugging an authenticated end-to-end test |
 | `references/mcp-oauth.md` | issuer and client registration, scopes, audience, PKCE, per-instance read-back and verification | adding or changing member-authenticated MCP |
 | `references/gotchas.md` | every Clerk gotcha, each with its symptom and receipt | before touching Clerk; when sign-in or an authenticated action seems to do nothing |

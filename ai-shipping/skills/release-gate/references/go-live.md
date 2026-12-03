@@ -10,6 +10,7 @@ The first promotion to production, once: the product moves from a URL shared wit
    - the domain, set up in its order (where one site still deploys the product branch, it goes on the host in step 3), and the agent's provider tokens scoped and recorded (`environments`, `references/domain-and-provider-access.md`);
    - an identity provider **production** instance with its own keys, its email DNS records, and express consent to the legal documents required at sign-up (on Clerk, *Require express consent to legal documents* — `clerk-production`);
    - a real payment account connected to the billing provider when the product bills;
+   - **Choose both production regions in the go-live plan.** Choose compute and database regions that meet the product's data residency requirements. Verify that the host plan supports the functions region and record both choices and their costs. For Netlify, check `netlify.md` § Functions and database regions.
    - a production database project, created empty. Its migrations wait for the go, like every production migration, and are applied in step 3 (checklist § 3);
    - the production values ready for the host, with **generated secrets generated afresh, never copied from development** (`environments`, `references/variables.md`). They go into the host's production environment only in step 3, after the product branch is pinned to development values and the production branch exists: until then the host deploys the product branch to production, so values set early make its next push read and write the production database.
 

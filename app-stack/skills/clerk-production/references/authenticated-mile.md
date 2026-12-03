@@ -91,7 +91,7 @@ There is no organization, no task to land past and no second-role membership.
 
 - **A Playwright worker inherits the environment of the process that spawned it, and nothing after.** Clerk's testing token must therefore be fetched in `globalSetup`, which runs before any worker exists. Fetch it in a *setup project* instead and the next worker starts without it. (`2026-08-31`.)
 - **An identity provider can put a screen in front of yours.**
-  - With organizations on, a new account meets the `choose-organization` task before the app, and a task-pending session is signed out as far as `auth()` is concerned.
+  - With membership required, a new account that still needs an organization meets the `choose-organization` task before the app. A task-pending session is signed out as far as `auth()` is concerned.
   - A person clicks through it in seconds; a headless sign-in cannot. That is why `globalSetup` lands the accounts past it.
   - **The symptom of a harness that did not:** a sign-in that succeeds, and a `waitForURL` that times out anyway.
   - (`2026-08-31`, the authenticated journey stalled behind the task.)

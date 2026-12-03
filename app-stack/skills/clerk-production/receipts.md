@@ -22,9 +22,18 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `Undated`: Each failed silently, or looked like a different problem, the first time.
 
-## The agent can make three setup changes through the Backend API.
+## Install Clerk's current skills for the frameworks the product uses.
 
-- `2026-10-31`, an evals product made all three this way while its owner was away from the machine.
+- `2026-12-03`, `npx skills add clerk/skills` installed skills for all Clerk frameworks in an e-signature product.
+
+## Require first and last names when creating the first organization automatically.
+
+- `2026-12-03`, an e-signature product's development instance produced `My Organization` with `{{user.first_name}} {{user.last_name}}`.
+
+## The agent can make four setup changes through the Backend API.
+
+- `2026-10-31`, an evals product updated admin deletion, its second role and Test mode this way while its owner was away from the machine.
+- `2026-12-03`, an e-signature product set `organization_creation_defaults` on its development instance through the organization settings endpoint. Requiring names at sign-up and disabling account self-deletion were dashboard settings.
 
 ## A screenshot records intended configuration, not the live value.
 

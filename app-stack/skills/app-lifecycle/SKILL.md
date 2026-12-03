@@ -29,7 +29,7 @@ description: "Planning a SaaS stage, 'what's next', 'where are we', calling a st
 | 4 | Setup | the identity provider's development app (organizations on, in the organization shape), its test mode, the owner's own verification code and first test account; a development database project, the CLI reaching it by its connection string (never linked), the keys in `.env` | the app boots on development keys and the test sign-in prerequisites are ready |
 | 5 | The first real slice | sign-in landing on the member home, which sends a signed-out visitor to sign-in and back; workspaces, the first migration, the member's own resources, the public surface if there is one; committed browser journeys and core docs | two members of different workspaces can't see each other's data; each slice journey has an end-to-end test; the signed-in suite, signing in through the provider's own component with an account per role, passes twice in a row; and the architecture, flows, permissions and variables docs and the coverage map describe the slice |
 | 6 | Browser proof | browser proof of the permission matrix, extending stage 5's suite | every matrix row is exercised by a real member of its role; every page renders or refuses as expected for each role, another workspace's member and signed out; the owner has read the matrix |
-| 7 | Publish | the repository, the first deploy with its environment, `/health`. The URL is shared with nobody yet. From here, every push to the product branch is a deploy | the deployed `/health` reports the database |
+| 7 | Publish | the repository, the first deploy with its environment, `/health`. The URL is shared with nobody yet. From here, every push to the product branch is a deploy | the deployed `/health` reports the database and an agent-run hosted journey has recorded its key screen timings against a stated ceiling before the owner's phone try. For products with uploads, the journey uses the largest accepted file |
 | 8 | The front door, roles and plans | the landing at `/` and the legal pages made true, the same for every visitor and reading no session; the second role and plan limits where the shape has them; pricing where the product bills | a stranger could sign up and see true legal pages, their text approved by the owner, and every capacity derives from the plan module |
 | 9 | Go live | production resources and the production branch, with the custom domain on the production site; the first release, reviewed over the whole product | the production URL serves the reviewed commit, every runtime beside the app runs production's build on production's keys, `/health` answers ok, the served pages carry the identity provider's production publishable key (`pk_live_` on Clerk), a stranger can sign up on a phone with legal consent shown and that account is read back in production's identity instance and database, every token belongs to one environment, is scoped and recorded, the time-boxed ones revoked and the identity provider's CLI signed out, and production's secret keys made for the setup are deleted, or, where it used production's own, those are rotated (`environments`, `references/domain-and-provider-access.md` § Before the first users), nothing sold is unbuilt (production billing waits until that holds), the legal pages match the code, their test green and their text approved by the owner (`legal-pages`), no doc still describes production as unbuilt, the environment record holds the verified production mapping (the same list as `release-gate`'s go-live) |
 | 10 | Every release after | the checklist, the review, the audits proposed on the release's changes, promotion, the checks after it | the post-promotion checks pass |
@@ -69,7 +69,7 @@ Each stage in depth — what doing it well looks like, the owner's part, the tra
 | First real slice | 4–7 | Real accounts and browser proof, then the first deploy after the phase review. |
 | Front door and go-live | 8–9 | True public pages and production; the release series reviews the whole product. |
 
-**Place boundaries at deploying pushes, and propose the exact split before building.** The plan message names the phases, review cadence and rough builder-hour estimate. Keep stage commits local or on a branch that does not deploy from the first deploying push until the phase closes.
+**Place boundaries at deploying pushes, and propose the exact split before building.** The plan message names the phases, review cadence and rough builder-hour estimate. Apply `references/plan.md` for estimating and quota warnings. Keep stage commits local or on a branch that does not deploy from the first deploying push until the phase closes.
 
 ## What holds at every stage
 
@@ -77,7 +77,7 @@ Each stage in depth — what doing it well looks like, the owner's part, the tra
 
 - **Prove an untested premise live before a stage builds on it.** A wrong premise found in review costs a redesign and another round. When the design rests on something nobody has seen work, such as an id that survives a restart, prove it in a probe of a few minutes first.
 - **Tests and docs land with the change.** Each stage implements end-to-end tests of journeys it adds or changes; the gate reruns older journeys. Apply `test-harness` for suite placement, including live or operator steps costing money or needing an inbox. A bug fix lands with a test failing before the fix; correct every doc line the change made false. Exceptions need the owner's recorded choice in the plan.
-- **Core docs arrive with the first real slice by default.** Apply `shipping-artifacts` for architecture, flows, permissions, variables and the coverage map at stage 5. End-to-end tests start with the first real slice: stages 0–4 owe none; stage 3 uses the owner's click-through and kit tests. Docs describe what is built now; stage deltas go in the log or release history.
+- **Core docs arrive with the first real slice by default.** Apply `shipping-artifacts` for architecture, flows, permissions, variables and the coverage map at stage 5. Start the backlog with these docs. End-to-end tests start with the first real slice: stages 0–4 owe none; stage 3 uses the owner's click-through and kit tests. Docs describe what is built now; stage deltas go in the log or release history.
 - **A stage closes when its done-when holds on the coordinator's evidence.** Record evidence from a light stage check or say what keeps the plan line open. Apply `release-gate` § Stage and phase close for the checks.
 - **Complete phase checks before the closing push and owner's preview.** The coordinator runs the full gate, visual checks, docs check and fresh review in order. Apply `release-gate` § Stage and phase close, and its full release checklist for production promotion.
 - **Offer phase previews without making owner absence a coding dependency.** Send key flows as actions and expected results, missing suites with their blockers, and unbuilt work with its stage. Mark each visible phase owner-tried or not tried in the plan. Feedback becomes stages of the phase in flight. Only exclusive owner decisions wait: design direction and artboards, options, legal text and release go. Stage 3 keeps its explicit sample-data click-through done-when. An early preview names which phase review has not run. The release go message names every visible phase not tried.
@@ -98,6 +98,8 @@ Each stage in depth — what doing it well looks like, the owner's part, the tra
 - **Declare the member-home route where sign-in lands.** Use `/dashboard`, or the product's own noun.
 
 **Record every reopened default and the trigger that fired.** Name its replacement and the dated decision-log entry with options and reasoning. If none changed, say so in one line.
+
+Check hosting against the product's needs at the shape stage. Open `references/default-choices.md` § Hosting for the triggers and what to put to the owner.
 
 **Skip only the parts excluded by the declared product shape.**
 
@@ -122,6 +124,7 @@ Each stage in depth — what doing it well looks like, the owner's part, the tra
 | Product section of the agent instructions | what every session needs about the product: what it is, users, the shape, who can do what, scope, data constraints, three status lines | `references/product-section.md` |
 | Brief | segments, value propositions, jobs, use cases: the depth behind the product section | `references/brief.md` |
 | Plan | the phases and stages, each with its done-when; the status lives here | `references/plan.md` |
+| Backlog | deferred build, review and audit work, each with its reopening trigger | `references/backlog.md` |
 | Decision log | dated decisions that had real options; open questions as open entries | `references/decisions.md` |
 | Strategy *(optional)* | direction, only once the owner has confirmed it | `references/strategy.md` |
 | Stage brief | what a builder is handed for one stage, the tests it runs and its boundaries, and what the stage is judged against | `references/stage-brief.md` |
@@ -141,6 +144,7 @@ Apply `shipping-artifacts` for architecture, permissions, flows, variables and t
 
 - **Stop at the decision.** A stage that offers options (two design directions, a one-page plan, open questions) stops and lets the owner pick before building on it.
 - **From the first real slice on, the working mode is a flat list.** List what is wrong or missing. Each item says what should happen, rather than how to build it.
+- **Start the flight deck before the first phase of a long build.** Apply the `flight-deck` skill to set up its status, log and owner's page area before background builders or reviews start.
 - **Project the plan's status through `flight-deck` for owner progress reports.** "Where are we" and status decks use its files and the owner's page, never a separate account.
 
 **Name the owner's dashboard steps at the four stages needing them.** The agent cannot make those clicks; each stage says which and why:

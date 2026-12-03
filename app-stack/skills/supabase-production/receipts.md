@@ -48,6 +48,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-10-22`, a monitoring product's owner, about a development project only they used: "This is dev. Nobody uses it."
 
+## Choose function and database regions together before creating the project.
+
+- `2026-12-03`, an e-signature product's defaults put the database in Oregon and functions in Ohio. The first byte took 1.6–1.9 seconds, a measurement of the full request path before the response began.
+
 ## The CLI is never linked, and needs no token.
 
 - `2026-10-31`, an evals product's owner, asked for a token so the CLI could be linked: "what for?". Every command its build needed took `--db-url`.

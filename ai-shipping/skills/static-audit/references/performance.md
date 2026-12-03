@@ -86,6 +86,7 @@ Performance Audit: [scope — path, or range / changes and N changed files]
 ## Notes
 
 - **Rank by impact per effort.** One missing index on a hot table usually beats ten micro-optimizations.
+- **Fix confirmed performance issues now when the fix takes minutes and preserves behavior.** Make the change after the audit with the product's normal authorization. An index that matches an existing query is one example; on a large production table, plan its build as a migration that holds a lock. Measure impact first for a proposed fix that costs builder hours. (`2026-12-03`, three partial indexes for an e-signature product took minutes to add and all 69 integration tests passed.)
 - **The audit never edits the code it audits.** In Claude Code, the pre-approved toolset covers reading, searching, subagent fan-out, `git status` and writing under `reports/`. Other git commands ask first: `git log`, `git diff` and `git show` take `--output=<file>`, which writes. Writing to the repo's own reports location instead falls outside that pre-approval, so ask the user before that write.
 - **Flag what breaks as rows or traffic scale.** Don't flag theoretical inefficiency with no growth path.
 - **Use the security audit in `security.md` for security risks.** This audit covers performance only. Authorization, injection and data-exposure risks belong there.

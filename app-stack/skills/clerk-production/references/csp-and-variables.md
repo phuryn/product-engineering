@@ -28,10 +28,12 @@ Every app needs a CSP header (`saas-authorization § Untrusted text`). This is h
   ```
 
   - Clerk merges these directives into its own rather than replacing them.
-  - **`img-src data:` is there for Clerk itself.** `<SignIn />` and `<SignUp />` draw a `data:` SVG, which the default policy refused with a console error on every visit (`2026-10-22`). A browser test loads sign-in and sign-up and fails on any CSP refusal.
+  - **`img-src data:` is there for Clerk itself.** `<SignIn />` and `<SignUp />` draw a `data:` SVG, which the default policy refused with a console error on every visit (`2026-10-22`).
   - `strict: true` issues a per-request nonce with `'strict-dynamic'`.
   - Next's own scripts carry the nonce too, because the policy is also set on the request headers Next reads.
-  - A nonce needs dynamic rendering, which app pages already have. That is why `/` renders per request when it is an App Router page (`sessions-and-front-door.md § The front door and the member home`).
+- **Render every HTML route under the nonce policy dynamically per request.** In Next.js 16, static shell scripts cannot receive the nonce (read `2026-12-04`). This includes `/` when it is an App Router page (`sessions-and-front-door.md § The front door and the member home`). Keep `cacheComponents` off by default. Enable it only if every HTML route under the policy renders fully on request. Check the `next build` route table for those pages. A `◐` (partially prerendered) or `○` (static) page fails the check. [Next.js CSP guide](https://nextjs.org/docs/app/guides/content-security-policy)
+- **Run the CSP browser smoke against the production build when adding Clerk.** In that stage, serve the build with `next start`. Open sign-in and sign-up, assert that Clerk loads and fail on CSP refusals.
+  - (`2026-12-03`, an e-signature product: static shell scripts had no nonce, so Clerk never loaded. Only the production-build browser check caught it.)
 - **A third-party origin joins the directives only once its integration is wired.** For example, cookieless Microsoft Clarity adds `connect-src https://*.clarity.ms` and `img-src data: https://*.clarity.ms https://c.bing.com` once a project id is set.
 - **The static headers go in `next.config.ts` `headers()`, on `/:path*`:**
   - `X-Content-Type-Options: nosniff`;

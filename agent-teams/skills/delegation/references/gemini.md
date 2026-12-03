@@ -132,6 +132,8 @@ Shell `curl https://example.com` exited 6 and `curl http://1.1.1.1` exited 7 (ob
 
 **Removing the sandbox is the owner's choice on each build turn.** `--no-sandbox` removes its shell restrictions; commands and writes then run with the user's own rights. The wrapper prints that fact every turn. A user's `--add-dir` remains available in consult and build; each build turn says the shell can write in those added folders. `--mcp` permits configured MCP in build mode; its enforcement has not been established (§ Not established).
 
+Keep file-only builds sandboxed. Pass `--no-sandbox` only with the owner's explicit authorization for that turn. The wrapper says "Build without network" in both modes. For a phase whose tests need development network access, choose a CLI that allows it or budget the session agent's test loop. The session agent runs every network-dependent suite, returns failures to the builder and rechecks the fixes.
+
 ## Reviewer
 
 **Use Gemini as a second opinion beside the release reviewer.** It is never the round a release rests on: instructions stay loaded, web search remains available, and shell writes reach the clone, temp, caches and handoff folder.

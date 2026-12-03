@@ -12,6 +12,8 @@ The mechanics behind `SKILL.md`'s rules, with a schema sketch in Postgres. Names
 - What remains
 - Messages that depend on each other
 - Unsubscribe
+- Sender domain credentials
+- Shared provider server
 - Tests
 
 ## The outbox
@@ -180,6 +182,14 @@ RFC 8058 requires one HTTPS URI, a valid DKIM signature covering both headers, n
 - **The visible link** in the footer goes to that page too.
 
 **What it stops**: a member's receipt suppresses that member on that channel; an added address's receipt unsubscribes that channel. The member can turn their own email off and on again inside the app; nobody can turn off another member's. **A confirmation email carries no unsubscribe**: ignoring it is the way to say no, and nothing more is sent to that address.
+
+## Sender domain credentials
+
+**Use an owner-issued setup credential when registering a sender domain by API.** Apply the `environments` skill's provider-access procedure for getting, recording and retiring the credential. For Postmark, the Domains API requires the account-level token (docs read `2026-12-04`). Keep it with the operator for domain setup only and give the running sender its server token. [Postmark Domains API](https://postmarkapp.com/developer/api/domains-api)
+
+## Shared provider server
+
+**Share a provider server only when its account limit forces an owner-approved exception.** Give development its own message stream on that server where the provider has streams: Postmark keeps suppressions per stream and allows up to 10 streams a server (read on `2026-12-04`), so a test bounce never suppresses a customer's address in production. Default development to the in-app mailbox (`EMAIL_TRANSPORT=mailbox`), so mail stays in the app. For the owner's live-mail test, explicitly enable provider delivery to designated test inboxes. Prefix development provider sends with `[Dev]` and use the discard address outside the live-mail test. Remove the development token after testing and restore mailbox mode. Issue a fresh production token at go-live and keep it out of development. (`2026-12-03`, an e-signature product's owner accepted a shared server to stay within the account's limit. The build replaced a Clerk key-prefix check that blocked live-mail tests on hosted development.)
 
 ## Tests
 

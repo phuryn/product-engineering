@@ -25,6 +25,8 @@ Read before changing what a screen says, not only before testing it.
 
 ## What to verify visually
 
+**The coordinator opens the builder's screenshots before accepting its visual review.** Check that the expected content is painted and that controls fit their layout at phone and desktop widths. Apply the `test-harness` skill for the journey checks in its `references/rules-from-bugs.md` § Browsers and layout. (`2026-12-03`, an e-signature product's ready check passed while the full-page desktop capture was blank. A viewport capture showed the screen correctly.)
+
 **A custom page or section inside a vendor component takes the vendor's layout.** Measure the title row, section dividers, label column and responsive layout against built-in pages at every captured width. Measure the stacking breakpoint on the section itself. The navigation can collapse at a different width. Compose the product's kit inside the sections and retain its token where the vendor breaks a kit rule. Capture the custom page beside a built-in one at the same widths. For the worked example, see `clerk-production` § The organization modal and custom pages.
 
 (`2026-11-18`, a live Q&A product had three custom pages in one vendor modal. Two older pages appeared in captures across several releases. The checks missed them until the owner compared them with a built-in page. The built-in title aligned with the close button. Navigation collapsed at 768 px and sections stacked at 992 px. A divider using about 3.5% text color was nearly invisible in dark mode.)

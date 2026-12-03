@@ -1,6 +1,18 @@
 # A brief's skeleton, and the handoff that comes back
 
-Copy, fill, delete what doesn't apply. Order matters: the goal comes first because it is the part a delegate cannot reconstruct from the code.
+## Before dispatch
+
+**Give builders network access for development tests by default.** Choose an authorized boundary using the selected CLI's reference. Keep file-only builds within their existing boundaries. The session agent retains operational changes and production credentials. When the CLI or chosen boundary blocks development access, the session agent runs every suite, returns failures to the builder and rechecks the fixes. Budget more time for that loop.
+
+(`2026-12-03`, in a sandboxed Gemini build for an e-signature product, the session agent installed dependencies, applied migrations, ran suites and relayed failures. The owner later approved development access.)
+
+**Check each candidate builder's remaining quota against the phase estimate.** Read the account's usage display or CLI report. Estimate available time from measured usage on similar work when possible. Mark missing quota or consumption data as unknown. Warn the owner if the quota will likely run short. Keep the planned builder if a rough estimate is the only reason to switch. Reassess after the first stage.
+
+(`2026-12-03`, a builder for an e-signature product had 15% left. At roughly one percentage point every seven minutes, that suggested about 100 minutes against a phase estimated at 3–8 hours. The coordinator switched builders after the first stage.)
+
+## The brief
+
+**Start the brief with the goal the delegate cannot infer from code.** Copy the sections below, fill them and delete what doesn't apply.
 
 ```markdown
 ## Goal — what we're trying to achieve, and why
@@ -43,8 +55,11 @@ You never deploy, apply migrations, push, change a provider setting or secret,
 or read production credentials. Only one agent runs suites on shared
 development data at a time; coordinate the window with the session agent.
 Hand new migrations to the session agent to apply to development before
-running the tests that need them. Run tests on development with dedicated
-test accounts, fixing failures before handoff.
+running the tests that need them. When the boundary permits, run development
+tests with dedicated test accounts and fix failures before handoff.
+<Name the chosen CLI boundary and which development systems and test accounts
+ the builder can reach. If the CLI or boundary blocks that access, name the
+ concrete blocker and assign every suite and recheck to the session agent.>
 <For a Codex build running tests: --sandbox danger-full-access runs without
  a sandbox; these instructions are its boundary. The owner may choose
  another boundary; record any checks handed back and their concrete blocker.>

@@ -21,11 +21,13 @@ A split to copy into the product's environments doc:
 
 **Record here the mapping you verified, with the date it was checked and the command that showed it.** Which project, branch or instance each environment uses, and each database's major version.
 
+- **Choose function and database regions together before provisioning the database.** Read the host's intended function region and place the database there, or plan to move the functions to the database's region. Once the app is serving on the host, time one app-to-database round trip and record the verified regions, the measurement and its date in the environments doc.
 - **A development branch can hide.** On Supabase, a development *branch*, where the owner chose one, is a child of the production project and never appears in `supabase projects list`; the owner's read of the production project's branches (the dashboard, or `supabase branches list --project-ref <prod-ref>` on a time-boxed read-only token) shows it, and which git branch it is bound to (`supabase-production`).
 - **Never infer the target from a per-machine config file.** An MCP server's configuration, a CLI link or similar is gitignored, per machine, and the last thing it named may have been production. Check its URL before believing any answer it gives about schema. (`2026-09-16`, an MCP configuration named production while migration writes through it were still allowed.)
 - **Mappings move.** (`2026-09-15`, a product's former development database was promoted to production and a new development branch created.) A mapping in the doc is a receipt for the day it was checked, not a fact about today.
 - **Once the product runs more than its host builds** (a Worker, a box, a database login per component), **the mapping becomes an inventory**: every account, machine, runtime and its bindings, hostname, and operator checkout, per environment. Read it from the providers' APIs by name, dated; compare values in memory and never write one down. (`2026-10-24`, a monitoring product's infrastructure pass read its inventory from four providers' APIs, and found credentials shared between environments that no doc had mentioned.)
 - **At go-live**, the doc records the verified production mapping with its date; that line is part of go-live's done-when (`release-gate`, `references/go-live.md`).
+- **Choose both production regions from the product's data-residency requirements.** Functions process the same data the database stores. Verify the hosting plan permits the chosen function region and record its cost in the go-live plan.
 
 ## Branches
 
