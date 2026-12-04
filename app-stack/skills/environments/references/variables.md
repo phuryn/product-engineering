@@ -58,6 +58,8 @@ Runtime configuration is validated in one schema module (zod, for example); a re
 
 ## Setting values on the host
 
+**Read a provider's variables by name, never by value.** Some provider CLIs print every value in a list or JSON read: Railway's `variable list --json` and `--kv`, and `environment config --json`, did (observed `2026-12-04`). Filter such output to names before it reaches the session. A value that shows anyway is in the transcript: rotate it (§ Rotating). (`2026-12-04`, an e-signature product: one unfiltered read put a document service's password, part of a cron secret and the identity provider's development secret key into the coordinator's output.)
+
 - **The host does not read `.env`.** On Netlify every variable the deploy needs is set in the site's own environment, and `NEXT_PUBLIC_*` values must be there **at build time** (`release-gate`, `references/netlify.md`).
 - **Any variable change takes effect only on a new deploy**, server-only ones included, and a `NEXT_PUBLIC_*` or other build-time value only on a rebuild, because it was compiled in (`release-gate`, rollback).
 - **Mark every secret as secret.** On Netlify, a plain variable can be read back by anyone with access to the site or an account token; one marked *Contains secret values* is write-only once saved (observed `2026-10-24`). A write-only value means the operator's file may be the only readable copy (§ Where every copy lives).
