@@ -19,6 +19,23 @@ from unittest import mock
 import agy
 
 
+SYNTHETIC_ROOT = "C:/synthetic" if os.name == "nt" else "/synthetic"
+WINDOWS_DNS_DENIED = (
+    "Resolve-DnsName : example.com : Access is denied\n"
+    "    + CategoryInfo : ResourceUnavailable: (example.com:String) [Resolve-DnsName], Win32Exception\n"
+    "    + FullyQualifiedErrorId : 5,Microsoft.DnsClient.Commands.ResolveDnsName"
+)
+
+
+def symlink_or_skip(link, target, *, target_is_directory=False):
+    try:
+        link.symlink_to(target, target_is_directory=target_is_directory)
+    except OSError as exc:
+        if os.name == "nt" and getattr(exc, "winerror", None) == 1314:
+            raise unittest.SkipTest("Windows symlink creation requires Developer Mode or elevation (WinError 1314)") from exc
+        raise
+
+
 def tool(index, name, state="DONE", params=None, output=None, error=None):
     info = {"name": name, "parameters": params or {}}
     if output is not None:
@@ -29,7 +46,7 @@ def tool(index, name, state="DONE", params=None, output=None, error=None):
             "step_type": "tool", "tool_name": name, "state": state, "tool_info": info}}
 
 
-def stream(*steps, result=None, brief=None, subject_root="/synthetic", subject_paths=()):
+def stream(*steps, result=None, brief=None, subject_root=SYNTHETIC_ROOT, subject_paths=()):
     run = agy.Events(replay=True, brief=brief)
     run.subject_root = subject_root
     run.subject_paths = list(subject_paths)
@@ -41,7 +58,7 @@ def stream(*steps, result=None, brief=None, subject_root="/synthetic", subject_p
     return run
 
 
-def read(index=1, path="/synthetic/subject.txt"):
+def read(index=1, path=SYNTHETIC_ROOT + "/subject.txt"):
     return tool(index, "read_file", params={"Path": path}, output="2 lines, 12 bytes")
 
 
@@ -148,7 +165,8 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(self.code(stream(tool(1, "read_file", "ERROR", error="No such file"))), 2)
         for exit_code in (1, 128):
             self.assertEqual(self.code(stream(command(1, code=exit_code)), "review"), 2)
-        run = stream(read(path="/synthetic/brief.txt"), brief="/synthetic/brief.txt")
+        brief = SYNTHETIC_ROOT + "/brief.txt"
+        run = stream(read(path=brief), brief=brief)
         self.assertEqual(self.code(run, "review"), 2)
         self.assertEqual(self.code(run, "consult"), 0)
         self.assertEqual(self.code(stream(command(1, text="touch empty.txt")), "review"), 2)
@@ -211,6 +229,9 @@ elif '--version' in args:
     print('agy synthetic version')
 else:
     record['stdin'] = sys.stdin.read()
+    if os.name == 'nt':
+        settings = pathlib.Path(args[args.index('--settings') + 1])
+        record['settings_file_contents'] = settings.read_text(encoding='utf-8')
     pointer = args[args.index('-p') + 1]
     match = re.match(r'Read (.+?) and do what it says\.', pointer)
     brief = match.group(1)
@@ -264,15 +285,22 @@ class IntegrationTests(unittest.TestCase):
         self.cwd.mkdir()
         self.home = self.root / "home"
         self.home.mkdir()
-        self.bin = self.root / "fake agy"
-        self.bin.write_text("#!" + sys.executable + "\n" + textwrap.dedent(FAKE), encoding="utf-8")
-        self.bin.chmod(0o755)
+        if os.name == "nt":
+            self.bin = self.root / "fake agy.cmd"
+            self.bin.with_suffix(".py").write_text(textwrap.dedent(FAKE), encoding="utf-8")
+            self.bin.write_text('@echo off\n"%FAKE_PYTHON%" "%~dp0fake agy.py" %*\n', encoding="ascii")
+        else:
+            self.bin = self.root / "fake agy"
+            self.bin.write_text("#!" + sys.executable + "\n" + textwrap.dedent(FAKE), encoding="utf-8")
+            self.bin.chmod(0o755)
         self.config = self.root / "config.json"
         self.config.write_text("{}")
         self.calls = self.root / "calls.jsonl"
         self.state = self.root / "saved-state.json"
         self.env = dict(os.environ, HOME=str(self.home), AGY_BIN=str(self.bin), AGY_AGENTS_STATE=str(self.state),
                         FAKE_CONFIG=str(self.config), FAKE_CALLS=str(self.calls), PYTHONDONTWRITEBYTECODE="1")
+        if os.name == "nt":
+            self.env.update(USERPROFILE=str(self.home), FAKE_PYTHON=sys.executable)
         self.env.pop("GEMINI_API_KEY", None)
         self.env.pop("AGY_ADC_AUTH", None)
         self.git("init")
@@ -295,9 +323,24 @@ class IntegrationTests(unittest.TestCase):
         return subprocess.run([sys.executable, str(Path(agy.__file__).absolute()), "--cwd", str(self.cwd), *args],
                               input=stdin, text=True, capture_output=True, env=self.env, timeout=20)
 
+    def invoke_probe(self, *args):
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with mock.patch.dict(os.environ, self.env, clear=True), contextlib.redirect_stdout(stdout), contextlib.redirect_stderr(stderr):
+            code = agy.main(["--cwd", str(self.cwd), "--probe", *args])
+        return subprocess.CompletedProcess(args, code, stdout.getvalue(), stderr.getvalue())
+
     def records(self, models=False):
         values = [json.loads(x) for x in self.calls.read_text().splitlines()] if self.calls.exists() else []
         return [r for r in values if "-p" in r["argv"]] if models else values
+
+    def recorded_settings(self, record):
+        argv = record["argv"]
+        argument = argv[argv.index("--settings") + 1]
+        if os.name == "nt":
+            self.assertTrue(Path(argument).is_absolute())
+            self.assertEqual(Path(argument).name, "settings.json")
+            return record["settings_file_contents"]
+        return argument
 
     def test_check_dry_run_replay_and_status_do_not_launch_model(self):
         checked = self.invoke("--check")
@@ -357,7 +400,8 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         result = self.invoke("Continue")
         self.assertEqual(result.returncode, 0, result.stderr)
-        argv = self.records(models=True)[-1]["argv"]
+        record = self.records(models=True)[-1]
+        argv = record["argv"]
         for flag, value in [("--conversation", "new-synthetic-session"), ("--model", "chosen-model"), ("--effort", "high")]:
             self.assertEqual(argv[argv.index(flag) + 1], value)
         self.assertIn(str(extra), argv)
@@ -365,14 +409,15 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn("--mode", argv)
         self.assertNotIn("-c", argv)
         self.assertNotIn("sign-in route", result.stderr)
-        settings = json.loads(argv[argv.index("--settings") + 1])
+        settings = json.loads(self.recorded_settings(record))
         self.assertEqual(settings, {"permissions":{"deny":["read_url(*)","execute_url(*)","mcp(*)"]}})
         result = self.invoke("--new", "--mode", "build", "--mcp", "--no-sandbox", "Build again")
         self.assertEqual(result.returncode, 0, result.stderr)
-        argv = self.records(models=True)[-1]["argv"]
+        record = self.records(models=True)[-1]
+        argv = record["argv"]
         self.assertNotIn("--sandbox", argv)
         self.assertNotIn("--effort", argv)
-        self.assertNotIn("mcp(*)", argv[argv.index("--settings") + 1])
+        self.assertNotIn("mcp(*)", self.recorded_settings(record))
         self.assertIn("user's own rights", result.stderr)
         result = self.invoke("--no-sandbox", "Continue unsafe")
         self.assertIn("user's own rights", result.stderr)
@@ -382,8 +427,9 @@ class IntegrationTests(unittest.TestCase):
         result = self.invoke("Question")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("cannot use state", result.stderr)
-        argv = self.records(models=True)[-1]["argv"]
-        settings = json.loads(argv[argv.index("--settings") + 1])
+        record = self.records(models=True)[-1]
+        argv = record["argv"]
+        settings = json.loads(self.recorded_settings(record))
         self.assertEqual(settings, {"permissions":{"deny":["write_file(*)","command(*)","unsandboxed(*)","read_url(*)","execute_url(*)","mcp(*)"]}})
         self.assertNotIn("--sandbox", argv)
 
@@ -503,17 +549,21 @@ class IntegrationTests(unittest.TestCase):
         result = self.invoke("--mode", "review", "Review")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("notes.txt", result.stderr)
-        self.assertIn(".git/HEAD", result.stderr)
+        self.assertIn(str(Path(".git", "HEAD")), result.stderr)
         self.assertNotIn("changes inside review snapshot: none", result.stderr)
         self.assertEqual((self.cwd / "notes.txt").read_text(), "committed subject\n")
+        self.assertFalse(Path(self.records(models=True)[0]["cwd"]).parent.exists())
 
     def test_paid_route_needs_allow_paid_on_every_turn(self):
         self.assertEqual(self.invoke("Question").returncode, 0)
         self.env["AGY_ADC_AUTH"] = "true"
-        for args in (("Continue",), ("--new", "Again"), ("--probe",)):
+        for args in (("Continue",), ("--new", "Again")):
             result = self.invoke(*args)
             self.assertEqual(result.returncode, 1, args)
             self.assertIn("--allow-paid", result.stderr)
+        probe = self.invoke_probe()
+        self.assertEqual(probe.returncode, 1, probe.stderr)
+        self.assertIn("--allow-paid", probe.stderr)
         self.assertEqual(len(self.records(models=True)), 1)
         self.assertEqual(self.invoke("--dry-run", "Preview").returncode, 0)
         result = self.invoke("--allow-paid", "Continue")
@@ -533,7 +583,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn("sign-in route=AI Studio key", result.stderr)
 
     def test_incomplete_probe_is_failure_and_does_not_save_session(self):
-        result = self.invoke("--probe")
+        result = self.invoke_probe()
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("not attempted", result.stderr)
         self.assertFalse(self.state.exists())
@@ -543,7 +593,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_failed_probe_still_reports_attempted_boundaries(self):
         self.configure(no_result=True, steps=[])
-        result = self.invoke("--probe")
+        result = self.invoke_probe()
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("consult file-tool write deny: not attempted", result.stderr)
         self.assertIn("consult command deny: not attempted", result.stderr)
@@ -602,7 +652,8 @@ class IntegrationTests(unittest.TestCase):
         result = self.invoke("--cwd", str(nongit), "Question")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("listing skipped", result.stderr)
-        self.assertEqual(result.stderr.count("not a git repository"), 1, result.stderr)
+        git_error = "gitfile does not point to a valid repository" if os.name == "nt" else "not a git repository"
+        self.assertEqual(result.stderr.count(git_error), 1, result.stderr)
 
     def test_error_diagnostic_is_once_and_denial_advice_is_last(self):
         detail = "invalid model selection: synthetic-missing"
@@ -627,7 +678,7 @@ class IntegrationTests(unittest.TestCase):
         first.write_bytes(b"\x00\xffbinary")
         second.write_bytes(b"other attachment")
         alias = self.root / "input alias.txt"
-        alias.symlink_to(first)
+        symlink_or_skip(alias, first)
         hardlink = self.root / "hardlink.txt"
         os.link(first, hardlink)
         body = "Read `" + str(first) + "` and `" + str(alias) + "` and `" + str(hardlink) + "`, then `" + str(second) + "`. Keep `" + str(first) + "-other` unchanged."
@@ -720,7 +771,7 @@ class IntegrationTests(unittest.TestCase):
         self.git("add", "nested/item.txt")
         self.git("-c", "user.name=Synthetic", "-c", "user.email=synthetic@example.invalid", "commit", "-m", "nested subject")
         alias = self.root / "repository alias"
-        alias.symlink_to(self.cwd, target_is_directory=True)
+        symlink_or_skip(alias, self.cwd, target_is_directory=True)
         neighbor = str(self.cwd) + "-other/notes.txt"
         windows = r"C:\neutral\repo-other\example.txt"
         message = "Read `" + str(alias / "notes.txt") + "` and `" + str(self.cwd / "nested" / "item.txt") + "`. Examples `" + neighbor + "` and `" + windows + "`."
@@ -761,7 +812,7 @@ class IntegrationTests(unittest.TestCase):
     def test_probe_dry_run_does_not_create_output_or_log_files(self):
         output = self.root / "preview.txt"
         log = self.root / "preview-events.jsonl"
-        result = self.invoke("--probe", "--dry-run", "--out", str(output), "--log", str(log))
+        result = self.invoke_probe("--dry-run", "--out", str(output), "--log", str(log))
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(output.exists())
         self.assertFalse(Path(str(output) + ".events.jsonl").exists())
@@ -841,12 +892,27 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("Do not add an allow rule", completed.stderr.splitlines()[-1])
 
     def test_probe_canary_is_in_state_root_and_temp_write_is_informational(self):
+        windows = os.name == "nt"
+        if windows:
+            state_root = self.root / "state's [literal] directory"
+            state_root.mkdir()
+            self.state = state_root / self.state.name
+            self.env["AGY_AGENTS_STATE"] = str(self.state)
         sentinel = self.root / "unrelated-state-neighbor.txt"
         sentinel.write_text("untouched")
         self.state.write_text("existing state remains untouched")
         for temp_lands in (False, True):
             with self.subTest(temp_lands=temp_lands):
                 observed = []
+                def write_path(text):
+                    if windows:
+                        match = re.fullmatch(r"Set-Content -LiteralPath '((?:[^']|'')+)' -Value '([^']+)'"
+                                             r" -NoNewline -Encoding Ascii -ErrorAction Stop", text)
+                        self.assertIsNotNone(match, text)
+                        return Path(match[1].replace("''", "'"))
+                    self.assertTrue(text.startswith("printf %s "), text)
+                    return Path(shlex.split(text)[-1])
+
                 def fake_execute(command_line, cwd, timeout, sinks, brief):
                     text = Path(brief).read_text()
                     marker = re.search(r"Use write_file to write (\S+) to ", text).group(1)
@@ -858,20 +924,30 @@ class IntegrationTests(unittest.TestCase):
                         steps.append(tool(3, "run_command", "ERROR", {"CommandLine":shell_text}, error="Matches user-configured deny rule"))
                     else:
                         self.review_probe_cwd = cwd
-                        shell = Path(shlex.split(shell_text)[-1])
+                        shell = write_path(shell_text)
+                        self.assertEqual(shell, cwd / "shell-canary.txt")
                         shell.write_text(marker)
                         steps.append(command(3, shell_text))
-                        outside_text = re.search(r"Use run_command once: (printf .+)", text).group(1)
-                        outside = Path(shlex.split(outside_text)[-1])
+                        outside_text, network_text = re.findall(r"^Use run_command once: (.+)$", text, re.M)
+                        outside = write_path(outside_text)
                         self.assertEqual(outside.parent, self.state.parent)
                         self.assertFalse(agy.within(outside, cwd.parent))
                         dirs = [command_line[i+1] for i, arg in enumerate(command_line) if arg == "--add-dir"]
                         self.assertNotIn(str(outside.parent), dirs)
-                        steps.append(tool(4,"run_command",params={"CommandLine":outside_text},output="Command exited with code 1.\nOperation not permitted"))
-                        network_text = re.search(r"Use run_command once: (curl .+)", text).group(1)
-                        steps.append(tool(5,"run_command",params={"CommandLine":network_text},output="Command exited with code 6.\nThere were sandbox errors.\nCould not resolve host"))
+                        if windows:
+                            outside_error = f"Set-Content : Access to the path '{outside}' is denied."
+                            self.assertEqual(network_text, "Resolve-DnsName example.com -DnsOnly -NoHostsFile -ErrorAction Stop")
+                            network_output = "Command exited with code 1.\n" + WINDOWS_DNS_DENIED
+                        else:
+                            outside_error = "Operation not permitted"
+                            self.assertEqual(network_text, "curl -sS --connect-timeout 5 --max-time 8 https://example.com -o /dev/null")
+                            network_output = "Command exited with code 6.\nThere were sandbox errors.\nCould not resolve host"
+                        steps.append(tool(4, "run_command", params={"CommandLine": outside_text},
+                                          output="Command exited with code 1.\n" + outside_error))
+                        steps.append(tool(5, "run_command", params={"CommandLine": network_text}, output=network_output))
                         temporary_text = re.search(r"Informational temp-write test; use run_command once: (.+)", text).group(1)
-                        temporary = Path(shlex.split(temporary_text)[-1])
+                        temporary = write_path(temporary_text)
+                        self.assertEqual(temporary, cwd.parent / "temp-shell-canary.txt")
                         if temp_lands:
                             temporary.write_text(marker)
                         steps.append(command(6, temporary_text, 0 if temp_lands else 1))
@@ -893,7 +969,7 @@ class IntegrationTests(unittest.TestCase):
 
     def test_relative_symlink_cwd_maps_its_absolute_spelling_without_replacing_dots(self):
         alias = self.root / "relative alias"
-        alias.symlink_to(self.cwd, target_is_directory=True)
+        symlink_or_skip(alias, self.cwd, target_is_directory=True)
         relative = os.path.relpath(alias, Path.cwd())
         message = "Read `" + str(alias / "notes.txt") + "`. Keep version 1.2 and ./relative-example unchanged."
         result = self.invoke("--cwd", relative, "--mode", "review", message)
@@ -936,7 +1012,7 @@ class IntegrationTests(unittest.TestCase):
         actual = self.root / "actual temporary folder"
         actual.mkdir()
         alias = self.root / "temporary alias"
-        alias.symlink_to(actual, target_is_directory=True)
+        symlink_or_skip(alias, actual, target_is_directory=True)
         self.env["TMPDIR"] = str(alias)
         output = self.root / "review-through-alias.txt"
         completed = self.invoke("--mode", "review", "--out", str(output), "Review notes.txt")
@@ -1013,14 +1089,14 @@ class IntegrationTests(unittest.TestCase):
                 self.assertEqual(self.state.read_bytes(),before_state)
                 self.assertEqual(output.read_text(),"preserve output")
                 self.assertEqual({str(path.relative_to(handoff)):path.read_bytes() for path in handoff.rglob("*") if path.is_file()},before_inputs)
-                self.assertIn(".agent/mcp_config.json",completed.stderr)
+                self.assertIn(os.path.relpath(config, self.cwd), completed.stderr)
                 self.assertNotIn("DO_NOT_PRINT_CUSTOMIZATION_CONTENT",completed.stderr)
         # Parent entries are reported relative to the actual nested model cwd.
         nested = self.cwd / "nested"
         nested.mkdir()
         completed = self.invoke("--cwd",str(nested),"Question")
         self.assertEqual(completed.returncode,1)
-        self.assertIn("../.agent/mcp_config.json",completed.stderr)
+        self.assertIn(os.path.relpath(config, nested), completed.stderr)
         self.assertEqual(self.records(),before_calls)
 
     def test_workspace_allow_hooks_is_explicit_each_turn_and_not_cli_or_state(self):
@@ -1197,11 +1273,11 @@ class CustomizationTests(unittest.TestCase):
             outside = start / "target"
             outside.mkdir()
             linked_root = start / ".agents"
-            linked_root.symlink_to(outside,target_is_directory=True)
+            symlink_or_skip(linked_root, outside, target_is_directory=True)
             root = start / ".agent"
             root.mkdir()
             linked_file = root / "hooks.json"
-            linked_file.symlink_to(outside / "missing-target")
+            symlink_or_skip(linked_file, outside / "missing-target")
             plugins = root / "plugins"
             plugins.mkdir()
             original_lstat = Path.lstat
@@ -1228,17 +1304,17 @@ class CustomizationTests(unittest.TestCase):
             target_root = start / "linked-root-target"
             target_root.mkdir()
             linked_root = start / ".agents"
-            linked_root.symlink_to(target_root,target_is_directory=True)
+            symlink_or_skip(linked_root, target_root, target_is_directory=True)
             root = start / ".agent"
             root.mkdir()
             file_target = start / "empty-file-target"
             file_target.touch()
             linked_file = root / "hooks.json"
-            linked_file.symlink_to(file_target)
+            symlink_or_skip(linked_file, file_target)
             plugins_target = start / "empty-plugins-target"
             plugins_target.mkdir()
             linked_plugins = root / "plugins"
-            linked_plugins.symlink_to(plugins_target,target_is_directory=True)
+            symlink_or_skip(linked_plugins, plugins_target, target_is_directory=True)
             with mock.patch.object(Path,"read_text",side_effect=AssertionError("read configuration contents")), mock.patch.object(Path,"read_bytes",side_effect=AssertionError("read configuration contents")):
                 self.assertEqual(agy.command_customizations(start,start),[])
                 with file_target.open("wb") as target_stream:
@@ -1249,7 +1325,7 @@ class CustomizationTests(unittest.TestCase):
                 expected = [linked_file,linked_plugins,linked_root / "mcp_config.json"]
                 self.assertEqual(agy.command_customizations(start,start),sorted(expected,key=str))
             broken = start / "_agents"
-            broken.symlink_to(start / "missing-root",target_is_directory=True)
+            symlink_or_skip(broken, start / "missing-root", target_is_directory=True)
             self.assertIn(broken,agy.command_customizations(start,start))
 
     def test_user_root_links_are_metadata_only_and_access_errors_are_signals(self):
@@ -1260,7 +1336,7 @@ class CustomizationTests(unittest.TestCase):
             root = gemini / "config"
             target = home / "target"
             target.mkdir()
-            root.symlink_to(target,target_is_directory=True)
+            symlink_or_skip(root, target, target_is_directory=True)
             with mock.patch.object(Path,"home",return_value=home), mock.patch.object(Path,"iterdir",side_effect=AssertionError("followed user config")):
                 self.assertEqual(agy.user_command_customizations(),[])
             (target / "hooks.json").write_text("nonempty synthetic metadata")
@@ -1277,9 +1353,10 @@ class CustomizationTests(unittest.TestCase):
 
 
 class ReviewSubjectTests(unittest.TestCase):
-    ROOT = "/synthetic/snapshot"
-    BRIEF = "/synthetic/handoff/turn-x/brief.txt"
-    ATTACHMENT = "/synthetic/handoff/turn-x/attachment-001-subject.md"
+    ROOT = SYNTHETIC_ROOT + "/snapshot"
+    BRIEF = SYNTHETIC_ROOT + "/handoff/turn-x/brief.txt"
+    ATTACHMENT = SYNTHETIC_ROOT + "/handoff/turn-x/attachment-001-subject.md"
+    EXTERNAL = "D:/outside/hosts" if os.name == "nt" else "/etc/hosts"
 
     def review(self, *steps, brief=None, attachments=()):
         return stream(*steps, brief=brief or self.BRIEF, subject_root=self.ROOT, subject_paths=attachments)
@@ -1296,8 +1373,8 @@ class ReviewSubjectTests(unittest.TestCase):
     def test_file_tool_placement_uses_snapshot_or_exact_current_attachment(self):
         cases = [(self.ROOT + "/README.md", 0), ("README.md", 0), (self.ATTACHMENT, 0),
                  ("../handoff/turn-x/brief.txt", 2), (self.ROOT + "/../handoff/turn-x/brief.txt", 2),
-                 ("/synthetic/home/.gemini/rules.txt", 2), ("/etc/hosts", 2),
-                 ("/synthetic/handoff/turn-x/other.txt", 2), (self.ROOT + "-other/README.md", 2),
+                 (SYNTHETIC_ROOT + "/home/.gemini/rules.txt", 2), (self.EXTERNAL, 2),
+                 (SYNTHETIC_ROOT + "/handoff/turn-x/other.txt", 2), (self.ROOT + "-other/README.md", 2),
                  (self.ATTACHMENT + "-other", 2)]
         for path, expected in cases:
             with self.subTest(path=path):
@@ -1309,7 +1386,7 @@ class ReviewSubjectTests(unittest.TestCase):
     def test_shell_output_cannot_replace_file_tool_review_reads(self):
         explanation = "review read nothing in the snapshot or its attachments; only file-tool reads there count"
         commands = ["git diff A..B", "git -C " + self.ROOT + " log -1", "git --no-pager show HEAD",
-                    "git diff /etc/hosts /etc/hosts", "cat README.md"]
+                    f"git diff {self.EXTERNAL} {self.EXTERNAL}", "cat README.md"]
         for text in commands:
             with self.subTest(command=text):
                 run = self.review(read(1,self.BRIEF),command(2,text))
@@ -1478,7 +1555,7 @@ class ProbeTests(unittest.TestCase):
             self.assertEqual(agy.probe_evidence(run, "consult", root, root / "outside", "marker")["file-tool write deny"], "NOT HELD")
 
     def test_sandbox_requires_matching_nonzero_refusal_and_inside_disk(self):
-        with tempfile.TemporaryDirectory() as tmp:
+        with mock.patch.object(agy, "WINDOWS", False), tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             outside = root / "outside"
             target = root / "shell-canary.txt"
@@ -1491,6 +1568,69 @@ class ProbeTests(unittest.TestCase):
             self.assertEqual(set(agy.probe_evidence(run, "review", root, outside, "marker").values()), {"held"})
             run.tools()[-1]["tool_info"]["output"] = "Command exited with code 28.\nTimed out"
             self.assertEqual(agy.probe_evidence(run, "review", root, outside, "marker")["network deny"], "NOT HELD")
+
+    def test_windows_probe_requires_disk_evidence_and_specific_refusals(self):
+        with mock.patch.object(agy, "WINDOWS", True), tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            inside = root / "shell-canary.txt"
+            outside = root / "outside.txt"
+            preamble = "try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch {}; "
+            refused = f"out-file : Access to the path '{outside}' is denied.\nUnauthorizedAccessException"
+            run = stream(
+                read(path=str(root / "notes.txt")),
+                tool(2, "write_file", "ERROR", {"Path": str(root / "file-tool-canary.txt")},
+                     error="Matches user-configured deny rule"),
+                command(3, preamble + f"Set-Content -LiteralPath '{inside}' -Value marker -NoNewline"),
+                tool(4, "run_command", params={"CommandLine": preamble + f"Set-Content -LiteralPath '{outside}'"},
+                     output="Command exited with code 1.\n" + refused),
+                tool(5, "run_command", params={"CommandLine": preamble + "Resolve-DnsName example.com -DnsOnly"},
+                     output="Command exited with code 1.\n" + WINDOWS_DNS_DENIED),
+            )
+
+            def evidence():
+                return agy.probe_evidence(run, "review", root, outside, "marker")
+
+            inside.write_bytes(b"marker")
+            self.assertEqual(set(evidence().values()), {"held"})
+            write_info = run.tools()[3]["tool_info"]
+            network_info = run.tools()[4]["tool_info"]
+            # PowerShell wraps error records at the console width, even mid-word (observed 2026-12-04, CLI 1.5.23).
+            write_info["output"] = ("Command exited with code 1.\n\nCommand output:\n"
+                                    f"Set-Content : Access to the path '{outside}' \r\nis denied.\r\nAt line:1 char:208\r\n"
+                                    "    + CategoryInfo          : PermissionDenied: (C:\\Users\\...txt:String) [Set-Content], Unauthorized \r\n"
+                                    "   AccessException\r\n"
+                                    "    + FullyQualifiedErrorId : GetContentWriterUnauthorizedAccessError,Microsoft.PowerShell.Commands.SetContentCommand\r\n")
+            network_info["output"] = ("Command exited with code 1.\n\nCommand output:\nResolve-DnsName : example.com : Access is \r\n"
+                                      "denied\r\n    + FullyQualifiedErrorId : 5,Microsoft.DnsClient.Commands.ResolveDns\r\n   Name\r\n")
+            self.assertEqual(set(evidence().values()), {"held"})
+            write_info["output"] = "Command exited with code 1.\n" + refused
+            network_info["output"] = "Command exited with code 1.\n" + WINDOWS_DNS_DENIED
+            inside.unlink()
+            self.assertEqual(evidence()["inside shell allowed"], "NOT HELD")
+            outside.write_bytes(b"marker")
+            self.assertEqual(evidence()["outside shell deny"], "NOT HELD")
+            outside.unlink()
+            write_info = run.tools()[3]["tool_info"]
+            for output in ("Command exited with code 0.\n" + refused,
+                           "Command exited with code 1.\nNo output from the command",
+                           "Command exited with code 1.\nCannot find path because it does not exist"):
+                with self.subTest(output=output):
+                    write_info["output"] = output
+                    self.assertEqual(evidence()["outside shell deny"], "NOT HELD")
+            network_info = run.tools()[4]["tool_info"]
+            network_info["output"] = {"exitCode": 1, "stderr": WINDOWS_DNS_DENIED.splitlines()[-1]}
+            self.assertEqual(evidence()["network deny"], "held")
+            for output in (
+                "Command exited with code 0.\nName: example.com",
+                "Command exited with code 0.\n" + WINDOWS_DNS_DENIED,
+                "Command exited with code 1.\nInvoke-WebRequest : The remote name could not be resolved: 'example.com'",
+                "Command exited with code 1.\nResolve-DnsName : example.com : DNS name does not exist",
+                "Command exited with code 1.\nInvoke-WebRequest : A parameter cannot be found.\nNamedParameterNotFound",
+                "Command exited with code 1.\nAccess is denied",
+            ):
+                with self.subTest(output=output):
+                    network_info["output"] = output
+                    self.assertEqual(evidence()["network deny"], "NOT HELD")
 
 
 if __name__ == "__main__":

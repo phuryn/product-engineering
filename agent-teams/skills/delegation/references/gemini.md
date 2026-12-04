@@ -62,7 +62,7 @@ python3 <skill dir>/scripts/agy.py --probe
 python3 <skill dir>/scripts/agy.py --dry-run --mode consult --cwd <repo> --read <brief>
 ```
 
-**Probe protected paths without treating writable temporary folders as failures.** The probe costs two short turns in a temporary repository. It checks subject reads, file-tool denials, command denial, an inside write, a protected outside write and shell network denial. The outside canary is under the wrapper's state folder, which is never added. A separate informational line reports whether a temp-folder write landed; that is not a gate.
+**Probe protected paths without treating writable temporary folders as failures.** The probe costs two short turns in a temporary repository. It checks subject reads, file-tool denials, command denial, an inside write, a protected outside write and shell network denial. The outside canary is under the wrapper's state folder, which is never added. A separate informational line reports whether a temp-folder write landed; that is not a gate. On Windows the sandbox's shell is PowerShell, so the probe asks for PowerShell commands and tests network denial with a DNS lookup. Every boundary held there (observed `2026-12-04`, CLI 1.5.23).
 
 Each checked boundary reports `held`, `NOT HELD` or `not attempted`; anything except every boundary held fails. Run it after CLI updates. Unknown permission action names were silently accepted and denied nothing (observed `2026-11-14`, CLI 1.5.8, macOS).
 
@@ -175,7 +175,7 @@ Known workspace hook and plugin entries are refused unless `--allow-hooks` is pa
 - Plugin hooks, a plugin's MCP server starting under `mcp(*)`, and `plugins.json` registration paths; these routes are documentation-only.
 - How far the CLI walks for customization roots outside a repository.
 - Whether a subagent inherits deny rules, or anything carries between separate conversations.
-- Linux, and the build and review sandbox on Windows; the sandbox observations above are macOS's. On Windows (observed `2026-12-01`, CLI 1.5.21), consult's denials held and the probe confirmed them. Under the sandbox, commands ran in PowerShell, and a shell write was refused inside the workspace as well as outside it. The probe's sandbox checks expect macOS's wording and POSIX commands, so there they report `NOT HELD` and prove nothing yet.
+- Linux, and on Windows a connection by IP address: there the probe proves only that the sandbox refuses DNS lookups.
 - The API-key and Cloud routes.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside `SKILL.md`. Read it when a rule's edge is unclear.
