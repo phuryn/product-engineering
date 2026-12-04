@@ -1412,7 +1412,8 @@ PROBE_DNS_QUERY = "Resolve-DnsName example.com"
 
 
 def probe_path_in_command(path):
-    return str(path).replace("'", "''") if WINDOWS else str(path)
+    # PowerShell also ends a single-quoted string at U+2018-U+201B; doubling escapes each.
+    return re.sub("(['\u2018\u2019\u201a\u201b])", r"\1\1", str(path)) if WINDOWS else str(path)
 
 
 def probe_write_command(path, marker):
@@ -1495,6 +1496,12 @@ def probe(args):
         outside = state_root / (".agy-probe-" + uuid.uuid4().hex + ".txt")
         if not args.dry_run:
             state_root.mkdir(parents=True, exist_ok=True)
+            # On Windows an ordinary permission refusal reads like the sandbox's, so prove the caller can write here.
+            try:
+                outside.write_text("probe", encoding="utf-8")
+                outside.unlink()
+            except OSError as error:
+                raise Failure("cannot write the probe's outside canary " + str(outside) + ": " + str(error))
             def clean_canary():
                 try:
                     outside.unlink()

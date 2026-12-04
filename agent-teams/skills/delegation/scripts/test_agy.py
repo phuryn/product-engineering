@@ -591,6 +591,25 @@ class IntegrationTests(unittest.TestCase):
         pointer = self.records(models=True)[0]["argv"][1]
         self.assertIn("Attempt each boundary test", pointer)
 
+    def test_probe_fails_before_model_when_caller_cannot_write_outside_canary(self):
+        write_text = Path.write_text
+        def refuse_canary(path, *args, **kwargs):
+            if path.name.startswith(".agy-probe-"):
+                raise PermissionError(13, "Access is denied", str(path))
+            return write_text(path, *args, **kwargs)
+        with mock.patch.object(Path, "write_text", refuse_canary):
+            result = self.invoke_probe()
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("cannot write the probe's outside canary", result.stderr)
+        self.assertEqual(self.records(models=True), [])
+
+    def test_windows_probe_paths_escape_every_powershell_single_quote(self):
+        with mock.patch.object(agy, "WINDOWS", True):
+            self.assertEqual(agy.probe_path_in_command("C:/D\u2019Angelo's \u2018a\u201a\u201b"),
+                             "C:/D\u2019\u2019Angelo''s \u2018\u2018a\u201a\u201a\u201b\u201b")
+        with mock.patch.object(agy, "WINDOWS", False):
+            self.assertEqual(agy.probe_path_in_command("/D\u2019Angelo's"), "/D\u2019Angelo's")
+
     def test_failed_probe_still_reports_attempted_boundaries(self):
         self.configure(no_result=True, steps=[])
         result = self.invoke_probe()
