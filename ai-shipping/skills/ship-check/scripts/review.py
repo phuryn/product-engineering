@@ -595,8 +595,11 @@ def write_subject(cwd: Path, rng: str, net: bool = False, exclude: tuple[str, ..
         # Size and type are checked before anything is read, and one bad path
         # becomes an "open it by path" line instead of aborting the round.
         try:
-            if f.is_symlink() or not f.is_file():  # a link may point outside the checkout
-                parts.append(f"\n# Untracked: {rel} (a link or not a regular file; open it by path)\n")
+            if f.is_symlink():  # its target may sit outside the checkout: name it, never read it
+                parts.append(f"\n# Untracked link: {rel} (not followed; its target is not part of the subject, do not open it)\n")
+                continue
+            if not f.is_file():
+                parts.append(f"\n# Untracked: {rel} (not a regular file; open it by path)\n")
                 continue
             size = f.stat().st_size
             if size > UNTRACKED_INLINE_BYTES:

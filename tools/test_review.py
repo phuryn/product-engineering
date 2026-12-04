@@ -192,7 +192,8 @@ class SubjectTests(GitRepo):
             self.skipTest("this platform cannot create a symlink here")
         _, body = self.subject("HEAD")
         self.assertNotIn("operator secret", body)
-        self.assertIn("# Untracked: linked.txt (a link or not a regular file; open it by path)", body)
+        self.assertIn("# Untracked link: linked.txt (not followed; its target is not part of the subject, do not open it)", body)
+        self.assertNotIn("linked.txt (not a regular file; open it by path)", body)
 
     def test_net_refuses_a_bare_ref(self):
         with self.assertRaises(SystemExit):
