@@ -21,7 +21,7 @@ description: "Writing or running tests, proving a fix, a red or flaky run, a fix
 | Unit | pure modules: authorization functions, schemas, token hashing, limits, escaping, the env schema, source guards, the edge-rule numbers | database, identity, browser | gate |
 | Integration | the development Postgres: the applied schema, deny-all, cross-tenant, invariants and races through the real SQL functions | identity (a mock verifier behind the same seam as the real one) | gate |
 | Schema catalog | every public relation and function, enumerated from the catalog so future objects are covered | identity, fixtures | gate |
-| Browser, public | a real browser at phone and desktop widths against the development database. The anonymous journey needs no account | member identity | gate |
+| Browser, public | a real browser on a phone profile and at desktop width against the development database. The anonymous journey needs no account | member identity | gate |
 | Browser, authenticated | the identity provider's real development instance and real sessions, an account per role | mail | local gate |
 | Visual | a bounded release set of captures; on request, a full sweep | identity where a capture does not sign in | outside the gate, on purpose |
 | Live agents (only with embedded agents) | the real model with each agent's tools | — | outside the gate: it costs money |

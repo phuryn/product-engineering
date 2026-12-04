@@ -29,7 +29,7 @@ What the product holds, how long it keeps it, how it would get it back, and what
   - DNS records and dashboard-only settings, which have no export.
 
   Anything whose only copy is one machine or one dashboard is a risk to rank, with its backlog row. (`2026-10-24`, a monitoring product's infrastructure pass found operator files, plain-text keys and DNS that existed nowhere but their one holder.)
-- **Schedule a separate same-region bucket copy before go-live when files are records.** For evidence that must remain immutable, use a destination bucket that supports object lock and enable it. In the isolated drill, restore the bytes the records reference. Open or download a restored file through its reference, or hash the retrieved bytes and compare with the original. (`2026-12-03`, an e-signature product kept its PDFs in one bucket and the database backup carried only their metadata.)
+- **Schedule a separate same-region bucket copy before go-live when files are records.** Keep it outside the source project, so losing the project does not take the copy. For evidence that must remain immutable, use a destination bucket that supports object lock and enable it. In the isolated drill, restore the bytes the records reference from that copy. Open or download a restored file through its reference, or hash the retrieved bytes and compare with the original. (`2026-12-03`, an e-signature product kept its PDFs in one bucket and the database backup carried only their metadata.)
 - **Once the product runs more than its host builds, keep a runbook for rebuilding from nothing** (`rebuild-from-nothing.md`).
 
 ## Incident basics

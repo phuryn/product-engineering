@@ -181,6 +181,19 @@ class SubjectTests(GitRepo):
         _, ordinary = self.subject("HEAD~2..HEAD")
         self.assertIn("+intermediate", ordinary)
 
+    def test_an_untracked_link_is_named_never_followed(self):
+        outside = tempfile.TemporaryDirectory()
+        self.addCleanup(outside.cleanup)
+        secret = Path(outside.name) / "credentials.txt"
+        secret.write_text("operator secret\n", encoding="utf-8")
+        try:
+            (self.cwd / "linked.txt").symlink_to(secret)
+        except (OSError, NotImplementedError):
+            self.skipTest("this platform cannot create a symlink here")
+        _, body = self.subject("HEAD")
+        self.assertNotIn("operator secret", body)
+        self.assertIn("# Untracked: linked.txt (a link or not a regular file; open it by path)", body)
+
     def test_net_refuses_a_bare_ref(self):
         with self.assertRaises(SystemExit):
             self.subject("HEAD", net=True)
