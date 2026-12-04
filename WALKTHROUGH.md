@@ -145,7 +145,7 @@ A product in use plus new evidence means `propose` runs again. It adds each date
 
 ## Between sessions
 
-- **A new stage or a new area starts a fresh session.** What it needs belongs in the repository's docs and the plan, not in an old conversation.
+- **A new area starts a fresh session; a new stage starts a fresh builder.** The session coordinating a build continues across stages and compacts. What it needs belongs in the repository's docs and the plan, not in an old conversation.
 - **Before the context runs out, or when work continues tomorrow:** `/agent-harness:handover`. It checks the record against the disk, writes the note the next session starts from, and ends with the one line to give that session.
 - **When the same friction came up twice in a session:** `/agent-harness:retro`, before closing it. It turns the friction into a fix to your setup.
 - **For work that runs for hours or waits on your decisions:** `flight-deck` keeps a status board that survives across sessions.

@@ -157,7 +157,7 @@ For a SaaS on Next.js, Supabase and Clerk, `app-lifecycle` gives the same path i
 
 ## Sessions
 
-- **A new stage or a new area starts a fresh session.** What it needs belongs in the repository's docs and the stage's plan, not an old conversation.
+- **A new area starts a fresh session; a new stage starts a fresh builder.** The session coordinating a build continues across stages and compacts. What it needs belongs in the repository's docs and the stage's plan, not an old conversation.
 - **Hand over before the context runs out, or when the work continues tomorrow.** Type `/agent-harness:handover`. For work running for hours or waiting on decisions, `flight-deck` keeps a status board across sessions.
 - **When the same friction comes up twice in a session, run retro before closing.** Type `/agent-harness:retro`.
 
