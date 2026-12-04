@@ -100,7 +100,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Do not trust the file over reality.** Reconcile, then fix the file. A stale status caught early is a small problem. Trusting it blindly is how you report a job finished when it crashed an hour ago.
 
-**Start each phase of a long build in a fresh session.** Every turn re-reads the session's whole context, so a session that runs for days pays for those days on every turn. Rewrite `STATUS.md` when the phase closes; the fresh session reads it first, as after a compaction.
+**Start a fresh builder session for each stage, never a new coordinator.** Every turn re-reads the session's whole context, so a builder thread resumed for days pays for those days on every turn; the `delegation` skill starts each builder with `--new`. The coordinating session runs the whole build and compacts. Rewrite `STATUS.md` when a phase closes; the coordinator reads it first after a compaction.
 
 ## When NOT to use this
 

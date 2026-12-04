@@ -64,6 +64,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-11-20`, an agent product (an editor extension, its relay and a phone client): none of these numbers existed until a review of build speed computed them from git, the build logs and the session transcripts. One stage's round count was first questioned at its ninth round.
 
-## Start each phase of a long build in a fresh session.
+## Start a fresh builder session for each stage, never a new coordinator.
 
 - `2026-11-20`, the same product: re-reading context was 55%, 71% and 85% of three sessions' usage. A builder's turn cost 39.5k input-token equivalents on a day at 347k tokens of context and 23.1k at 178k, and the context alone accounts for 88% of that gap (computed from the transcripts, a cache read weighted at a tenth of an input token). Whether a fresh session needs more turns for the same work was not measured.
+- `2026-12-04`, owner: the rule said only "a fresh session", and two of those three sessions were coordinators. An e-signature product's coordinator read it as itself and started a second coordinator at a phase close, the first time the owner had seen one do so. The owner keeps one coordinating session, which compacts, and starts fresh builder and review sessions.

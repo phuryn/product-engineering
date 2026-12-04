@@ -40,7 +40,7 @@ The detector checks `.agents/`, `.agent/`, `_agents/` and `_agent/` from the wor
 | Mode | What the wrapper sets | What can still happen | Session |
 |---|---|---|---|
 | `consult` | Deny file writes, commands, unsandboxed scripts, URLs and MCP; provide a repository file list | File reads by path; web search remains available and is counted | Saved id; continued by default |
-| `build` | Sandbox; deny URLs and MCP, unless `--mcp` enables MCP | Shell writes in the workspace, temp, caches and added folders; staging and commits fail | Saved id; continued within the stage |
+| `build` | Sandbox, unless the turn passes `--no-sandbox` (§ Builder); deny URLs and MCP, unless `--mcp` enables MCP | Sandboxed: shell writes in the workspace, temp, caches and added folders; staging and commits fail. Unsandboxed: whatever the user's own rights allow | Saved id; continued within the stage |
 | `review` | Fresh detached clone without hardlinks; sandbox; deny file-tool writes, URLs and MCP; add only copied inputs | Shell writes in the clone, temp, caches and handoff folder; web search causes failure | Always new; never saved or resumed |
 
 `manage_task` is a known command-status tool, allowed in build and review; a completed call fails consult. Consult also fails on completed unknown tools; consult and review fail on every subagent or workflow attempt, including tool errors.
@@ -108,9 +108,11 @@ python3 <skill dir>/scripts/agy.py --cwd <repo> --reset
 **Give the builder its own clone or worktree and exclude operational changes.** Keep deploys, applied migrations, pushes, provider settings, secrets and production credentials with the session agent, including development operational changes. Permit development suites within the boundaries in `SKILL.md`. Read the diff and run its tests yourself.
 
 ```bash
-python3 <skill dir>/scripts/agy.py --new --mode build --cwd <clone> --read <stage-brief> --out <scratch>/build.md
-python3 <skill dir>/scripts/agy.py --cwd <clone> --read <follow-up>
+python3 <skill dir>/scripts/agy.py --new --mode build --no-sandbox --cwd <clone> --read <stage-brief> --out <scratch>/build.md
+python3 <skill dir>/scripts/agy.py --no-sandbox --cwd <clone> --read <follow-up>
 ```
+
+These are a test-running build's commands. `--no-sandbox` applies to one turn, so a follow-up without it runs sandboxed; a file-only build drops it from both.
 
 **The sandbox permits workspace, temporary, cache and added-folder writes.** These results were observed `2026-11-14`, CLI 1.5.8, macOS:
 
@@ -130,7 +132,7 @@ Shell `curl https://example.com` exited 6 and `curl http://1.1.1.1` exited 7 (ob
 
 **Do not substitute CLI permission modes for the wrapper's boundaries.** `--mode auto` was unavailable for the account and continued in default mode (observed `2026-11-14`, CLI 1.5.8, macOS). `accept-edits` allowed edits but auto-denied every command. Plan mode added a prefix, wrote a plan under the user's configuration directory and asked for confirmation; it was no write barrier.
 
-**A test-running build runs without the sandbox, bounded by its brief.** Pass `--no-sandbox` for a build whose tests need development network access, as Codex builds use `danger-full-access`. This is the author's chosen default; the product owner can choose another boundary and record any resulting test handback. `--no-sandbox` removes the shell's restrictions, so commands and writes run with the user's own rights; the wrapper prints that fact every turn. The brief supplies the boundary: no deploys, applied migrations, pushes, provider-setting or secret changes, or production-credential reads. Only one agent runs suites on shared development data at a time. The wrapper still denies and audits the agent's own URL and browser tools in every build. (`2026-12-04`: the owner chose this over offline Gemini builds, after a sandboxed build's suites ran through the session agent.) A user's `--add-dir` remains available in consult and build; each build turn says the shell can write in those added folders. `--mcp` permits configured MCP in build mode; its enforcement has not been established (§ Not established).
+**A test-running build runs without the sandbox, bounded by its brief.** Pass `--no-sandbox` on every turn of a build whose tests need development network access, as Codex builds use `danger-full-access`. This is the author's chosen default; the product owner can choose another boundary and record any resulting test handback. `--no-sandbox` removes the shell's restrictions, so commands and writes run with the user's own rights; the wrapper prints that fact every turn. The brief supplies the boundary: no deploys, applied migrations, pushes, provider-setting or secret changes, or production-credential reads. Only one agent runs suites on shared development data at a time. The wrapper's deny rules still refuse the agent's own URL actions (`read_url`, `execute_url`) in every build. (`2026-12-04`: the owner chose this over offline Gemini builds, after a sandboxed build's suites ran through the session agent.) A user's `--add-dir` remains available in consult and build; each build turn says the shell can write in those added folders. `--mcp` permits configured MCP in build mode; its enforcement has not been established (§ Not established).
 
 Keep file-only builds sandboxed; the sandbox refuses shell network (above). When the owner keeps a test-running build sandboxed, the session agent runs every network-dependent suite, returns failures to the builder and rechecks the fixes. Budget that loop.
 
