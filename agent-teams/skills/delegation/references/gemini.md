@@ -126,7 +126,7 @@ Shell `curl https://example.com` exited 6 and `curl http://1.1.1.1` exited 7 (ob
 
 **Leave sandboxed build changes unstaged for the session agent to commit.** `git add -A && git commit` exited 128 because `.git/index.lock` could not be created (observed `2026-11-14`, CLI 1.5.8, macOS). The standing sentence tells the builder to leave its changes in the working tree. Read the diff before the session agent stages or commits it.
 
-**Use the sandbox with default permissions and never request a bypass.** A failed command invited `BypassSandbox`; requesting permission ended the turn empty (observed `2026-11-14`, CLI 1.5.8, macOS). A file-tool write outside allowed folders also needed permission and ended empty. The standing sentence tells the builder not to ask to leave the sandbox.
+**Inside the sandbox, keep default permissions and never request a bypass.** A failed command invited `BypassSandbox`; requesting permission ended the turn empty (observed `2026-11-14`, CLI 1.5.8, macOS). A file-tool write outside allowed folders also needed permission and ended empty. The standing sentence tells the builder not to ask to leave the sandbox.
 
 **A linked worktree's external git directory is outside the sandbox.** Git could not read its history; a self-contained clone worked (observed `2026-11-14`, CLI 1.5.8, macOS). The wrapper warns on a linked worktree.
 

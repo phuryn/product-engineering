@@ -247,7 +247,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-11-14`, CLI 1.5.8, macOS: `--mode auto` said it was unavailable for the account and continued in default mode. `accept-edits` allowed an edit, then auto-denied a command and ended the turn empty. Plan mode wrote a plan in the user's configuration directory and asked for confirmation; it did not provide a write barrier.
 
-## Use the sandbox with default permissions and never request a bypass.
+## Inside the sandbox, keep default permissions and never request a bypass.
 
 - `2026-11-14`, CLI 1.5.8, macOS: a shell write inside the workspace landed; an outside write failed with `operation not permitted`. Shell network access could not resolve a host, and home listing was refused. The failed command invited `BypassSandbox`; that request needed permission and ended the headless turn empty.
 

@@ -13,7 +13,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Rewrite `STATUS.md` in place to describe only what is true now.** Never append to it, because a growing status file leaves the reader unsure which line is still true. Use these sections where they earn their place:
 
-- **Put RESUME first, with the work's location and how to resume.** Name the repository or folder and branch, then the last few sessions that touched it. Give each a date and one-line summary, dropping the oldest. Resume by opening the agent in that folder and having it read `STATUS.md` first. Reopening an old session is the fallback, because its memory is stale.
+- **Put RESUME first, with the work's location and how to resume.** Name the repository or folder and branch, then the last few sessions that touched it. Give each a date and one-line summary, dropping the oldest. Resume by reopening the coordinating session and having it read `STATUS.md` first, since its memory may be stale. Start a fresh agent in that folder only when that session cannot be resumed.
 - **List RUNNING NOW with process ids, log paths and each wait.** Say what each thing is waiting on.
 - **Keep QUEUED in order so the next task needs no judgement.**
 - **Name why each BLOCKED item is blocked and what unblocks it.**
