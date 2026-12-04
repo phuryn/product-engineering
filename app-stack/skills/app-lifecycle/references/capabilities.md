@@ -146,7 +146,7 @@ A Claude agent reachable by someone other than the developer. On the Claude API 
 - **How:** the `embedded-agents` skill first for the agent's card, then its Messages API reference (the default), Agent SDK reference or Managed Agents reference.
 
 ### Proxy WAF + origin seal
-A proxy-side web application firewall and a secret-header origin check: a transform rule adds a secret header, the app rejects production requests without it (health check exempt), and only then trusts the proxy's client-IP header.
+A proxy-side web application firewall and a secret-header origin check: a transform rule adds a secret header, the app rejects production requests without it (the health check exempt, and a separate deploy-check route if there is one), and only then trusts the proxy's client-IP header.
 - **When:** blocked until a host that accepts a proxy in front of it is chosen; on Netlify the DNS stays DNS-only.
 - **Owner:** choose that host; configure the proxy, the WAF and the transform rule; supply account access. The agent generates the seal secret.
 - **How:** the `saas-authorization` skill (origin bypass).
