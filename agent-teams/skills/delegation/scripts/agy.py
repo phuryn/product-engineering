@@ -811,7 +811,7 @@ def make_command(binary, mode, model, effort, session, dirs, args, brief, settin
         settings = str(settings_path)
     standing = STANDING[mode]
     if mode == "build" and args.no_sandbox:
-        standing = "Build without network; commands and writes run with the user's own rights."
+        standing = "Use the network only for development dependencies and tests. Never deploy, push, apply migrations, change provider settings or secrets, or read production credentials. Commands and writes run with the user's own rights."
     if dirs:
         standing += " Named added folders: " + " ; ".join(str(folder) for folder in dirs) + "."
     if workdir:
