@@ -129,7 +129,7 @@ A route handler reads its body through one helper that counts bytes while the bo
 
 1. The hosting URL stays reachable behind a proxy (Cloudflare).
 2. A proxy transform rule adds a secret header.
-3. Middleware rejects production requests without it, with the health check exempt.
+3. Middleware rejects production requests without it, with the health check exempt, and a separate deploy-check route if there is one.
 4. Only then is `CF-Connecting-IP` trusted.
 
 **On this stack it is blocked.** It presumes a proxy in front of the host, and Netlify does not support Cloudflare's proxy in front of it. Behind the proxy there is no certificate provisioning, and the proxy's cache outlives a deploy. So every name Netlify serves stays DNS-only at Cloudflare, and the WAF, under-attack mode and the transform rule are outside this architecture for the app. Netlify's own WAF is Enterprise-only (as documented 2026-10). An origin of your own that holds its own certificate (a status host, a worker) can sit behind the proxy, and is then protected by it.
