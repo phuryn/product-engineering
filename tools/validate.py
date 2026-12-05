@@ -58,7 +58,8 @@ MAX_SKILL_BYTES_EACH = 38_000
 # Names that must never reach the repository outside their allowed places (AGENTS.md, rule 1).
 # Matched case-insensitively. Private names are not listed here: this file is public, so they
 # live in tools/leaks.local.txt (untracked), one regular expression a line.
-LEAKS = [r"\bStaygreen\b", r"productcompass\.pm", r"[A-Za-z]:[\\/](GitHub|Users)[\\/]", r"\bTPC\b"]
+LEAKS = [r"\bStaygreen\b", r"\bAskOne\b", r"\bAFK[ -]?Pilot\b", r"productcompass\.pm",
+         r"[A-Za-z]:[\\/](GitHub|Users)[\\/]", r"\bTPC\b"]
 LOCAL_LEAKS = ROOT / "tools" / "leaks.local.txt"
 STRICT = bool(os.environ.get("VALIDATE_STRICT"))
 if LOCAL_LEAKS.exists():
@@ -76,7 +77,7 @@ LEAK_EXCEPTIONS = {
     # The author's live products, named with their sites in the root README and CASE-STUDIES.md as
     # the products the skills' cases come from (owner, 2026-11-03).
     r"\bAskOne\b": (r"README\.md", r"CASE-STUDIES\.md", r"AGENTS\.md"),
-    r"\bafkpilot\b": (r"README\.md", r"CASE-STUDIES\.md", r"AGENTS\.md"),
+    r"\bAFK[ -]?Pilot\b": (r"README\.md", r"CASE-STUDIES\.md", r"AGENTS\.md"),
     # The author's newsletter: linked from the root and pack READMEs; the author's address in the manifests.
     r"productcompass\.pm": (r"(?:[^/]+/)?README\.md", r"(?:[^/]+/)?\.claude-plugin/[^/]+\.json"),
 }
