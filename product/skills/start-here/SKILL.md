@@ -125,7 +125,7 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 
 ### 5. Review
 
-**A fresh reviewer checks each finished phase and every push that deploys.** It never saw the build, so nothing the builder assumed carries over. Its rounds run after the phase's full gate and before your click-through, and again after each fix to what a round found. They stop when one finds nothing introduced above Low after `independent-review` § Triage, and nothing High or Critical of any age. You don't read the code line by line; the Lows it lists come to you. Apply `independent-review` and `release-gate` § Stage and phase close.
+**A fresh reviewer checks each finished phase and every push that deploys.** It never saw the build, so nothing the builder assumed carries over. Its rounds run after the phase's full gate and the coordinator's visual checks, before your click-through, and again after each fix to what a round found. They stop when one finds nothing introduced above Low after `independent-review` § Triage, and nothing High or Critical of any age. You don't read the code line by line; the Lows it lists come to you. Apply `independent-review` and `release-gate` § Stage and phase close.
 
 ### 6. Click-through
 
@@ -139,7 +139,7 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 
 ### 7. Release
 
-**Release where the plan put a release, not after every phase.** The plan names its phases and releases (§ 3). Between releases, each phase ends with § 5's review and § 6's click-through.
+**Release where the plan put a release, not after every phase.** The plan names its phases and releases (§ 3). Between releases, each phase ends with § 5's review, and a visible one is offered for § 6's click-through.
 
 **Before release, the agent proposes deeper checks and you pick what runs.** The checks cover:
 

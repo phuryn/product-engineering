@@ -7,7 +7,7 @@ description: "Planning a SaaS stage, 'what's next', 'where are we', calling a st
 
 **Start at the first stage whose done-when remains open.** This is the detailed SaaS path: each stage names its output, completion evidence and the skills explaining how to build it. Knowing the stage tells the agent what to build, what to defer, what done means and what to propose next. Pending owner previews stay visibly open while the next runnable phase starts; only exclusive owner decisions require waiting (§ What holds at every stage).
 
-**Discovery and key screens come from the `propose` skill.** Its accepted artifact supplies stages 0–1's input. For any product, type `/product:start-here` (Codex: `$product:start-here`) for the same lifecycle in eight steps without the stack. Those steps are start, proposal, a plan for a complex change, build with reviews, owner click-through, release review, release and real users. Start at the first stage whose done-when remains open.
+**Discovery and key screens come from the `propose` skill.** Its accepted artifact supplies stages 0–1's input. For any product, type `/product:start-here` (Codex: `$product:start-here`) for the same lifecycle in eight steps without the stack. Those steps are start, proposal, a plan for a complex change, build, a fresh review, owner click-through, release and real users. Start at the first stage whose done-when remains open.
 
 **Keep the stage principles and substitute your stack's vendor mechanisms.** The order, done-whens and rules holding at every stage are general. The mechanisms use Next.js (App Router), Supabase Postgres, Clerk and Netlify, with Vitest and Playwright.
 
