@@ -118,9 +118,9 @@ Most start themselves when the work matches what they're for. You start four, ma
 - `mcp-server`: A remote MCP server, right the first time, and a ChatGPT plugin through OpenAI's review
 - `embedded-agents`: Claude agents in your app, with an agent card, confirmation for irreversible actions and a reference for each runtime
 
-**work-humanizer**: Work writing that doesn't read as AI
+**work-humanizer**: Work writing that reads like you wrote it, and still says what you said
 
-- `work-humanizer`: Edits AI-sounding text, or interviews you
+- `work-humanizer`: Rewrites AI-sounding text from its facts rather than swapping words. Every number, name, commitment and caveat stays, with the hedges you chose ("about", "could"); nothing is invented, and the result is checked against your draft. Or it interviews you and builds the piece from your answers
 
 Each pack's `README.md` says more about every skill.
 
@@ -222,7 +222,7 @@ Some skills ship scripts: wrappers for Codex, Claude Code and reviews, and hook 
 ## Related
 
 - **[PM Skills](https://github.com/phuryn/pm-skills)**, free: discovery, prioritization, experimentation and go-to-market, beside this collection.
-- **[work-humanizer](https://github.com/phuryn/work-humanizer)**, free: if writing that doesn't read as AI is all you want. It's the same skill as the `work-humanizer` pack here, so install one or the other.
+- **[work-humanizer](https://github.com/phuryn/work-humanizer)**, free: if writing that reads like you, and still says what you said, is all you want. It's the same skill as the `work-humanizer` pack here, so install one or the other.
 
 ## Updates and feedback
 
