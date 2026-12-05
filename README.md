@@ -34,13 +34,13 @@ What each one runs on, what's in it, and what the skills learned from it: [CASE-
 Please install skills from phuryn/product-engineering on GitHub in this project only. Enable auto updates.
 ```
 
-In Claude Code or the Claude desktop app, that turns the six packs on for this project only (`.claude/settings.json`), updating in the background. Commit that file and everyone who opens the repository in Claude Code and trusts the folder gets them too; to keep them to yourself, ask for local scope (`.claude/settings.local.json`). The packs load in the same session (in a terminal, if `/product:start-here` isn't found, run `/reload-plugins`). Then type `/product:start-here` and say what you have.
+In Claude Code or the Claude desktop app, that turns the six packs on for this project only, updating in the background. Commit `.claude/settings.json` to share them with everyone on the repository, or ask for local scope to keep them to yourself. Then type `/product:start-here` and say what you have (in a terminal, run `/reload-plugins` first if it isn't found).
 
 In Codex, plugins install for your user, in every project: run the Codex commands below, start a new session, then type `$product:start-here`. If your agent can't install from a prompt, use the commands below.
 
-**More than one agent?** Claude Code and Codex read skills from different places, so install in each one you work in. When one agent coordinates and drives the others, that one needs the skills, and a builder needs `app-stack` installed in it for screens and an MCP server, which its brief names; a reviewer starts without them on purpose.
+**More than one agent?** Install in each one you work in, since Claude Code and Codex read skills from different places. A builder needs `app-stack` for screens and an MCP server; a reviewer starts without skills on purpose.
 
-After installing packs, apply the `agent-instructions` skill once to wire the product's entry file: owner's choices starting from skill defaults, a docs index, and router rows for installed packs — a product's screens, or a mock of one → apply `ui-design`; a deploy-triggering push or release → apply `release-gate`; a review loop → apply `independent-review`; delegating → apply `delegation`; a lesson for the collection → type `/agent-harness:retro` (Codex: `$agent-harness:retro`). In a product that already has code, the same pass reads each installed skill whose area the code touches against that code and adds the tests those skills name that it lacks.
+After installing, ask your agent to apply the `agent-instructions` skill once. It wires your AGENTS.md or CLAUDE.md so each installed pack is used when its work comes up; in a product that already has code, it also adds the tests those skills name that it lacks.
 
 <details>
 <summary>Install commands: Claude Code, Codex, any other agent</summary>
@@ -61,8 +61,6 @@ These install for your user, in every project. Add `--scope project` to each lin
 
 Then turn on updates, which third-party marketplaces don't do by default: `/plugin` → Marketplaces → `product-engineering` → enable auto-update. To update by hand: Update marketplace on the same screen, or `claude plugin update <pack>@product-engineering`.
 
-With project-scope installs in several worktrees of one repository, check each worktree's entry in `~/.claude/plugins/installed_plugins.json` after an update (`projectPath` and `gitCommitSha`): the command may act on another worktree's record. (`2026-11-07`, a live Q&A product, Claude Code 2.1.319: with three worktrees, an update changed another worktree's record, then reported "already at the latest version" while the invoking worktree stayed on the old commit; the same day, updating to v1.6.0, it reported all six packs updated under the other worktree's path.)
-
 ### Codex
 
 ```bash
@@ -70,7 +68,7 @@ codex plugin marketplace add phuryn/product-engineering
 codex plugin add product@product-engineering   # and the other packs
 ```
 
-Codex reads this repository's Claude Code marketplace as it is, and every skill runs there. The four you start run only when you name them: `$product:start-here`, `$ai-shipping:ship-check`, `$agent-harness:handover`, `$agent-harness:retro`. The rest also start themselves when you ask in plain words. To update: `codex plugin marketplace upgrade product-engineering`, then a new session.
+Every skill runs in Codex. The four you start run only when you name them: `$product:start-here`, `$ai-shipping:ship-check`, `$agent-harness:handover`, `$agent-harness:retro`. The rest also start themselves when you ask in plain words. To update: `codex plugin marketplace upgrade product-engineering`, then a new session.
 
 When Claude Code hands a build to Codex, Codex reads only the packs installed in Codex, so install there what its builds need: `app-stack` for screens and an MCP server.
 
@@ -81,7 +79,7 @@ npx skills add phuryn/product-engineering          # pick skills and agents inte
 npx skills update                             # later, to update
 ```
 
-`npx skills` needs Node.js 22.20 or later; on an older Node it fails with `does not provide an export named 'glob'`. Upgrade Node, or run it through a temporary Node 22: `npx -p node@22 -p skills -c "skills add phuryn/product-engineering"`.
+`npx skills` needs Node.js 22.20 or later; on an older Node, run `npx -p node@22 -p skills -c "skills add phuryn/product-engineering"`.
 
 Or copy skill folders by hand into the folder your agent reads (`.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `~/.gemini/skills/` …). Every skill works from its own folder alone. A skill both copied and installed as a pack loads twice: keep one, and prefer the pack, which updates.
 
@@ -172,12 +170,12 @@ Most start themselves when the work matches what they're for. You start four, ma
 
 - `work-humanizer`: Edits AI-sounding text, or interviews you
 
-23 of the 38 skills were learned on real products built with Claude Code, Codex and Grok; 13 are established methods (the strategy frameworks in `product`, the documentation and review methods in `ai-shipping`); `product-analytics` rests on its vendors' docs and `work-humanizer` on a detector test. The `embedded-agents` skill's Managed Agents reference rests on one day of live API runs and Anthropic's documentation, and `delegation`'s Gemini reference on a day of CLI runs on macOS, a Windows probe and Google's documentation. Each pack's `README.md` says more about every skill.
+Each pack's `README.md` says more about every skill.
 
 <details>
 <summary>What the skills cost your agent</summary>
 
-Your agent always carries the descriptions of the 34 skills that start themselves: 5,530 characters, about 2,350 tokens in Claude Code. A skill's full text loads only when it runs. `tools/validate.py` holds the descriptions to 6,600 characters in total and 300 each, because a crowded agent setup cuts descriptions short, and the cut falls on the words that say when to use a skill.
+Your agent always carries the descriptions of the 34 skills that start themselves, about 2,350 tokens in Claude Code. A skill's full text loads only when it runs.
 
 </details>
 
@@ -187,7 +185,7 @@ Your agent always carries the descriptions of the 34 skills that start themselve
 - **You decide on what you can see.** One artifact holds research, high-fidelity key screens and open decisions; the build reads what you accepted. While agents work, what waits on you is on one page, each item with a recommendation. Once it's built and reviewed, you click through it; before a release, agents propose deeper checks of the docs, the tests and the code, and you pick what runs.
 - **Building is the experiment.** Building is cheap now, and use beats intent. Build the first version with payment in days, put it in front of real users, and go round again with what they did. What people see comes first, because it's cheap: the landing, pricing and legal pages with the first screens, hard logic once the product is worth it.
 - **Production is part of the method.** Nobody pays until payment works in production. The release gate, environments, authorization, billing, email and monitoring are in the collection, not left for later.
-- **The session that wrote the code never clears it.** Before every push that deploys, and again before a release, a fresh reviewer that never saw the build reads the change, round after round, until one finds nothing the change introduced above low severity and nothing high or critical of any age. By default the wrapper picks the first installed of Codex, Claude Code and Grok and starts a fresh session. A line in your agent instructions names another, or another order, if it can run the way `independent-review` requires: read-only, no MCP servers, its memory off.
+- **The session that wrote the code never clears it.** At each phase's end, before every push that deploys and again before a release, a fresh reviewer that never saw the build reads the change, round after round, until nothing new is above low severity and nothing high or critical remains. By default that's the first installed of Codex, Claude Code and Grok; your agent instructions can name another.
 - **No ceremony for small work.** A change you can check in a minute goes straight to the build and its check. Only a complex change gets a plan, and the agent writes it.
 
 The process is the one in the [Product Engineering for PMs](https://www.productcompass.pm/p/product-engineering-for-pms) series, which builds a real SaaS app with it, step by step.
@@ -206,23 +204,18 @@ Collections written for engineers who own their code do what they are for well: 
 | **Reviewed by** | The session that wrote the code, or its subagents | A fresh reviewer that never saw the build, with Codex by default or a named alternative such as Grok |
 | **Ends at** | The pull request, sometimes the deploy | Paying users: legal pages, sign-in, payments, email, analytics and monitoring in production, through a release you say go to; then the next round |
 
-Three things can go wrong in any skill collection, and this one guards against them:
-- **Decisions get lost** between documents, and decision records pile up and go stale. Here there is one proposal, which the build reads, its recommendation rewritten, never appended to; for a SaaS, choices with real options go in one decision log (`app-lifecycle`), each with the trigger that reopens it.
-- **Skills fail to load what they depend on.** Every skill works from its own folder, and a validator checks every skill and every file a skill names.
-- **Rules read as common sense, with nothing behind them.** A rule learned in practice keeps its receipt, the date and what broke or was measured, about 700 of them; a new one needs an observed failure.
-
 ## Scripts
 
-Some skills ship scripts — the Codex wrapper, the review wrapper, the Claude wrapper, hook templates. They need Python 3.9+ (standard library, except where a skill says otherwise) and the CLI they drive. Each skill says which. Nothing runs unless your agent runs it.
+Some skills ship scripts: wrappers for Codex, Claude Code and reviews, and hook templates. They need Python 3.9+ and the CLI they drive; each skill says which. Nothing runs unless your agent runs it.
 
 ## Related
 
-- **[PM Skills](https://github.com/phuryn/pm-skills)**, free: discovery, prioritization, experimentation and go-to-market, beside this collection. Its AI Shipping Kit moved here as `ai-shipping`; once that's installed, turn off `pm-ai-shipping`.
+- **[PM Skills](https://github.com/phuryn/pm-skills)**, free: discovery, prioritization, experimentation and go-to-market, beside this collection.
 - **[work-humanizer](https://github.com/phuryn/work-humanizer)**, free: if writing that doesn't read as AI is all you want. It's the same skill as the `work-humanizer` pack here, so install one or the other.
 
 ## Updates and feedback
 
-Skills change as the agents and platforms do; every platform fact inside is dated. What changed is in each commit. Requests the collection decided not to take, and why, are in [rejected.md](rejected.md). Questions and reports: [open an issue](https://github.com/phuryn/product-engineering/issues).
+What changed in each version: [releases](https://github.com/phuryn/product-engineering/releases). Questions and reports: [open an issue](https://github.com/phuryn/product-engineering/issues).
 
 ## License
 
