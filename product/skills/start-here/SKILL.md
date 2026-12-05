@@ -110,7 +110,7 @@ $product:start-here we have a bug in sign-in      Codex, plugin installed
 
 ### 4. Build
 
-**One session coordinates; another builds when one is available.** No session reviews its own work. Tests and doc lines land with the change. Close stages on coordinator evidence. Before deploying pushes and at phase close, run the full gate and fresh independent review. Apply `release-gate` § Stage and phase close.
+**One session coordinates; another builds when one is available.** No session reviews its own work. Tests and doc lines land with the change. Close stages on coordinator evidence. Before deploying pushes and at phase close, run the full gate, then § 5's review. Apply `release-gate` § Stage and phase close.
 By default, each stage ends with implemented end-to-end tests of the journeys it changed; the owner decides and records exceptions in the plan.
 
 **Let the agent walk you through accounts, keys and domains when needed.** Keys copied from a dashboard go where it asks, put there by you, never into chat. Rotate a key that touched chat.
@@ -123,7 +123,11 @@ By default, each stage ends with implemented end-to-end tests of the journeys it
 
 Apply the `delegation`, `test-harness`, `code-review` and `independent-review` skills. Apply the `delegation` skill's Codex reference when handing the build to Codex. In Claude Code, use `/ai-shipping:code-review`, not the built-in `/code-review`. Before the first stranger is asked for anything, apply the `legal-pages` skill.
 
-### 5. Click-through
+### 5. Review
+
+**A fresh reviewer checks each finished phase and every push that deploys.** It never saw the build, so nothing the builder assumed carries over. Its rounds run after the phase's full gate and before your click-through, and again after each fix to what a round found. They stop when one finds nothing introduced above Low after `independent-review` § Triage, and nothing High or Critical of any age. You don't read the code line by line; the Lows it lists come to you. Apply `independent-review` and `release-gate` § Stage and phase close.
+
+### 6. Click-through
 
 **Try visible phases after their checks; owner absence does not block coding.** Finish the phase checks and any closing deployment before its normal preview (`release-gate` § Stage and phase close). Apply `ui-design` for the rendered check and for the walkthrough, critique and audit when a journey is new or materially changed or the kit changes.
 
@@ -133,7 +137,9 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 
 **Ask for an early preview for taste, whether it's the right thing, or whenever you want one.** The agent uses a development tunnel or a named push and says which phase review has not run. Every deploying push still needs review first. Skip the click-through when only code behind a screen changed. Agents taking screenshots miss what moves and what is visible only for a moment.
 
-### 6. Release review
+### 7. Release
+
+**Release where the plan put a release, not after every phase.** The plan names its phases and releases (§ 3). Between releases, each phase ends with § 5's review and § 6's click-through.
 
 **Before release, the agent proposes deeper checks and you pick what runs.** The checks cover:
 
@@ -141,17 +147,15 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 - Tests: what is missing, and whether each test would fail if the behaviour broke. Apply `derive-tests` in `check` mode; it reports and writes nothing. Where a test, the coverage map and a doc disagree, you decide which moves.
 - Apply the `static-audit` skill for security, performance or both as requested. Propose the audits and run them only when asked.
 
-**Review everything unreleased again until the release bar holds.** The fresh reviewer already ran during the build, along with `code-review` where you or the plan asked for it. At release, `release-gate` reviews everything unreleased, round after round. Stop when one finds nothing introduced above low after `independent-review` § Triage, and nothing high or critical of any age.
+**Review everything unreleased again until the release bar holds.** The fresh reviewer already ran at each phase (§ 5), along with `code-review` where you or the plan asked for it. At release, `release-gate` reviews everything unreleased, round after round. Stop when one finds nothing introduced above low after `independent-review` § Triage, and nothing high or critical of any age.
 
 **For an app built without docs, type `/ai-shipping:ship-check` (Codex: `$ai-shipping:ship-check`).** It runs all of this in one long pass, writing docs from code, agent instructions and the coverage map as it goes. Where docs already say what the product should do, or whoever runs the gate keeps the coverage map, it lists overwrites and asks first.
-
-### 7. Release
 
 **Apply the `release-gate` skill, then watch the product in production.** For a SaaS, apply the go-live stage of `app-lifecycle`. Apply `uptime-monitoring` to watch production.
 
 ### 8. Real users, then the next round
 
-**Bring what people did and paid for back into step 1.** Include what they returned to and abandoned. For a new product, real use starts at § 5's stop, before the release. Apply `propose` § Running it again. When nothing measures what people do yet, apply `product-analytics`.
+**Bring what people did and paid for back into step 1.** Include what they returned to and abandoned. For a new product, real use starts at § 6's stop, before the release. Apply `propose` § Running it again. When nothing measures what people do yet, apply `product-analytics`.
 
 For a SaaS on Next.js, Supabase and Clerk, `app-lifecycle` gives the same path in detail, stage by stage, each with its done-when.
 

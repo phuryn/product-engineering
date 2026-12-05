@@ -59,16 +59,19 @@ One session coordinates. Another builds when one is available: Codex through `de
 
 The coordinator chooses phases containing related stages, sized for a few hours of builder turns and one state you can try. Two to four usually fit a first version; the plan message gives the split, cadence and rough builder-hour estimate. For the SaaS stages, 0–3, 4–7 and 8–9 are a suggested grouping. Stage 3 keeps its sample-data click-through done-when; the first deploy closes the next phase, and go-live reviews the whole product.
 
-You don't review the code line by line. Three rules apply instead:
+You don't review the code line by line. Two rules apply instead, and step 5's reviewer:
 - **Every change lands with its tests and docs.**
 - **Every fix lands with a test that failed before it.** After two fixes that pass and leave the symptom, the agent stops and gets one real observation instead of guessing again (`test-harness`).
-- **A fresh reviewer that never saw the build reads each completed phase**, round after round, until a round finds nothing the change introduced above low severity, once its triage has weighed who meets each finding and how often, and nothing high or critical of any age (`independent-review`). It is the one your agent instructions name, when it can run the way `independent-review` requires (when it can't, their fallback runs if it can, otherwise the wrapper's reviewer runs without asking; if no other family can run, a fresh session of the builder's family; the report names who ran and why). With none named, start a fresh session with the first installed of Codex, Claude Code and Grok. With none of the three CLIs, use a fresh read-only session of your agent. It runs before every push that deploys, and again after each fix to what a round found. For a correctness review of your own, say "review this with ai-shipping's code-review skill"; in Claude Code name it `/ai-shipping:code-review`, because Claude Code has its own `/code-review`.
 
 Before the first stranger is asked for anything (a sign-up, an email address, a payment), the agent drafts the terms and the privacy policy from what the code collects and sends, asks you for the facts only you have, and you approve the text (`legal-pages`).
 
 When the app needs accounts, keys or a domain, the agent asks you to set them up and walks you through it. Keys you copy from a dashboard go where the agent asks, put there by you, never into the chat (a key that touched the chat is rotated). Production's come at go-live or later, only when the agent asks, and never where the app's development runs would read them, nor in the agent's environment, which everything it starts inherits: not the development checkout's `.env` files. Production's database connection string and a key made for the setup go into a production operator file outside the development checkout, never committed, under names the app doesn't read, such as `PROD_DB_URL`, loaded only into the one command that uses it (`supabase-production`, `environments`); the host's values at go-live step 3 (`release-gate`). A secret nobody issues, such as a cookie-signing secret, the agent generates; a webhook's signing secret comes from its dashboard, like any other key.
 
-## 5. Your click-through
+## 5. Review
+
+**A fresh reviewer that never saw the build reads each completed phase**, round after round, until a round finds nothing the change introduced above low severity, once its triage has weighed who meets each finding and how often, and nothing high or critical of any age (`independent-review`). It is the one your agent instructions name, when it can run the way `independent-review` requires (when it can't, their fallback runs if it can, otherwise the wrapper's reviewer runs without asking; if no other family can run, a fresh session of the builder's family; the report names who ran and why). With none named, start a fresh session with the first installed of Codex, Claude Code and Grok. With none of the three CLIs, use a fresh read-only session of your agent. It runs at the end of each phase, after the full gate and before your click-through, and before every push that deploys, then again after each fix to what a round found. The low-severity findings it lists come to you. For a correctness review of your own, say "review this with ai-shipping's code-review skill"; in Claude Code name it `/ai-shipping:code-review`, because Claude Code has its own `/code-review`.
+
+## 6. Your click-through
 
 After phase checks, you get a link and the key user flows to try, each an action and what should happen. The order is full gate, coordinator exploration and visual checks, docs check, fresh review series, another full gate if fixes followed its last run, then the closing push where hosting exists. Visual fixes precede the series. Before hosting, the preview can use a development tunnel. Every deploying push still needs review first:
 
@@ -81,9 +84,9 @@ Not built yet: the monthly plan's limits.
 
 Before it reaches you, the coordinator checks affected screens in the browser. For a new or materially changed journey or a kit change, the full `ui-design` checks also include a fresh-session walkthrough, screenshot critique and scored audit. Expect 15 to 20 minutes for a mid-size app. Your click-through can catch movement or brief states that screenshots miss. Feedback becomes stages of the phase in flight and receives review. The next phase can start while you try the preview. For an early preview, the agent names which phase review has not run and uses a development tunnel or reviewed push. Skip the click-through when only code behind a screen changed.
 
-## 6. Release review
+## 7. Release
 
-Before a release, the agent proposes the deeper checks, and you pick what runs. Each question has its own skill; ask in plain words, or name the skill.
+A release comes where the plan put one, not after every phase. Before it, the agent proposes the deeper checks, and you pick what runs. Each question has its own skill; ask in plain words, or name the skill.
 
 1. **Are the docs right?** Say "check our docs against the code": `document-app` in check mode, with `intended-vs-implemented` reading the docs and the legal pages as intent.
 2. **Are the tests right?** Say "is our coverage map current?": `derive-tests` in check mode.
@@ -92,8 +95,6 @@ Before a release, the agent proposes the deeper checks, and you pick what runs. 
 The check modes and the audits only report. Where a doc, a test and the code disagree about what the product should do, you decide which one moves, because a doc rewritten to match faulty code blesses the bug. At the release, "ship it" also reviews everything unreleased again, round after round until one finds nothing introduced above low and nothing high or critical of any age. Older high and critical findings are fixed too.
 
 **An app built without docs** gets all of this in one long pass: `/ai-shipping:ship-check`. It writes the system docs from the code, refreshes the agent instructions, reviews, maps test coverage and ends in a packet you sign off on. Where docs already say what the product should do, it lists what it would overwrite and asks first.
-
-## 7. Release
 
 "Ship it" brings in `release-gate`.
 
