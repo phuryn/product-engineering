@@ -87,12 +87,6 @@ Or copy skill folders by hand into the folder your agent reads (`.agents/skills/
 
 </details>
 
-**Using [pm-skills](https://github.com/phuryn/pm-skills) too?** The two work together: pm-skills covers discovery, strategy, research, execution and go-to-market; this collection covers building, shipping and running the product with coding agents.
-
-- **Its AI Shipping Kit moved here**, as the `ai-shipping` pack. Its skills and commands in pm-skills now only point here, so once `ai-shipping` is installed, turn off `pm-ai-shipping`. Its id is in `claude plugin list`: `pm-ai-shipping@pm-skills`, or `pm-ai-shipping@synced` when it comes from your claude.ai account (`claude plugin disable <id>`).
-- **Five `product` skills are in both** (`competitor-analysis`, `market-segments`, `value-proposition`, `beachhead-segment`, `growth-loops`), updated here. pm-skills carries them beside many others, so keep those plugins; each of the five loads twice and your agent picks either copy.
-- **The free `work-humanizer`**, if you installed it on its own, is the same skill as the pack here: keep one.
-
 ## From the first idea to paying users
 
 <picture>
@@ -221,9 +215,10 @@ Three things can go wrong in any skill collection, and this one guards against t
 
 Some skills ship scripts — the Codex wrapper, the review wrapper, the Claude wrapper, hook templates. They need Python 3.9+ (standard library, except where a skill says otherwise) and the CLI they drive. Each skill says which. Nothing runs unless your agent runs it.
 
-## More techniques
+## Related
 
-For additional discovery, prioritization, experimentation and go-to-market techniques, see the free [PM Skills collection](https://github.com/phuryn/pm-skills).
+- **[PM Skills](https://github.com/phuryn/pm-skills)**, free: discovery, prioritization, experimentation and go-to-market, beside this collection. Its AI Shipping Kit moved here as `ai-shipping`; once that's installed, turn off `pm-ai-shipping`.
+- **[work-humanizer](https://github.com/phuryn/work-humanizer)**, free: if writing that doesn't read as AI is all you want. It's the same skill as the `work-humanizer` pack here, so install one or the other.
 
 ## Updates and feedback
 
