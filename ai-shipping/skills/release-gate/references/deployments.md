@@ -21,6 +21,7 @@ Choose probes from the diff, since an untouched page's content-hashed assets can
 
 - **Then prove code and schema agree.** A ledger read before promotion cannot show that deployed code met deployed schema. Request an unguessable id that cannot exist through a public route. Require **404** with the product's own not-found to show a database round trip. Use one request, no account and no write, on every entry point reading through the same function. Record any other answer as a failed probe. Find its cause from the body's error code, rather than status, before any production write (checklist § 4).
 - **A push deploys one runtime; every other keeps its last bundle.** Check workers, edge hosts and worker boxes after every push and promotion. Compare each build identity with the tree and redeploy runtimes that are behind. **Decide which are behind from each bundle's inputs.** Compare a bundler's metafile with the diff since that runtime's last deploy. Folder changes cannot establish this; bundles include whatever their entries import.
+- **A push can leave the host's own settings as they were.** Railway kept a service's old start command after a push changed its config file, until that file's plan was applied (observed `2026-12-05`). After a push that changes a host's settings file, read each changed setting back from the host.
 
 ## Authenticated canaries and installed clients
 

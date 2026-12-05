@@ -105,7 +105,7 @@ There is no organization, no task to land past and no second-role membership.
 
 ## Done when
 
-- `npm run e2e:auth` (or the product's equivalent) passes **twice in a row**. A suite that passes only on a clean database is not a suite.
+- `npm run e2e:auth` (or the product's equivalent) passes **twice in a row**. A suite that passes only on a clean database is not a suite. Later stages run it once, and twice again only when the setup or teardown changes.
 - The public suite still passes without any of the test variables.
 - The test docs and the coverage map describe what now exists.
 - The permissions doc holds a matrix the owner can read, and a "not implemented yet" section they believe (`saas-authorization`).
