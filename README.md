@@ -143,6 +143,17 @@ In Claude Code or the Claude desktop app, that turns the six packs on for this p
 
 In Codex, plugins install for your user, in every project: run the Codex commands below, start a new session, then type `$product:start-here`. If your agent can't install from a prompt, use the commands below.
 
+**Your first prompt**, by what you have (in Codex, `$` instead of `/`):
+
+| You have | Type |
+|---|---|
+| An idea | `/product:start-here I have an idea for a booking tool tutors pay for monthly` |
+| An app already built, without docs | `/ai-shipping:ship-check` |
+| A bug | `/product:start-here sign-in fails on Safari` |
+| No idea where things stand | `/product:start-here` |
+
+One idea through every step, with what you'd see at each: [WALKTHROUGH.md](WALKTHROUGH.md).
+
 **More than one agent?** Install in each one you work in, since Claude Code and Codex read skills from different places. A builder needs `app-stack` for screens and an MCP server; a reviewer starts without skills on purpose.
 
 After installing, ask your agent to apply the `agent-instructions` skill once. It wires your AGENTS.md or CLAUDE.md so each installed pack is used when its work comes up; in a product that already has code, it also adds the tests those skills name that it lacks.
