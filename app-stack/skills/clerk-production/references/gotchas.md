@@ -204,4 +204,4 @@ The production instance signs in through records on your own domain (`clerk.`, `
 
 The production instance needs its email DNS records. Turn on *Require express consent to legal documents* at sign-up. Both are dashboard settings a person confirms and records (`csp-and-variables.md § The production instance`).
 
-**Add Clerk's CNAMEs, but keep the domain's own DMARC record.** Clerk's list for a production instance also offered a `_dmarc` record at `p=none` (observed `2026-12-04`). Two DMARC records on one name count as none (RFC 7489 § 6.6.3), and replacing a stricter one weakens the domain, so skip Clerk's where the domain has one.
+**Add Clerk's CNAMEs, but keep the domain's own DMARC record.** Clerk's list for a production instance also offered a `_dmarc` record at `p=none` (observed `2026-12-04`). Two DMARC records on one name mean receivers apply no DMARC at all (RFC 7489 § 6.6.3), and replacing a stricter one weakens the domain. So skip Clerk's wherever the domain already publishes DMARC, which its subdomains inherit.

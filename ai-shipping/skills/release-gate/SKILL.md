@@ -105,7 +105,7 @@ Commands and the record are in `references/checklist.md § 4`.
 
 - **First prove the new build is the one serving.** A failed build can leave the old deploy serving, letting checks pass against old code. Find something the diff adds and something it removes, then check both in production's response. A cache holding two builds can serve an addition, while a removal rules that out.
   For content probes or a build that changes no served bytes, open `references/deployments.md`.
-- When the deploy serves code that reads a database or leaves other runtimes on separate bundles, open `references/deployments.md` for the schema and runtime checks.
+- When the deploy serves code that reads a database, leaves other runtimes on separate bundles or changes a host's settings file, open `references/deployments.md` for the schema, runtime and settings checks.
 - **Deploy only from a clean checkout at the release branch's tip.** Make every deploy and status command refuse any other tree. A promotion does not move an operator's checkout, and "current" compares only with the tree running the check.
 - When a CDN sits in front of the origin, or the origin is moving, open `references/deployments.md`.
 - **A deploy can change behaviour nothing in your diff touched.** Reverify hardening controls after every deploy. The local gate has no edge. An unpinned host adapter is an untracked release input. When behaviour changes without a diff, check versions before changing code. **A transient control is worse than an absent one.** Its passing run is the one you quote.
