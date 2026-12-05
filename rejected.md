@@ -191,3 +191,12 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** the one case: two inline arrays rewritten, restored from HEAD by hand.
 - **Reopen when:** a reformatted file hides a real change from a review or breaks a tool that reads it.
 - **Decided by:** the maintaining session; the owner can overrule.
+
+## Four rules from an e-signature product's build
+
+- **2026-12-05 · rejected.**
+- **Request:** from its coordinator's feedback (points 35, 38, 40 and 41): estimate a stage as build plus runs times the suite's minutes, and log the suite's time at each phase close; a ledger in `review.py` that computes the next round's subject and number; keep a Low whose fix changes navigation or state out of a running fix batch; find a stage's changed journeys by searching the specs for the components in the diff.
+- **Reason:** AGENTS.md rule 11. The estimate miss came from double suite runs, scoped since (P4 then landed in its band). The coordinator caught the subject slip itself, and a re-read commit costs little. The ride-along chain was one case, and the two-rounds-running rule ended it at about 35 minutes. The phase's full gate caught the missed journey, as it should; end-to-end specs reach screens by URL and text, so a search from the diff is unreliable.
+- **Evidence:** one product, one coordinator, 4 to 5 December.
+- **Reopen when:** another product hits the same miss and cannot recover from it on its own.
+- **Decided by:** the maintaining session, under the owner's rule of the same day; the owner can overrule.
