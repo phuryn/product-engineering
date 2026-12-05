@@ -175,4 +175,4 @@ The coordinator needs the skills, and so does a builder whose brief names one: i
 
 **You don't:** write tickets, read the test plan, review the code line by line, or approve a plan for a change you could check in a minute.
 
-For a real product built this way, step by step, see the Product Engineering for PMs series linked from [How it works](README.md#how-it-works).
+For a real product built this way, step by step, see the Product Engineering for PMs series linked from [What you get](README.md#what-you-get).

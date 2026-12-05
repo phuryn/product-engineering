@@ -16,74 +16,16 @@ The skills work in Claude Code, Codex, Cursor, Gemini CLI, OpenCode, GitHub Copi
 - **Engineers who build a product, not only the code.** That means deciding what to build, and running it in production with real users and real payments.
 - **Anyone working with more than one agent**, where one session coordinates, another builds and a third reviews.
 
-## Built with it
+## What you get
 
-Three live products by the author, built with coding agents from the first prototype to production. The skills' dated cases come from them.
+- **Decisions backed by evidence, not hunches.** The agent reads what you shared and researches what's missing: alternatives, the market, what people say. It proposes informed hypotheses, each with its source, and asks only what the evidence can't decide.
+- **You decide on what you can see, never the code.** One artifact holds research, high-fidelity key screens and open decisions; the build reads what you accepted. While agents work, what waits on you is on one page, each item with a recommendation. Once it's built and reviewed, you click through it; before a release, agents propose deeper checks of the docs, the tests and the code, and you pick what runs.
+- **Real users in days, not a spec in weeks.** Building is cheap now, and use beats intent. Build the first version with payment in days, put it in front of real users, and go round again with what they did. What people see comes first, because it's cheap: the landing, pricing and legal pages with the first screens, hard logic once the product is worth it.
+- **All the way to paying users.** Nobody pays until payment works in production. The release gate, environments, authorization, billing, email and monitoring are in the collection, not left for later.
+- **A second agent checks every change.** The session that wrote the code never clears it. At each phase's end, before every push that deploys and again before a release, a fresh reviewer that never saw the build reads the change, round after round, until nothing new is above low severity and nothing high or critical remains. By default that's the first installed of Codex, Claude Code and Grok; your agent instructions can name another.
+- **Small work stays small.** A change you can check in a minute goes straight to the build and its check. Only a complex change gets a plan, and the agent writes it.
 
-| [![AskOne's home page](assets/case-studies/askone.png)](https://askone.org) | [![Staygreen's home page](assets/case-studies/staygreen.png)](https://staygreen.io) | [![AFK Pilot's home page](assets/case-studies/afkpilot.png)](https://afkpilot.com) |
-|---|---|---|
-| **[AskOne](https://askone.org)**: live Q&A and polls. Organizations with two roles, a paid plan, free AI moderation, Zoom and Google Meet apps, an MCP server in the official registry. | **[Staygreen](https://staygreen.io)**: monitoring that checks what your app answers. Probes on three continents, status pages on your own domain, alerts, an MCP server for agents. The default monitor here. | **[AFK Pilot](https://afkpilot.com)**: four coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay. A paid plan, MCP connectors. |
-
-What each one runs on, what's in it, and what the skills learned from it: [CASE-STUDIES.md](CASE-STUDIES.md).
-
-## Install
-
-**The quickest way:** open your agent in the project's folder and ask in the chat:
-
-```
-Please install skills from phuryn/product-engineering on GitHub in this project only. Enable auto updates.
-```
-
-In Claude Code or the Claude desktop app, that turns the six packs on for this project only, updating in the background. Commit `.claude/settings.json` to share them with everyone on the repository, or ask for local scope to keep them to yourself. Then type `/product:start-here` and say what you have (in a terminal, run `/reload-plugins` first if it isn't found).
-
-In Codex, plugins install for your user, in every project: run the Codex commands below, start a new session, then type `$product:start-here`. If your agent can't install from a prompt, use the commands below.
-
-**More than one agent?** Install in each one you work in, since Claude Code and Codex read skills from different places. A builder needs `app-stack` for screens and an MCP server; a reviewer starts without skills on purpose.
-
-After installing, ask your agent to apply the `agent-instructions` skill once. It wires your AGENTS.md or CLAUDE.md so each installed pack is used when its work comes up; in a product that already has code, it also adds the tests those skills name that it lacks.
-
-<details>
-<summary>Install commands: Claude Code, Codex, any other agent</summary>
-
-### Claude Code
-
-```bash
-claude plugin marketplace add phuryn/product-engineering
-claude plugin install product@product-engineering
-claude plugin install ai-shipping@product-engineering
-claude plugin install agent-teams@product-engineering
-claude plugin install agent-harness@product-engineering
-claude plugin install app-stack@product-engineering
-claude plugin install work-humanizer@product-engineering
-```
-
-These install for your user, in every project. Add `--scope project` to each line for this project only (`.claude/settings.json`, shared once committed), or `--scope local` for yourself here.
-
-Then turn on updates, which third-party marketplaces don't do by default: `/plugin` → Marketplaces → `product-engineering` → enable auto-update. To update by hand: Update marketplace on the same screen, or `claude plugin update <pack>@product-engineering`.
-
-### Codex
-
-```bash
-codex plugin marketplace add phuryn/product-engineering
-codex plugin add product@product-engineering   # and the other packs
-```
-
-Every skill runs in Codex. The four you start run only when you name them: `$product:start-here`, `$ai-shipping:ship-check`, `$agent-harness:handover`, `$agent-harness:retro`. The rest also start themselves when you ask in plain words. To update: `codex plugin marketplace upgrade product-engineering`, then a new session.
-
-When Claude Code hands a build to Codex, Codex reads only the packs installed in Codex, so install there what its builds need: `app-stack` for screens and an MCP server.
-
-### Any other agent (Cursor, Gemini CLI, OpenCode, Copilot, Windsurf …)
-
-```bash
-npx skills add phuryn/product-engineering          # pick skills and agents interactively
-npx skills update                             # later, to update
-```
-
-`npx skills` needs Node.js 22.20 or later; on an older Node, run `npx -p node@22 -p skills -c "skills add phuryn/product-engineering"`.
-
-Or copy skill folders by hand into the folder your agent reads (`.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `~/.gemini/skills/` …). Every skill works from its own folder alone. A skill both copied and installed as a pack loads twice: keep one, and prefer the pack, which updates.
-
-</details>
+The process is the one in the [Product Engineering for PMs](https://www.productcompass.pm/p/product-engineering-for-pms) series, which builds a real SaaS app with it, step by step.
 
 ## From the first idea to paying users
 
@@ -110,7 +52,17 @@ A change you can check in a minute skips to step 4. Each step with an example, f
 
 </details>
 
-## The skills
+## Built with it
+
+Three live products by the author, built with coding agents from the first prototype to production. The skills' dated cases come from them.
+
+| [![AskOne's home page](assets/case-studies/askone.png)](https://askone.org) | [![Staygreen's home page](assets/case-studies/staygreen.png)](https://staygreen.io) | [![AFK Pilot's home page](assets/case-studies/afkpilot.png)](https://afkpilot.com) |
+|---|---|---|
+| **[AskOne](https://askone.org)**: live Q&A and polls. Organizations with two roles, a paid plan, free AI moderation, Zoom and Google Meet apps, an MCP server in the official registry. | **[Staygreen](https://staygreen.io)**: monitoring that checks what your app answers. Probes on three continents, status pages on your own domain, alerts, an MCP server for agents. The default monitor here. | **[AFK Pilot](https://afkpilot.com)**: four coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay. A paid plan, MCP connectors. |
+
+What each one runs on, what's in it, and what the skills learned from it: [CASE-STUDIES.md](CASE-STUDIES.md).
+
+## What's inside
 
 Most start themselves when the work matches what they're for. You start four, marked below: `/<pack>:<skill>` in Claude Code (`/product:start-here`), `$<pack>:<skill>` in Codex, `/<skill>` (Codex: `$<skill>`) from a folder copied into a repository.
 
@@ -179,16 +131,64 @@ Your agent always carries the descriptions of the 34 skills that start themselve
 
 </details>
 
-## How it works
+## Install
 
-- **Evidence before the build.** The agent reads what you shared and researches what's missing: alternatives, the market, what people say. It proposes informed hypotheses, each with its source, and asks only what the evidence can't decide.
-- **You decide on what you can see.** One artifact holds research, high-fidelity key screens and open decisions; the build reads what you accepted. While agents work, what waits on you is on one page, each item with a recommendation. Once it's built and reviewed, you click through it; before a release, agents propose deeper checks of the docs, the tests and the code, and you pick what runs.
-- **Building is the experiment.** Building is cheap now, and use beats intent. Build the first version with payment in days, put it in front of real users, and go round again with what they did. What people see comes first, because it's cheap: the landing, pricing and legal pages with the first screens, hard logic once the product is worth it.
-- **Production is part of the method.** Nobody pays until payment works in production. The release gate, environments, authorization, billing, email and monitoring are in the collection, not left for later.
-- **The session that wrote the code never clears it.** At each phase's end, before every push that deploys and again before a release, a fresh reviewer that never saw the build reads the change, round after round, until nothing new is above low severity and nothing high or critical remains. By default that's the first installed of Codex, Claude Code and Grok; your agent instructions can name another.
-- **No ceremony for small work.** A change you can check in a minute goes straight to the build and its check. Only a complex change gets a plan, and the agent writes it.
+**The quickest way:** open your agent in the project's folder and ask in the chat:
 
-The process is the one in the [Product Engineering for PMs](https://www.productcompass.pm/p/product-engineering-for-pms) series, which builds a real SaaS app with it, step by step.
+```
+Please install skills from phuryn/product-engineering on GitHub in this project only. Enable auto updates.
+```
+
+In Claude Code or the Claude desktop app, that turns the six packs on for this project only, updating in the background. Commit `.claude/settings.json` to share them with everyone on the repository, or ask for local scope to keep them to yourself. Then type `/product:start-here` and say what you have (in a terminal, run `/reload-plugins` first if it isn't found).
+
+In Codex, plugins install for your user, in every project: run the Codex commands below, start a new session, then type `$product:start-here`. If your agent can't install from a prompt, use the commands below.
+
+**More than one agent?** Install in each one you work in, since Claude Code and Codex read skills from different places. A builder needs `app-stack` for screens and an MCP server; a reviewer starts without skills on purpose.
+
+After installing, ask your agent to apply the `agent-instructions` skill once. It wires your AGENTS.md or CLAUDE.md so each installed pack is used when its work comes up; in a product that already has code, it also adds the tests those skills name that it lacks.
+
+<details>
+<summary>Install commands: Claude Code, Codex, any other agent</summary>
+
+### Claude Code
+
+```bash
+claude plugin marketplace add phuryn/product-engineering
+claude plugin install product@product-engineering
+claude plugin install ai-shipping@product-engineering
+claude plugin install agent-teams@product-engineering
+claude plugin install agent-harness@product-engineering
+claude plugin install app-stack@product-engineering
+claude plugin install work-humanizer@product-engineering
+```
+
+These install for your user, in every project. Add `--scope project` to each line for this project only (`.claude/settings.json`, shared once committed), or `--scope local` for yourself here.
+
+Then turn on updates, which third-party marketplaces don't do by default: `/plugin` → Marketplaces → `product-engineering` → enable auto-update. To update by hand: Update marketplace on the same screen, or `claude plugin update <pack>@product-engineering`.
+
+### Codex
+
+```bash
+codex plugin marketplace add phuryn/product-engineering
+codex plugin add product@product-engineering   # and the other packs
+```
+
+Every skill runs in Codex. The four you start run only when you name them: `$product:start-here`, `$ai-shipping:ship-check`, `$agent-harness:handover`, `$agent-harness:retro`. The rest also start themselves when you ask in plain words. To update: `codex plugin marketplace upgrade product-engineering`, then a new session.
+
+When Claude Code hands a build to Codex, Codex reads only the packs installed in Codex, so install there what its builds need: `app-stack` for screens and an MCP server.
+
+### Any other agent (Cursor, Gemini CLI, OpenCode, Copilot, Windsurf …)
+
+```bash
+npx skills add phuryn/product-engineering          # pick skills and agents interactively
+npx skills update                             # later, to update
+```
+
+`npx skills` needs Node.js 22.20 or later; on an older Node, run `npx -p node@22 -p skills -c "skills add phuryn/product-engineering"`.
+
+Or copy skill folders by hand into the folder your agent reads (`.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `~/.gemini/skills/` …). Every skill works from its own folder alone. A skill both copied and installed as a pack loads twice: keep one, and prefer the pack, which updates.
+
+</details>
 
 ## How it differs from collections written for engineers
 
