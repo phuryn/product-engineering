@@ -120,7 +120,7 @@ Most start themselves when the work matches what they're for. You start four, ma
 
 **work-humanizer**: Work writing that reads like you wrote it, and still says what you said
 
-- `work-humanizer`: Rewrites AI-sounding text from its facts rather than swapping words. Every number, name, commitment and caveat stays, with the hedges you chose ("about", "could"); nothing is invented, and the result is checked against your draft. Or it interviews you and builds the piece from your answers
+- `work-humanizer`: Rewrites AI-sounding text from its facts rather than swapping words. Every number, name, commitment and caveat stays, with the hedges you chose ("about", "could"); nothing is invented, and the result is checked against your draft. Or it interviews you and builds the piece from your answers. How it was tested, against other humanizers: [phuryn/work-humanizer](https://github.com/phuryn/work-humanizer#what-the-test-found)
 
 Each pack's `README.md` says more about every skill.
 
