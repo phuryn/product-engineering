@@ -76,7 +76,7 @@ When reviewer CLIs cannot run, open `references/checklist.md` § Manual review b
 
 **Later releases propose the audits and run them on request.** Scope them to the release's changes, or the whole repository after a large refactor or when the owner asks. Record declined passes as declined. Exact scopes are in `references/checklist.md`.
 
-**Commit each audit record once no finding above Low remains.** Each run gets its own dated file in `docs/audits/`, named as `references/records-and-audits.md` gives. A finding the owner accepted as a dated risk does not hold it back before its close-by date. Fix or backlog Lows and keep full reports in gitignored `reports/`; the committed file, not the report, is the record. Open `references/records-and-audits.md` for the record and before doc checks or acting on audit recommendations.
+**Commit each audit record once no finding above Low remains.** Each run gets its own dated file in `docs/audits/`, named as `references/records-and-audits.md` gives. A legal finding the owner accepted as a dated risk does not hold it back before its close-by date; no security or performance finding can be accepted that way. Fix or backlog Lows and keep full reports in gitignored `reports/`; the committed file, not the report, is the record. Open `references/records-and-audits.md` for the record and before doc checks or acting on audit recommendations.
 
 ## Migrations: never rely on a push to apply them, or not to
 
