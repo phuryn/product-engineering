@@ -201,6 +201,15 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Reopen when:** another product hits the same miss and cannot recover from it on its own.
 - **Decided by:** the maintaining session, under the owner's rule of `2026-12-05`; the owner can overrule.
 
+## Two rules from an e-signature product's launch
+
+- **2026-12-07 · rejected.**
+- **Request:** from its coordinator's feedback (points 56 and 57): a `/health` with one `{ok}` object per dependency a core journey needs, and a web manifest with `theme-color`, so a monitor's scan finds them; and walking the category leader's same journey on a phone before a key journey is built.
+- **Reason:** AGENTS.md rule 11. The default monitor's site scan (its source, read 7 December) asserts the top-level status for `{"status":"ok"}` and `{"ok":true}` alike, and proposes nested component assertions for either, so the new shape gains nothing; `uptime-monitoring` already gives each dependency its own check. A manifest and `theme-color` are two of several places the scan reads a colour from. The owner narrowed point 57 to the two rules taken: one product's competitor is that product's concern.
+- **Evidence:** one product, one coordinator, 7 December.
+- **Reopen when:** a monitor the collection recommends reads only per-component flags.
+- **Decided by:** the maintaining session (point 56) and the owner (point 57's walk); the owner can overrule.
+
 ## Four rules from an e-signature product's build
 
 - **2026-12-05 · rejected.**

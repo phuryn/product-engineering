@@ -18,6 +18,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-11-03`, an evals product spent ten review rounds on hard logic before it had a landing; the owner: "Seeing app with all those elements that costs a little is wow. Debugging hard logic for hours isn't."
 
+## When users send work to outsiders, the first version offers those outsiders their own.
+
+- `2026-12-07`, an e-signature product launched with one small link on the signer's last screen. Its owner, signing a provider's agreement through the category leader on a phone that day, saw the leader offer itself to the signer only once signing was done, and asked that any product whose users invite outsiders carry that from its first build.
+
 ## Map jobs before drawing one high-fidelity screen per key job.
 
 - `2026-11-07`, a static discovery page: a cold reader valued the jobs map most; matching numbers connected its rows to screens.
