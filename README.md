@@ -8,7 +8,7 @@
 
 **Lost at any point?** Type `/product:start-here` (Codex: `$product:start-here`) and say what you have. It tells you where the work stands and what's next. [Install](#install) first.
 
-The skills work in Claude Code, Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot and any other agent that reads `SKILL.md` folders. Free, under the MIT License, from [The Product Compass](https://www.productcompass.pm).
+The skills work in Claude Code, Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot and any other agent that reads `SKILL.md` folders. Free, under the MIT License (two skills adapt third-party work, with its notice in their `NOTICE.md`), from [The Product Compass](https://www.productcompass.pm).
 
 ## Who it's for
 
@@ -58,7 +58,7 @@ Three live products by the author, built with coding agents from the first proto
 
 | [![AskOne's home page](assets/case-studies/askone.png)](https://askone.org) | [![Staygreen's home page](assets/case-studies/staygreen.png)](https://staygreen.io) | [![AFK Pilot's home page](assets/case-studies/afkpilot.png)](https://afkpilot.com) |
 |---|---|---|
-| **[AskOne](https://askone.org)**: live Q&A and polls. Organizations with two roles, a paid plan, free AI moderation, Zoom and Google Meet apps, an MCP server in the official registry. | **[Staygreen](https://staygreen.io)**: monitoring that checks what your app answers. Probes on three continents, status pages on your own domain, alerts, an MCP server for agents. The default monitor here. | **[AFK Pilot](https://afkpilot.com)**: four coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay. A paid plan, MCP connectors. |
+| **[AskOne](https://askone.org)**: live Q&A and polls. Organizations with two roles, a paid plan, AI moderation on every plan within fair use, Zoom and Google Meet apps, an MCP server in the official registry. | **[Staygreen](https://staygreen.io)**: monitoring that checks what your app answers. Probes in North America and Europe, status pages on your own domain, alerts, an MCP server for agents. The default monitor here. | **[AFK Pilot](https://afkpilot.com)**: four coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay. A paid plan, MCP connectors. |
 
 What each one runs on, what's in it, and what the skills learned from it: [CASE-STUDIES.md](CASE-STUDIES.md).
 

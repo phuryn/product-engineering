@@ -5,14 +5,14 @@ Three live products by the author of these skills, built with coding agents from
 Each one below: what it is, its home page, what's in it, what it runs on, and what the skills learned from it. Read on `2026-11-03`.
 
 - [AskOne](#askone): live Q&A and polls, with organizations, billing, AI moderation, Zoom and Google Meet apps, and an MCP server
-- [Staygreen](#staygreen): monitoring with probes on three continents, status pages on your own domain, alerts, and an MCP server for agents
+- [Staygreen](#staygreen): monitoring with probes in North America and Europe, status pages on your own domain, alerts, and an MCP server for agents
 - [AFK Pilot](#afk-pilot): coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay
 
 ## AskOne
 
 [![AskOne's home page](assets/case-studies/askone.png)](https://askone.org)
 
-**[askone.org](https://askone.org)**: live Q&A and polls for talks, webinars, classes and meetings. The audience joins from a phone by link or QR code, with no account and no app, and AI moderation screens every question, free on every plan.
+**[askone.org](https://askone.org)**: live Q&A and polls for talks, webinars, classes and meetings. The audience joins from a phone by link or QR code, with no account and no app, and AI moderation screens every question, free on every plan within fair use.
 
 **The home page** leads with "Moderation is free — and it does not have to be you.", with a live demo room beside it, its code and QR ready to scan. Then who it's for (solo educators, teams running all-hands, conference tracks), surveys and word clouds, the Zoom and Google Meet apps, and the plans.
 

@@ -6,6 +6,8 @@ Six collections, each with a stage where it leads (`SKILL.md § Which collection
 - what to keep out;
 - how to get it.
 
+The distillations adapt each collection's text under its licence; `NOTICE.md` beside `SKILL.md` carries the notices.
+
 **Over all of them: the kit binds and the collections advise.** A suggestion reaches code only as a token or a primitive in the kit, recorded in the kit README. Where a collection disagrees with `method.md`, the method wins. Where two collections disagree, § Where they disagree says which side this skill takes.
 
 The collections were rechecked at their source on `2026-11-05`: Taste 2.5.0, Impeccable `c8891a9a`, UI/UX Pro Max `b7d5353`, and the installed official `frontend-design` plugin. Taste's app-screen checklist below preserves its last app chapter at `939b564`; the current release removed that run. Paths in brackets are inside each repository, so a claim can be checked. They change often, so re-read one before relying on a detail that matters.
