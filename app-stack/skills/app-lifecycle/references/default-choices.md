@@ -90,7 +90,7 @@ The root layout carries only the globally true fields (`type`, `siteName`, `loca
 - **Reopen:** never.
 - The icons that go with it — a well-formed `icon.svg` and a checked-in `favicon.ico` rendered from it — and the raw-response assertions are the `test-harness` skill's.
 - **Every product has an SVG logo, made when it has none.** Its icons and share images are rendered from it, and nothing of the scaffold's ships (create-next-app's `favicon.ico` and `public/` files). (`2026-12-07`, an e-signature product served the scaffold's favicon through its release, and its status page took that for the logo.)
-- **Right-clicking the product's logo offers it in the forms people ask for.** The menu copies the SVG, downloads the SVGs for light and dark backgrounds, and downloads a brand kit (a `.zip` of both SVGs and PNGs at several sizes). The script that renders the icons makes them all. A left click still goes home, and a browser test opens the menu and fetches each file. (`2026-12-07`, an e-signature product's owner asked for it as the common pattern on product sites.)
+- **Right-clicking the product's logo offers it in the forms people ask for.** The menu copies the SVG, downloads the SVGs for light and dark backgrounds, and downloads a brand kit (a `.zip` of both SVGs and PNGs at several sizes). The script that renders the icons makes them all. A left click still goes home, and a browser test opens the menu, reads the copied SVG back from the clipboard and fetches each file. (`2026-12-07`, an e-signature product's owner asked for it as the common pattern on product sites.)
 
 ## Next.js data reads
 
