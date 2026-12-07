@@ -84,6 +84,7 @@ def main():
         ("local script calling the delete API asks", "python cleanup.py", None, 0, "ask"),
         ("a local script in a subshell still asks", "(python cleanup.py)", None, 0, "ask"),
         ("a local script in backticks still asks", "echo `python cleanup.py`", None, 0, "ask"),
+        ("a quoted virtualenv interpreter path still asks", '"$VIRTUAL_ENV"/bin/python cleanup.py', None, 0, "ask"),
         ("a full interpreter path with .exe still exposes the script",
          "C:/Python313/python.exe cleanup.py", None, 0, "ask"),
         ("a versioned interpreter still exposes the script", "python3.12 cleanup.py", None, 0, "ask"),
@@ -112,6 +113,10 @@ def main():
     identity_cases = [
         ("user.email via -c blocks", "git -c user.email=wrong@example.com commit -m x", 2),
         ("git config user.email blocks", 'git config user.email "wrong@example.com"', 2),
+        ("an address with surrounding spaces still blocks", "git -c user.email='wrong@example.com ' commit -m x", 2),
+        ("git config with a spaced address still blocks", "git config --global user.email ' wrong@example.com'", 2),
+        ("searching git config for the address passes", "git config --get-regexp 'user.email' 'wrong@example.com'", 0),
+        ("unsetting the address passes", "git config --unset user.email wrong@example.com", 0),
         ("commit --author blocks", 'git commit --author="Someone <wrong@example.com>" -F msg.txt', 2),
         ("commit --author in a subshell still blocks", '(git commit --author="X <wrong@example.com>")', 2),
         ("a quoted semicolon in a commit message keeps --author in the segment",

@@ -40,6 +40,9 @@ SHELL_TOKEN = re.compile(r"""[;&|()\n]+|(?:\\[\s\S]|"(?:[^"\\]|\\[\s\S])*"|'[^']
 GIT = re.compile(r"(?:.*[/\\])?git(?:\.exe)?", re.I)
 IDENTITY_ENV = re.compile(r"(?:\$?env:)?(?:GIT_AUTHOR_EMAIL|GIT_COMMITTER_EMAIL|EMAIL)", re.I)
 GLOBAL_VALUE_OPTIONS = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"}
+# `git config` operations that read, list or remove: they set no address.
+READ_CONFIG = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "-l", "--list", "--unset", "--unset-all",
+               "-e", "--edit", "--remove-section", "--rename-section", "get", "list", "unset", "edit"}
 COMMIT_VALUE_OPTIONS = {"-m", "--message", "-F", "--file", "-C", "--reuse-message", "-c", "--reedit-message",
                         "--fixup", "--squash", "--date", "--trailer", "-t", "--template", "--cleanup"}
 
@@ -65,6 +68,11 @@ def blocked_emails():
     env = os.environ.get("BLOCKED_GIT_EMAILS")
     emails = [e.strip() for e in env.split(",")] if env is not None else CONFIG["blocked_emails"]
     return [e for e in emails if e]
+
+
+def is_address(value, email):
+    # Git trims the whitespace around an address; the old prefix match caught it too.
+    return value.strip().strip("<>").strip().lower() == email
 
 
 def command_segments(command):
@@ -102,14 +110,17 @@ def git_offending(args, email):
             break
         if arg in GLOBAL_VALUE_OPTIONS:
             value = next(args, "")
-            if arg == "-c" and value.lower() == f"user.email={email}":
+            key, _, set_to = value.partition("=")
+            if arg == "-c" and key.strip().lower() == "user.email" and is_address(set_to, email):
                 return "set as user.email"
     else:
         return None
 
     if arg == "config":
         config_args = list(args)
-        if any(key.lower() == "user.email" and value.lower() == email
+        if READ_CONFIG.intersection(config_args):
+            return None
+        if any(key.lower() == "user.email" and is_address(value, email)
                for key, value in zip(config_args, config_args[1:])):
             return "set as user.email"
     if arg == "commit":
@@ -140,7 +151,7 @@ def offending(command, email):
             if IDENTITY_ENV.fullmatch(key):
                 if not equals and i + 2 < len(words) and words[i + 1] == "=":
                     value = words[i + 2]
-                if value.lower() == email:
+                if is_address(value, email):
                     return "set as an identity environment variable"
     return None
 

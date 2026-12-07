@@ -86,7 +86,7 @@ The answer came from a session that started with only your brief. You read its e
 | `--add-dir DIR` | — | Extra directory the tools may reach; repeatable; re-sent on resume. |
 | `--budget USD` | none | `--max-budget-usd`: stops the run at that estimated spend. |
 | `--max-turns N` | none | Stops after N agentic turns. |
-| `--schema FILE` | — | A JSON Schema; prints the validated `structured_output` instead of text. |
+| `--schema FILE` | — | A JSON Schema; prints the validated `structured_output` instead of text. On Windows it needs the native `claude.exe`: through a `claude.cmd` shim the wrapper refuses it, since its JSON would pass through `cmd.exe`. |
 | `--mcp` | off | Load the configured MCP servers (consult, build). |
 | `--timeout SEC` | 3600 | Kills the run; the state keeps the session if it opened. |
 | `--log FILE` | — | Appends the raw `stream-json` events as they arrive, to tail a long build. |
