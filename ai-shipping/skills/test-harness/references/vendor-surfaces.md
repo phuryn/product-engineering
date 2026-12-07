@@ -24,7 +24,7 @@ Two kinds of surface the product does not fully render itself: a vendor's compon
 ## Icons
 
 - **A `200` with the right content type is not proof the artifact renders.** A standalone SVG is parsed as strict XML: a `--` inside a comment makes every browser refuse the file while the server still answers `200` with `image/svg+xml`. **Parse what you serve the way the client will** — fetch the icon the page links to and run `DOMParser` on the body, requiring no `parsererror`.
-- **Require `/favicon.ico` too**, `200` with an icon content type, because search engines, bookmark tools and link unfurlers ask for it by convention. Next serves it only as a static `src/app/favicon.ico`, never from a route, so it is a checked-in binary rendered from `icon.svg` by a small script; regenerate and commit both whenever the mark changes. A unit test fails while the favicon is still the scaffold's. (`2026-09-18`, a product had no tab icon in any browser from the day its mark was drawn, while its post-deploy table recorded `/icon.svg` as *200, correct content type*.)
+- **Require `/favicon.ico` too**, `200` with an icon content type, because search engines, bookmark tools and link unfurlers ask for it by convention. Next serves it only as a static `favicon.ico` in the app directory (`src/app/` or `app/`, whichever the project uses), never from a route, so it is a checked-in binary rendered from `icon.svg` by a small script; regenerate and commit both whenever the mark changes. A unit test fails while the favicon is still the scaffold's. (`2026-09-18`, a product had no tab icon in any browser from the day its mark was drawn, while its post-deploy table recorded `/icon.svg` as *200, correct content type*.)
 
 ## Generated images
 
