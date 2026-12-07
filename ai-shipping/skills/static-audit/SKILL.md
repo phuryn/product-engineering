@@ -1,20 +1,22 @@
 ---
 name: static-audit
-description: "Only when a security or performance audit is asked for (ship-check asks by name, and a release proposes it without running it): a static audit of AI-built code against documented trust boundaries or for N+1 queries, request waterfalls, over-fetching, missing indexes and caching."
-argument-hint: "security | performance | both, then <path or area> | <base>..<head> | changes; the scope defaults to the whole repository"
+description: "Only when a security, performance or legal audit is asked for, or at a product's first release: check trust boundaries, scaling risks or legal claims against the code."
+argument-hint: "security | performance | legal | all | both, then <path or area> | <base>..<head> | changes; the scope defaults to the whole repository"
 allowed-tools: Read, Grep, Glob, Task, Bash(git status:*), Write(reports/**)
 ---
 
 # Static audit
 
-**Open the audit's reference before reading any code: it holds the whole procedure.** For security, open `references/security.md`. For performance, open `references/performance.md`. Follow each selected reference as written; this file only chooses between them.
+**Open each selected audit's reference before reading the code.** Open `references/security.md` for `security`, `references/performance.md` for `performance` and `references/legal.md` for `legal`.
 
-**Run only the audit or audits the request asks for.** Open both references when the user asks for both or the ship check calls for both. If the request gives no audit type, ask which to run.
+**Run the requested audits or the set the release requires.** Use `all` for all three and `both` for security and performance, the two the ship check requests. Ask which to run when an ad hoc request gives no type.
 
-**Propose static audits during a release and run them only on request.**
+**A product's first release runs all three audits on the whole repository.** Later releases propose them and run on request. Apply the `release-gate` skill for timing, scope and records.
 
-**Give the audit type before the optional scope when invoking by name.** Use `security`, `performance` or `both`. For example, `/ai-shipping:static-audit both changes` asks for both audits on the uncommitted working tree.
+**Give the audit type before the optional scope when invoking by name.** Use a path or area, `<base>..<head>` or `changes`. The default is the whole repository. For example, `/ai-shipping:static-audit both changes` audits security and performance on the uncommitted working tree.
+
+Each rule's origin is in `receipts.md` beside this file.
 
 ## How you can tell it worked
 
-Each requested audit has its own report for the requested scope with cited findings and the verification record its procedure calls for.
+Each selected audit has its own report for its scope with cited findings and the verification record its procedure calls for.

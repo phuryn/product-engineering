@@ -76,7 +76,7 @@ $product:start-here we have a bug in sign-in      Codex, plugin installed
 | An agreed change, small (you can say it in a sentence and check it in a minute) | build it and verify it; no proposal, no plan | the `test-harness` skill |
 | An agreed change, complex | a plan first, with the plan prompt below; then build | below; then the `delegation` skill if another agent builds it |
 | A bug | reproduce it, fix it with a test that failed before the fix; after two fixes that pass and leave the symptom, stop and get one observation | the `test-harness` skill, § When a fix doesn't land |
-| A release | the gate, the owner's preview, the deeper checks you pick, the independent review over everything unreleased (again after any fix), the go, promote, prove it serves | the `release-gate` and `independent-review` skills |
+| A release | the gate, the owner's preview, required and chosen checks, independent review over everything unreleased (again after any fix), the go, promote, prove it serves | the `release-gate` and `independent-review` skills |
 | The end of a session | hand over, or build its learnings into the setup | type `/agent-harness:handover` or `/agent-harness:retro` (Codex: `$agent-harness:handover`, `$agent-harness:retro`) |
 | Nothing yet, an empty repository | the same as a new idea | the `propose` skill |
 
@@ -141,15 +141,15 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 
 **Release where the plan put a release, not after every phase.** The plan names its phases and releases (§ 3). Between releases, each phase ends with § 5's review, and a visible one is offered for § 6's click-through.
 
-**Before release, the agent proposes deeper checks and you pick what runs.** The checks cover:
+**Before release, the agent proposes optional checks for you to choose.** The release checks cover:
 
 - Docs: where strategy, segments, roles, flows, rules, integrations and legal pages are written, and whether they match code. Apply `document-app` in `check` mode and `intended-vs-implemented`. Check mode reports without rewriting. When docs and code disagree about what the product should do, you decide. Rewriting a doc to match faulty code blesses the bug.
 - Tests: what is missing, and whether each test would fail if the behaviour broke. Apply `derive-tests` in `check` mode; it reports and writes nothing. Where a test, the coverage map and a doc disagree, you decide which moves.
-- Apply the `static-audit` skill for security, performance or both as requested. Propose the audits and run them only when asked.
+- Apply the `static-audit` skill for security, performance and legal audits. Follow the `release-gate` skill for required first-release audits and later proposals.
 
 **Review everything unreleased again until the release bar holds.** The fresh reviewer already ran at each phase (§ 5), along with `code-review` where you or the plan asked for it. At release, `release-gate` reviews everything unreleased, round after round. Stop when one finds nothing introduced above low after `independent-review` § Triage, and nothing high or critical of any age.
 
-**For an app built without docs, type `/ai-shipping:ship-check` (Codex: `$ai-shipping:ship-check`).** It runs all of this in one long pass, writing docs from code, agent instructions and the coverage map as it goes. Where docs already say what the product should do, or whoever runs the gate keeps the coverage map, it lists overwrites and asks first.
+**For an app built without docs, type `/ai-shipping:ship-check` (Codex: `$ai-shipping:ship-check`).** It writes docs, agent instructions and the coverage map, and reviews correctness, security and performance. Where docs already say what the product should do, or whoever runs the gate keeps the coverage map, it lists overwrites and asks first.
 
 **Apply the `release-gate` skill, then watch the product in production.** For a SaaS, apply the go-live stage of `app-lifecycle`. Apply `uptime-monitoring` to watch production.
 

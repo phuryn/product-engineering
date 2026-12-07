@@ -15,7 +15,7 @@ The first promotion to production, once: the product moves from a URL shared wit
    - the production values ready for the host, with **generated secrets generated afresh, never copied from development** (`environments`, `references/variables.md`). They go into the host's production environment only in step 3, after the product branch is pinned to development values and the production branch exists: until then the host deploys the product branch to production, so values set early make its next push read and write the production database.
 
    Each dashboard change gets its screenshot.
-2. **The first release** follows the checklist's § 1–2 with **the whole product as its range**: round 1 of the review is everything the product holds (`--subject HEAD`, its first commit included: `independent-review` § The subject), run **before** the production branch exists, and the whole-repository audits are proposed. Its brief says nothing is live yet, so every finding is INTRODUCED.
+2. **Review the whole product before creating the production branch.** Follow the checklist's § 1–2. Start the review with `--subject HEAD`, which includes the first commit (`independent-review` § The subject). Its brief says nothing is live yet, so every finding is INTRODUCED. Once the review series meets its bar, run all three audits on the whole repository and give their fixes a fresh independent review round.
 
    Run the paid-launch check on the exact commit before production billing exists (§ The paid-launch check).
 3. **On the owner's go, creating the production branch is the promotion.** In this order, from a clean checkout at `<cleared>`, the commit the round cleared:

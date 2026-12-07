@@ -86,15 +86,15 @@ Before it reaches you, the coordinator checks affected screens in the browser. F
 
 ## 7. Release
 
-A release comes where the plan put one, not after every phase. Before it, the agent proposes the deeper checks, and you pick what runs. Each question has its own skill; ask in plain words, or name the skill.
+A release comes where the plan put one, not after every phase. The agent proposes optional checks, and you pick which of those run. You can ask in plain words or name the skill.
 
 1. **Are the docs right?** Say "check our docs against the code": `document-app` in check mode, with `intended-vs-implemented` reading the docs and the legal pages as intent.
 2. **Are the tests right?** Say "is our coverage map current?": `derive-tests` in check mode.
-3. **Security and performance?** Say "audit this release for security and performance": `static-audit` runs both on the release's changes.
+3. **Security, performance and legal claims?** At first release, `static-audit` runs all three on the whole repository after independent review clears it. At later releases, ask for the audits you want on the release's changes.
 
 The check modes and the audits only report. Where a doc, a test and the code disagree about what the product should do, you decide which one moves, because a doc rewritten to match faulty code blesses the bug. At the release, "ship it" also reviews everything unreleased again, round after round until one finds nothing introduced above low and nothing high or critical of any age. Older high and critical findings are fixed too.
 
-**An app built without docs** gets all of this in one long pass: `/ai-shipping:ship-check`. It writes the system docs from the code, refreshes the agent instructions, reviews, maps test coverage and ends in a packet you sign off on. Where docs already say what the product should do, it lists what it would overwrite and asks first.
+**An app built without docs** can use `/ai-shipping:ship-check`. It writes system docs from the code, refreshes agent instructions, reviews correctness, security and performance, maps coverage and produces a packet you sign off on. Where docs already say what the product should do, it lists what it would overwrite and asks first.
 
 "Ship it" brings in `release-gate`.
 

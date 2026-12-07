@@ -70,11 +70,13 @@ When reviewer CLIs cannot run, open `references/checklist.md` § Manual review b
 
 **Compute review subjects from git and repeat until the bar holds.** Cover the whole unreleased range in round one, then only changes since the last round, with everything else as context. Fix what the bar names, rerun the tests each fix touches yourself, then review again. Apply `independent-review` for full gate timing and recording accepted Lows. Stop only when the round has no INTRODUCED finding above Low after `independent-review` § Triage, and no High or Critical of any age remains open. Put pre-existing findings in the backlog with a reason and revisit trigger. Fix High and Critical now, regardless of age.
 
-## Static audits — proposed, never run unasked
+## Static audits
 
-**Propose static audits at each release and wait for the request.** Propose both the security and performance audits in the `static-audit` skill on the release's changes. Propose a whole-repository pass only for the first release, after a large refactor, or when the owner asks. Run these steered passes beside the independent review rather than using them to replace it. Keep reports under gitignored `reports/` so security reports stay out of repository history. Fix findings or backlog them, and record declined passes as declined. Exact ranges are in `references/checklist.md`.
+**A product's first release runs all three audits on the whole repository.** The audits catch defects the review can miss. Apply the `static-audit` skill for security, performance and legal checks after the independent review series meets its bar, as extra steps, never instead of it. Give audit fixes a fresh independent review round.
 
-When docs and coverage evidence are maintained with changes, open `references/records-and-audits.md` before running doc checks or acting on audit recommendations.
+**Later releases propose the audits and run them on request.** Scope them to the release's changes, or the whole repository after a large refactor or when the owner asks. Record declined passes as declined. Exact scopes are in `references/checklist.md`.
+
+**Commit each audit record once no finding above Low remains.** Fix or backlog Lows and keep full reports in gitignored `reports/`. Open `references/records-and-audits.md` for the record and before doc checks or acting on audit recommendations.
 
 ## Migrations: never rely on a push to apply them, or not to
 

@@ -57,7 +57,7 @@ Read `references/model.md` for each full rule, reason and receipt.
 - **The first real slice proves the access model with the mechanisms it uses.** Two members of different workspaces cannot see each other's data. Where there is an anonymous public, a visitor takes the public action from a phone without an account. Run the applicable tests below and land them with the permissions doc in the same change.
 - **Recheck authorization in every later identity, workspace, route or permission change.** For changes touching sign-in, workspaces, roles, a route or a permission, require the three functions, the same permission on the screen as in the action, and a cross-tenant test. The permissions doc changes in the same commit.
 - **Decide whether a role or tier answers who or how much.** Do this before writing any code. A role goes into the permission map. A feature goes into the plan module and a quota parameter, never into a permission (`references/model.md § Roles and entitlements never touch`).
-- **Propose the `static-audit` skill's security audit on the release's changes before release.** It compares code against the permissions doc. The release procedure itself is `release-gate`.
+- **Apply the `release-gate` skill to scope and schedule the security audit.** The `static-audit` skill compares code against the permissions doc.
 
 ## Authorization tests for data routes
 

@@ -55,6 +55,14 @@ The rules come from two kinds of product, named here only by kind. The web-app h
 
 - `2026-11-18`, the owner moved builds and reviews to GPT-6.2 Sol at `xhigh` and made a fresh Codex session the default reviewer, replacing Grok.
 
+## A product's first release runs all three audits on the whole repository.
+
+- `2026-12-07`, an e-signature product's first release: whole-repository audits led to 14 fixes in code a 30-round review series had cleared, the one High among them. The owner made all three audits part of the first release.
+
+## Commit each audit record once no finding above Low remains.
+
+- `2026-12-07`, after an e-signature product's first release, the owner required a committed record of what each audit found and how it closed. The full reports stay local.
+
 ## The push applies nothing to the database.
 
 - `2026-09-16`, three migrations were absent from production through a handoff that called the release verified.

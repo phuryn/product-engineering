@@ -12,6 +12,7 @@ Use the following meanings even when your product gives the records different na
 | Integrations doc | Each provider's dashboard configuration, with screenshots |
 | Environments doc | Which deployment uses which database, identity instance and keys, plus a dated environment-event log |
 | Release history | One dated section per release |
+| Audit record | One committed entry per run once no finding above Low remains. Include the date, audited commit, each auditor's model and effort, counts by severity, fixes, backlog entries and the commit that closed the audit. For security, include the overlap between passes. Full reports stay in gitignored `reports/`. |
 
 The suggested script names are `gate`, `smoke -- <url>`, `visual` and `agents:live`, shared with `test-harness`. Use your product's names.
 
@@ -20,7 +21,7 @@ The suggested script names are `gate`, `smoke -- <url>`, `visual` and `agents:li
 **Use documentation checks without overwriting records maintained during the change.** This restriction applies when docs are written with the change and coverage evidence belongs to whoever ran the gate. In that product, use `ai-shipping` documentation skills only for:
 
 - Document definitions from `shipping-artifacts`.
-- The `static-audit` skill's security and performance audits.
+- The `static-audit` skill's security, performance and legal audits.
 - `check` modes of `document-app` and `derive-tests`: they write nothing and list every disagreement among docs, coverage and code.
 
 **For records maintained with changes, decline audit recommendations to rewrite them.** Without `check`, `document-app` and `derive-tests` rewrite docs and coverage from code. `ship-check` also rewrites agent instructions and runs its own review. Decline an audit's recommendation to run them. If the owner explicitly names one, explain what it would overwrite and offer this release path before running it.

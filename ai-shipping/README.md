@@ -12,7 +12,7 @@ Start the whole sequence yourself with the ship check: `/ai-shipping:ship-check`
 
 Folders and file names are defaults. The kit follows the repo's own setup — its agent instructions, its docs folder, and the documents and test-coverage file it already has — and falls back to `documentation/`, `documentation/tests.md` and `reports/` only where the repo has none, saying so in its output.
 
-Both procedures in `static-audit` take a git range (`<base>..<head>`, such as a release's unreleased commits) or `changes` (the uncommitted working tree) and then audit only the change: the changed files plus what the change makes newly reachable or newly wrong elsewhere. A release normally audits only its changes; audit the whole repository for the first release, or after a large refactor.
+All three `static-audit` procedures accept a git range (`<base>..<head>`) or `changes` (the uncommitted working tree). They cover changed files and what those changes affect elsewhere. A product's first release audits the whole repository. Later releases propose audits on their changes and run them on request, with full scope after a large refactor or at the owner's request.
 
 For a repo that keeps its docs and coverage map by hand as intent, `document-app` and `derive-tests` in `check` mode are the release-time form ("check the docs against the code"): they write no file, list each disagreement with `file:line` on both sides, leave the owner to decide whether the code or the doc is wrong, and end with a one-line summary a release checklist can cite.
 
@@ -41,7 +41,7 @@ Codex and other agents: see the collection's root `README.md`. Any skill can be 
 - **intended-vs-implemented** — The method for finding the gap between what a system is documented to do and what the code actually does, with cited evidence on both sides and without hand-wavy findings.
 - **document-app** — Reverse-engineer a codebase into the system documents reviewers and auditors need — a core set (architecture, flows, permissions, variables) plus conditional docs (emails, cron, SEO, automation) when they apply. In `check` mode it writes nothing and reports where the existing docs and the code disagree.
 - **derive-tests** — Turn documented intent into a test-coverage map: inventory the tests that exist today, separate them from proposed tests and unverified gaps, mark each by what it depends on, and recommend a gate that follows the repo's stated gate policy (a green-before-merge CI gate where it states none). In `check` mode it writes nothing and reports where the coverage map is stale.
-- **static-audit** — Runs the security audit, performance audit or both as requested. Security maps trust boundaries, checks documented intent against code and refutes unsupported risks. Performance finds N+1 queries, request waterfalls, over-fetching, missing indexes and caching opportunities, ranked by effort and impact. `ship-check` requests both. `release-gate` proposes them. They run only on request.
+- **static-audit** — Security maps trust boundaries, checks documented intent and refutes unsupported risks. Performance finds N+1 queries, request waterfalls, over-fetching, missing indexes and caching opportunities, ranked by effort and impact. Legal checks claims against code and the owner's recorded facts. Use `all` for all three or `both` for security and performance, the two `ship-check` requests.
 
 ## Author
 

@@ -65,3 +65,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Prove an untested premise live before a stage builds on it.
 
 - `2026-11-20`, an agent product's editor extension: a four-minute live proof ran before a small build's third stage, and that stage's review found nothing. In a larger build of the same product, one area's design changed more than once inside a review series.
+
+## A product's first release runs all three audits on the whole repository.
+
+- `2026-12-07`, an e-signature product's first release: whole-repository audits found issues after 30 review rounds. The owner added all three audits to the go-live stage.
