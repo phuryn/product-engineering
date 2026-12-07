@@ -26,6 +26,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-10-24`: one item asked the owner to create database logins, which the agent then made itself. The owner's reply: "I'm not sure what you need… should I put it where exactly?"
 
+## Ask in chat only what the next step cannot proceed without.
+
+- `2026-12-07`: an e-signature product's go-live asked the owner seven things in chat, and only two blocked it: the production database credential and the go. The owner, on a phone across several projects, asked for the rest on the owner's page.
+
 ## Each item carries everything needed to answer it.
 
 - `2026-11-03`: "the curl loop from my message of 1 Nov" was gone two days and a compaction later.

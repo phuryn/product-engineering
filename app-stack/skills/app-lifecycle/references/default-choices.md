@@ -89,6 +89,7 @@ The root layout carries only the globally true fields (`type`, `siteName`, `loca
 - **Reason:** Next merges metadata shallowly onto the resolved object, so a page-level key can silently discard its file-based image.
 - **Reopen:** never.
 - The icons that go with it — a well-formed `icon.svg` and a checked-in `favicon.ico` rendered from it — and the raw-response assertions are the `test-harness` skill's.
+- **Every product has an SVG logo, made when it has none.** Its icons and share images are rendered from it, and nothing of the scaffold's ships (create-next-app's `favicon.ico` and `public/` files). (`2026-12-07`, an e-signature product served the scaffold's favicon through its release, and its status page took that for the logo.)
 
 ## Next.js data reads
 
