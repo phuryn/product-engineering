@@ -25,3 +25,5 @@
 1. Findings, highest severity first. Use the Critical, High, Medium and Low scale in `security.md` and rate the concrete impact. Quote the affected claim at its source, cite contradictory evidence and give the impact and correction.
 2. Owner tasks. Name the fact, evidence or decision needed and which claim depends on it.
 3. Clean coverage. List the surfaces and checks examined with no finding, and any gaps in coverage with their reasons.
+
+**The owner may accept a finding as a dated risk; the audit still reports it.** Legal questions are the owner's call. Record the acceptance in the audit record with its date and the date it closes by, and report the finding again on every run until it closes. (`2026-12-07`, an e-signature product's owner accepted a missing MX record until the mailboxes were created, before the product was promoted.)
