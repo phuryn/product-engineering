@@ -40,9 +40,10 @@ SHELL_TOKEN = re.compile(r"""[;&|()\n]+|(?:\\[\s\S]|"(?:[^"\\]|\\[\s\S])*"|'[^']
 GIT = re.compile(r"(?:.*[/\\])?git(?:\.exe)?", re.I)
 IDENTITY_ENV = re.compile(r"(?:\$?env:)?(?:GIT_AUTHOR_EMAIL|GIT_COMMITTER_EMAIL|EMAIL)", re.I)
 GLOBAL_VALUE_OPTIONS = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"}
-# `git config` operations that read, list or remove: they set no address.
-READ_CONFIG = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "-l", "--list", "--unset", "--unset-all",
-               "-e", "--edit", "--remove-section", "--rename-section", "get", "list", "unset", "edit"}
+# `git config` operations that read, list or remove: they set no address. A subcommand comes first.
+READ_OPTIONS = {"--get", "--get-all", "--get-regexp", "--get-urlmatch", "-l", "--list", "--unset", "--unset-all",
+                "-e", "--edit", "--remove-section", "--rename-section"}
+READ_SUBCOMMANDS = {"get", "list", "unset", "edit", "remove-section", "rename-section"}
 COMMIT_VALUE_OPTIONS = {"-m", "--message", "-F", "--file", "-C", "--reuse-message", "-c", "--reedit-message",
                         "--fixup", "--squash", "--date", "--trailer", "-t", "--template", "--cleanup"}
 
@@ -70,9 +71,12 @@ def blocked_emails():
     return [e for e in emails if e]
 
 
+GIT_TRIMS = "".join(map(chr, range(33))) + ",:;<>\"\\'"
+
+
 def is_address(value, email):
-    # Git trims the whitespace around an address; the old prefix match caught it too.
-    return value.strip().strip("<>").strip().lower() == email
+    # Git trims these characters from both ends of an address; the old prefix match caught them too.
+    return value.strip(GIT_TRIMS).lower() == email
 
 
 def command_segments(command):
@@ -118,7 +122,8 @@ def git_offending(args, email):
 
     if arg == "config":
         config_args = list(args)
-        if READ_CONFIG.intersection(config_args):
+        operands = [a for a in config_args if not a.startswith("-")]
+        if READ_OPTIONS.intersection(config_args) or operands[:1] and operands[0] in READ_SUBCOMMANDS:
             return None
         if any(key.lower() == "user.email" and is_address(value, email)
                for key, value in zip(config_args, config_args[1:])):

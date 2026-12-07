@@ -197,7 +197,7 @@ npx skills update                             # later, to update
 
 `npx skills` needs Node.js 22.20 or later; on an older Node, run `npx -p node@22 -p skills -c "skills add phuryn/product-engineering"`.
 
-Or copy skill folders by hand into the folder your agent reads (`.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `~/.gemini/skills/` …). Every skill works from its own folder alone; keep `LICENSE.md`, and any `NOTICE.md` in the folder, with a copy you share. A skill both copied and installed as a pack loads twice: keep one, and prefer the pack, which updates.
+Or copy skill folders by hand into the folder your agent reads (`.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `~/.gemini/skills/` …). Every skill works from its own folder alone; keep `LICENSE.md`, and the licence and notice files in the skill's folder, with a copy you share. A skill both copied and installed as a pack loads twice: keep one, and prefer the pack, which updates.
 
 </details>
 
