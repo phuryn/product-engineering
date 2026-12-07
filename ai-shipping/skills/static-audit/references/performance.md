@@ -76,6 +76,7 @@ Performance Audit: [scope — path, or range / changes and N changed files]
   - Finding: <what is slow or wasteful>
   - Evidence: <file:line — the query, loop, or fetch>
   - Recommendation: <specific change — join/batch, field set, index definition, cache + invalidation>
+  - Severity: Critical | High | Medium | Low (by the harm to users at the load the product expects, on `security.md`'s scale; priority below is for scheduling)
   - Effort: Low | Medium | High
   - Priority: Low | Medium | High
   - Expected effect: <directional — e.g. payload size, query count, load time>
