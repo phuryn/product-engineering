@@ -141,7 +141,7 @@ def find_codex_bin() -> str:
         native = native_of_npm_shim(path_hit)
         if native:
             return native
-        # A Windows batch shim can't carry a long prompt intact; prefer the bundle below.
+        # A Windows batch shim goes through cmd.exe; prefer the bundle below.
         if not (platform.system() == "Windows" and Path(path_hit).suffix.lower() in (".cmd", ".bat", ".ps1")):
             return path_hit
 
@@ -271,14 +271,14 @@ def reported_sandbox(proc: subprocess.CompletedProcess) -> str | None:
     return header_field(proc, "sandbox")
 
 
-def _run(cmd: list[str], work_dir: Path) -> subprocess.CompletedProcess:
+def _run(cmd: list[str], work_dir: Path, prompt: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        cmd,
+        [*cmd, "-"],
         capture_output=True,
         text=True,
         encoding="utf-8",
         errors="replace",
-        input="",
+        input=prompt,
         cwd=str(work_dir),
     )
 
@@ -325,8 +325,7 @@ def run_codex_new(
     if model:
         cmd += ["-m", model]
     cmd += _effort_args(effort)
-    cmd.append(prompt)
-    return _run(cmd, work_dir)
+    return _run(cmd, work_dir, prompt)
 
 
 def run_codex_resume(
@@ -349,8 +348,7 @@ def run_codex_resume(
         cmd += ["-m", model]
     cmd += _effort_args(effort)
     cmd += _sandbox_args(sandbox)
-    cmd.append(prompt)
-    return _run(cmd, work_dir)
+    return _run(cmd, work_dir, prompt)
 
 
 def run_codex_resume_or_new(

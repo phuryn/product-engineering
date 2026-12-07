@@ -56,6 +56,8 @@ def main():
         fh.write("from client import Client\nClient().delete_post(42)\n")
     with open(os.path.join(tmp, "notes.py"), "w", encoding="utf-8") as fh:
         fh.write('"""Never run publish_cli.py delete from here."""\nprint("ok")\n')
+    with open(os.path.join(tmp, "cleanup.mjs"), "w", encoding="utf-8") as fh:
+        fh.write("client.delete_post(42);\n")
     os.makedirs(os.path.join(tmp, "webhooks"))
     with open(os.path.join(tmp, "webhooks", "test_hooks.py"), "w", encoding="utf-8") as fh:
         fh.write("from client import Client\nClient().delete_post(9)\n")
@@ -69,7 +71,27 @@ def main():
          "cat > todo.md <<'EOF'\nlater: gh repo delete me/old-site\nEOF", None, 0, None),
         ("inline script calling the delete API asks",
          "python - <<'EOF'\nfrom client import Client\nClient().delete_post(42)\nEOF", None, 0, "ask"),
+        ("an escaped heredoc delimiter still exposes the inline script",
+         "python - <<\\EOF\nClient().delete_post(42)\nEOF", None, 0, "ask"),
+        ("a hyphenated heredoc delimiter still exposes the inline script",
+         "python - <<'END-SCRIPT'\nClient().delete_post(42)\nEND-SCRIPT", None, 0, "ask"),
+        ("a dotted heredoc delimiter still exposes the inline script",
+         'python - <<"end.py"\nClient().delete_post(42)\nend.py', None, 0, "ask"),
+        ("a command after an empty heredoc still asks",
+         "cat <<'EOF'\nEOF\nnpm publish\ncat <<'EOF'\nnotes\nEOF", None, 0, "ask"),
+        ("ordinary commands after an empty heredoc pass",
+         "cat <<'EOF'\nEOF\nnpm test\ncat <<'EOF'\nnotes\nEOF", None, 0, None),
         ("local script calling the delete API asks", "python cleanup.py", None, 0, "ask"),
+        ("a local script in a subshell still asks", "(python cleanup.py)", None, 0, "ask"),
+        ("a local script in backticks still asks", "echo `python cleanup.py`", None, 0, "ask"),
+        ("a full interpreter path with .exe still exposes the script",
+         "C:/Python313/python.exe cleanup.py", None, 0, "ask"),
+        ("a versioned interpreter still exposes the script", "python3.12 cleanup.py", None, 0, "ask"),
+        ("Python -X with a value still exposes the script", "python -X utf8 cleanup.py", None, 0, "ask"),
+        ("Python -W with a value still exposes the script", "python -W ignore cleanup.py", None, 0, "ask"),
+        ("Node --env-file=value still exposes the script", "node --env-file=.env cleanup.mjs", None, 0, "ask"),
+        ("a harmless script with a versioned interpreter and flags passes",
+         "C:/Python313/python3.13.exe -X utf8 -W ignore notes.py", None, 0, None),
         ("local script whose docstring mentions a delete passes", "python notes.py", None, 0, None),
         ("the wiring canary asks", "true guard-canary", None, 0, "ask"),
         ("a delete chained on a heredoc's opener line asks",
@@ -91,7 +113,31 @@ def main():
         ("user.email via -c blocks", "git -c user.email=wrong@example.com commit -m x", 2),
         ("git config user.email blocks", 'git config user.email "wrong@example.com"', 2),
         ("commit --author blocks", 'git commit --author="Someone <wrong@example.com>" -F msg.txt', 2),
+        ("commit --author in a subshell still blocks", '(git commit --author="X <wrong@example.com>")', 2),
+        ("a quoted semicolon in a commit message keeps --author in the segment",
+         'git commit -m "fix: a; b" --author="X <wrong@example.com>"', 2),
+        ("a quoted separator by itself remains a commit message",
+         'git commit -m ";" --author="X <wrong@example.com>"', 2),
+        ("a quoted name in -c does not hide commit --author",
+         'git -c user.name="Jane Doe" commit --author="Jane Doe <wrong@example.com>"', 2),
+        ("git.exe commit --author blocks", 'git.exe commit --author="X <wrong@example.com>"', 2),
+        ("a full Windows path to git.exe still blocks commit --author",
+         r'C:\tools\git.exe commit --author="X <wrong@example.com>"', 2),
+        ("git --git-dir and other global option values do not hide commit --author",
+         'git --git-dir /r/.git --work-tree /r --namespace test commit --author "X <wrong@example.com>"', 2),
+        ("a quoted user.email config key blocks", 'git config "user.email" "wrong@example.com"', 2),
+        ("an apostrophe in the author name does not hide the address",
+         '''git commit --author="Conan O'Brien <wrong@example.com>"''', 2),
+        ("the address as a quoted commit message passes", 'git commit -m "fix; wrong@example.com"', 0),
+        ("a commit message mentioning user.email passes", 'git commit -m "user.email=wrong@example.com"', 0),
+        ("a commit message shaped like an author option passes",
+         "git commit -m '--author=X <wrong@example.com>'", 0),
+        ("a newline starts a new command segment", 'git status\ngit.exe commit --author "X <wrong@example.com>"', 2),
+        ("malformed quoting falls back to checking later segments",
+         'echo "unfinished; git commit --author "X <wrong@example.com>"', 2),
         ("author env var blocks", "GIT_AUTHOR_EMAIL=wrong@example.com git commit -F msg.txt", 2),
+        ("an unset identity variable does not hide commit --author",
+         'env -u EMAIL git commit --author "X <wrong@example.com>"', 2),
         ("searching git log by author passes", "git log --author=wrong@example.com --oneline", 0),
         ("git log --grep commit by author passes", "git log --author=wrong@example.com --grep commit", 0),
         ("commit --author after -C blocks", 'git -C "my repo" commit --author="X <wrong@example.com>" -F msg.txt', 2),
@@ -112,6 +158,17 @@ def main():
         code, decision, out, err = run(GUARD, payload, env, tmp)
         check("guard: " + name, code == want_code and decision == want_decision,
               f"exit {code}, decision {decision}, stdout {out!r}, stderr {err!r}")
+
+    worktree = os.path.join(tmp, "worktree")
+    os.mkdir(worktree)
+    with open(os.path.join(worktree, "notes.py"), "w", encoding="utf-8") as fh:
+        fh.write("Client().delete_post(42)\n")
+    with open(os.path.join(worktree, "cleanup.py"), "w", encoding="utf-8") as fh:
+        fh.write('print("ok")\n')
+    for path, want_decision in (("notes.py", "ask"), ("cleanup.py", None)):
+        code, decision, _, err = run(GUARD, pre_tool_use(f"python {path}", worktree), cwd=tmp)
+        check(f"guard: payload cwd takes precedence for {path}", code == 0 and decision == want_decision,
+              f"exit {code}, decision {decision}, stderr {err!r}")
 
     config = os.path.join(tmp, "doors.json")
     with open(config, "w", encoding="utf-8") as fh:

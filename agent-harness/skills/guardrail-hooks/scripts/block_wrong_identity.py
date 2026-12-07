@@ -25,6 +25,7 @@ Test after every edit: run the test_hooks.py beside this file (python .claude/ho
 import json
 import os
 import re
+import shlex
 import sys
 
 CONFIG = {
@@ -35,9 +36,12 @@ CONFIG = {
 }
 
 SEGMENT_SPLIT = re.compile(r"&&|\|\||[;|\n]")
-# `commit` as git's subcommand, after any global options (-C <path>, -c <k=v>, --no-pager),
-# so the word elsewhere (`git log --author=<addr> --grep commit`) doesn't count.
-GIT_COMMIT = re.compile(r"""\bgit(?:\s+(?:-[cC]\s+(?:"[^"]*"|'[^']*'|\S+)|-\S+))*\s+commit\b""")
+SHELL_TOKEN = re.compile(r"""[;&|()\n]+|(?:\\[\s\S]|"(?:[^"\\]|\\[\s\S])*"|'[^']*'|[^\s"'\\;&|()])+""")
+GIT = re.compile(r"(?:.*[/\\])?git(?:\.exe)?", re.I)
+IDENTITY_ENV = re.compile(r"(?:\$?env:)?(?:GIT_AUTHOR_EMAIL|GIT_COMMITTER_EMAIL|EMAIL)", re.I)
+GLOBAL_VALUE_OPTIONS = {"-c", "-C", "--git-dir", "--work-tree", "--namespace", "--config-env", "--attr-source"}
+COMMIT_VALUE_OPTIONS = {"-m", "--message", "-F", "--file", "-C", "--reuse-message", "-c", "--reedit-message",
+                        "--fixup", "--squash", "--date", "--trailer", "-t", "--template", "--cleanup"}
 
 
 def read_payload():
@@ -63,15 +67,81 @@ def blocked_emails():
     return [e for e in emails if e]
 
 
-def offending(command, email):
-    e = re.escape(email)
-    for seg in SEGMENT_SPLIT.split(command):
-        if re.search(r"\buser\.email\b\s*[= ]\s*['\"]?" + e, seg, re.I):
+def command_segments(command):
+    # Split before unquoting, so a quoted ";" remains an argument.
+    segments = [[]]
+    end = 0
+    for token in SHELL_TOKEN.finditer(command):
+        if command[end:token.start()].strip():
+            break
+        end = token.end()
+        word = token[0]
+        if word[0] in ";&|()\n":
+            segments.append([])
+        # POSIX shlex would eat the separators of an unquoted Windows Git path.
+        elif '"' in word or "'" in word or ("\\" in word and not GIT.fullmatch(word)):
+            segments[-1].extend(shlex.split(word))
+        else:
+            segments[-1].append(word)
+    else:
+        if not command[end:].strip():
+            return segments
+    # Preserve the old split when the input has unmatched quotes or escapes.
+    segments = []
+    for segment in SEGMENT_SPLIT.split(command):
+        try:
+            segments.append(shlex.split(segment))
+        except ValueError:
+            segments.append([word.strip("'\"") for word in segment.split()])
+    return segments
+
+
+def git_offending(args, email):
+    for arg in args:
+        if not arg.startswith("-"):
+            break
+        if arg in GLOBAL_VALUE_OPTIONS:
+            value = next(args, "")
+            if arg == "-c" and value.lower() == f"user.email={email}":
+                return "set as user.email"
+    else:
+        return None
+
+    if arg == "config":
+        config_args = list(args)
+        if any(key.lower() == "user.email" and value.lower() == email
+               for key, value in zip(config_args, config_args[1:])):
             return "set as user.email"
-        if re.search(r"\b(GIT_AUTHOR_EMAIL|GIT_COMMITTER_EMAIL|EMAIL)\s*=\s*['\"]?" + e, seg, re.I):
-            return "set as an identity environment variable"
-        if GIT_COMMIT.search(seg) and re.search(r"--author[= ]\s*['\"]?[^'\"\n]{0,80}?" + e, seg, re.I):
-            return "passed as a commit's --author"
+    if arg == "commit":
+        for arg in args:
+            if arg == "--":
+                break
+            opt, equals, value = arg.partition("=")
+            if opt == "--author":
+                if email in (value if equals else next(args, "")).lower():
+                    return "passed as a commit's --author"
+            elif arg in COMMIT_VALUE_OPTIONS:
+                next(args, "")
+    return None
+
+
+def offending(command, email):
+    email = email.lower()
+    for words in command_segments(command):
+        # Keep the live wiring check for this guard.
+        if words and words[0] == "true" and f"user.email={email}" in (w.lower() for w in words[1:]):
+            return "set as user.email"
+        for i, arg in enumerate(words):
+            if GIT.fullmatch(arg):
+                if how := git_offending(iter(words[i + 1:]), email):
+                    return how
+                break
+            key, equals, value = arg.partition("=")
+            if IDENTITY_ENV.fullmatch(key):
+                if not equals and i + 2 < len(words) and words[i + 1] == "=":
+                    value = words[i + 2]
+                if value.lower() == email:
+                    return "set as an identity environment variable"
     return None
 
 

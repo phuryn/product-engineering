@@ -22,7 +22,7 @@ the human to click yes, which is worse than no guard. So:
     runs by path (`python cleanup.py`), and they name API calls, not CLI strings (a script
     that mentions a command in a docstring is not running it).
   - not seen, among others: `python -c` / `node -e` code, a script run after `cd`,
-    `./script`, `python -m`, `uv run x.py`, piped code, a path with spaces. To hold
+    `./script`, `python -m`, `uv run x.py`, piped code, a script path with spaces. To hold
     inline code too, also list a code rule's pattern under command_rules.
 
 Modes (CONFIG["mode"], or ONE_WAY_DOORS_MODE):
@@ -68,9 +68,14 @@ CONFIG = {
     "reason_suffix": ". Agent: never approve this on the owner's behalf.",
 }
 
-HEREDOC = re.compile(r"<<-?\s*['\"]?(\w+)['\"]?([^\n]*)\n.*?\n\s*\1\s*(?:\n|$)", re.S)
+HEREDOC = re.compile(r"""<<-?[ \t]*\\?['"]?([\w.-]+)(?![\w.-])['"]?([^\n]*)\n"""
+                     r"""(?:[^\n]*\n)*?[ \t]*\1[ \t\r]*(?:\n|$)""")
 RUNS_FILE = re.compile(
-    r"\b(?:python3?|py|node|bun|deno\s+run)\s+(?:-[\w-]+\s+)*([^\s;&|<>]+\.(?:py|mjs|cjs|js|ts))"
+    r"""(?<![^\s;&|(`])['"]?(?:[^\s;&|<>'"]*[/\\])?"""
+    r"""(?:(?:python|py|node|bun)(?:\d+(?:\.\d+)*)?(?:\.exe)?['"]?|deno(?:\.exe)?['"]?[ \t]+run)"""
+    r"[ \t]+(?:-(?-i:[XW])[ \t]+[^\s;&|<>]+[ \t]+|-[\w-]+(?:=[^\s;&|<>]*)?[ \t]+)*"
+    r"([^\s;&|<>]+\.(?:py|mjs|cjs|js|ts))",
+    re.IGNORECASE,
 )
 # The wiring canary. It always answers, whatever the config's rules, so a person can prove the
 # hook runs with `true guard-canary`: a command that does nothing when the hook is not wired.
@@ -149,8 +154,8 @@ def main():
         path = win(path.strip("'\""))
         if any(re.search(p, path.replace("\\", "/")) for p in cfg["skip_scripts"]):
             continue
-        for base in ("", win(cwd), os.getcwd()):
-            candidate = os.path.join(base, path) if base else path
+        for base in (win(cwd), os.getcwd()):
+            candidate = os.path.join(base, path)
             try:
                 if os.path.realpath(candidate) == OWN_TESTS:
                     break

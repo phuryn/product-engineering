@@ -22,7 +22,7 @@
 - Code two skills share stays the same in both: a whole file (COPIES) or a marked block (SHARED_BLOCKS).
 - No generated clutter (__pycache__, .pyc) in the tree.
 - The shared planning prompt in start-here and WALKTHROUGH stays identical from "Create a plan." on.
-- The wrappers' regression tests (tools/test_review.py, tools/test_codex.py) pass, and so does
+- The wrappers' regression tests pass, and so does
   tools/test_discover_mcp.mjs, which runs the MCP discovery scripts from outside the app.
 - Every script a skill carries parses as Python 3.9, and one that writes `X | Y` in an annotation
   imports `annotations` from __future__: macOS ships Python 3.9 as python3.
@@ -408,7 +408,8 @@ def check_copies():
 
 def check_review_tests():
     """The wrappers' regression tests run wherever the validator does, the hosted run included."""
-    for test in ("tools/test_review.py", "tools/test_codex.py"):
+    for test in ("tools/test_review.py", "tools/test_codex.py",
+                 "agent-teams/skills/delegation/scripts/test_claude_agent.py"):
         run = subprocess.run([sys.executable, "-B", str(ROOT / test)],
                              capture_output=True, text=True, cwd=ROOT)
         if run.returncode != 0:

@@ -50,16 +50,34 @@ class ResumeSandboxTests(unittest.TestCase):
             self.addCleanup(patch.stop)
         self.calls = []
 
-    def run_wrapper(self, *args):
-        def record(cmd, work_dir):
+    def run_wrapper(self, *args, prompt="go"):
+        def record(cmd, *, cwd, **kwargs):
             self.calls.append(cmd)
-            return fake_codex(cmd, work_dir)
+            self.stdin = kwargs["input"]
+            return fake_codex(cmd, cwd)
         err = io.StringIO()
-        with mock.patch.object(codex, "_run", side_effect=record), \
-                mock.patch.object(sys, "argv", ["codex.py", "--cwd", str(ROOT), *args, "go"]), \
+        with mock.patch.object(codex.subprocess, "run", side_effect=record), \
+                mock.patch.object(sys, "argv", ["codex.py", "--cwd", str(ROOT), *args, prompt]), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
             codex.main()
         return self.calls[-1], err.getvalue()
+
+    def test_new_prompt_goes_only_to_stdin(self):
+        prompt = 'Review "quoted" text & 100% of the notes.\nSecond line.'
+        with mock.patch.object(codex, "find_codex_bin", return_value="codex.cmd"):
+            cmd, _ = self.run_wrapper("--new", prompt=prompt)
+        self.assertEqual(cmd, ["codex.cmd", "exec", "--skip-git-repo-check", "-s", "read-only",
+                               "-c", "model_reasoning_effort=xhigh", "-"])
+        self.assertEqual(self.stdin, prompt)
+
+    def test_resume_prompt_goes_only_to_stdin(self):
+        prompt = 'Review "quoted" text & 100% of the notes.\nSecond line.'
+        with mock.patch.object(codex, "find_codex_bin", return_value="codex.cmd"):
+            cmd, _ = self.run_wrapper("--session", "s-1", prompt=prompt)
+        self.assertEqual(cmd[:4], ["codex.cmd", "exec", "resume", "s-1"])
+        self.assertEqual(cmd[-1], "-")
+        self.assertNotIn(prompt, cmd)
+        self.assertEqual(self.stdin, prompt)
 
     def test_resume_resends_the_sessions_sandbox(self):
         self.run_wrapper("--new", "--sandbox", "danger-full-access")

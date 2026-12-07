@@ -150,16 +150,25 @@ def find_claude_bin() -> str:
     for p in native:
         if p.is_file():
             return str(p)
-    if hit:  # a shim: the prompt goes on stdin, so it still works
+    if hit:  # batch shims are checked before use
         return hit
     die("could not locate the claude binary. Install Claude Code "
         "(https://code.claude.com/docs/en/setup), put it on PATH, or set $CLAUDE_BIN.")
     return ""  # unreachable
 
 
+def check_batch_args(argv: list[str]) -> None:
+    if IS_WINDOWS and Path(argv[0]).suffix.lower() in (".cmd", ".bat"):
+        if any(c in arg for arg in argv for c in '\r\n"%!^&|<>'):
+            die("unsafe character in an argument to a Windows batch shim. "
+                "Please install the native claude binary or drop --schema.")
+
+
 def claude_version(binary: str) -> tuple[int, ...] | None:
+    cmd = [binary, "--version"]
+    check_batch_args(cmd)
     try:
-        out = subprocess.run([binary, "--version"], capture_output=True, text=True,
+        out = subprocess.run(cmd, capture_output=True, text=True,
                              encoding="utf-8", errors="replace", input="", timeout=60).stdout
     except (OSError, subprocess.SubprocessError):
         return None
@@ -237,6 +246,7 @@ def build_command(binary: str, mode: str, model: str | None, effort: str,
         cmd += ["--max-turns", str(args.max_turns)]
     if args.schema_text:
         cmd += ["--json-schema", args.schema_text]
+    check_batch_args(cmd)
     return cmd
 
 
