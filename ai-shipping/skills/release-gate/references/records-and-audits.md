@@ -12,7 +12,7 @@ Use the following meanings even when your product gives the records different na
 | Integrations doc | Each provider's dashboard configuration, with screenshots |
 | Environments doc | Which deployment uses which database, identity instance and keys, plus a dated environment-event log |
 | Release history | One dated section per release |
-| Audit record | `docs/audits.md` unless the product keeps another, committed with the docs. One dated entry per run once no finding above Low remains. Include the date, audited commit, each auditor's model and effort, counts by severity, fixes, backlog entries and the commit that closed the audit. For security, include the overlap between passes, and any finding the owner accepted as a dated risk. Full reports stay in gitignored `reports/`, so the committed entry is the record. |
+| Audit record | One committed file per run in `docs/audits/`, named `<YYYY-MM-DD>-<kind>.md` (`security`, `performance` or `legal`; a second run that day adds `-2`), written once no finding above Low remains. A security run's two passes share its file. Include the date, audited commit, each auditor's model and effort, counts by severity, fixes, backlog entries and the commit that closed the audit. For security, include each pass and the overlap between them. List any finding the owner accepted as a dated risk, with its close-by date. Full reports stay in gitignored `reports/`, so the committed file is the record. |
 
 The suggested script names are `gate`, `smoke -- <url>`, `visual` and `agents:live`, shared with `test-harness`. Use your product's names.
 
