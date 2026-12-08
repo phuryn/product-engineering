@@ -60,7 +60,7 @@ Those decisions are here.
     - middleware that makes a page wait;
     - the bounce lost when members move off `/`;
     - a secret key in the publishable variable;
-    - a provider-less surface linking into one that needs Clerk;
+    - client-side links into or out of a provider-less surface;
     - Clerk's menus opening behind a modal dialog, and a design token that loops through Clerk's own variable;
     - the border colour Clerk fades itself, and the dark logos it leaves black in dark mode;
     - social buttons that change form when a third provider is switched on;

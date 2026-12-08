@@ -15,7 +15,7 @@ Read these before touching Clerk. Each one failed silently, or looked like a dif
 - The middleware can make a page wait that asks for nothing
 - Moving members off `/` removes the bounce nobody wrote down
 - The secret key fits in the publishable variable
-- A surface that skips `ClerkProvider` cannot link into one that needs it, in the same tab
+- A surface that skips `ClerkProvider` is crossed only by full loads, both ways
 - Clerk's menus open behind a modal `<dialog>`
 - A design token named like one of Clerk's variables loops
 - Clerk fades the border colour it is given, and leaves dark logos black
@@ -127,15 +127,15 @@ Nothing in Clerk or Next refuses it.
 
 The full entry, and how to derive a development publishable key, is `csp-and-variables.md § Variables`. (`2026-10-10`.)
 
-## A surface that skips `ClerkProvider` cannot link into one that needs it, in the same tab
+## A surface that skips `ClerkProvider` is crossed only by full loads, both ways
 
-Leaving Clerk out of the layout for a heavy public surface is a real saving on phones: the proxy marks the path, and the root layout skips the provider there. But the root layout does not re-render on a client-side navigation. So a same-tab `<Link>` from that surface to anything that needs Clerk (sign-in, a pricing table, the console) arrives with the provider-less layout and fails, and nothing goes red.
+Leaving Clerk out of the layout for a heavy public surface is a real saving on phones: the proxy marks the path, and the root layout skips the provider there. But the root layout does not re-render on a client-side navigation. So a same-tab `<Link>` from that surface to anything that needs Clerk (sign-in, a pricing table, the console) arrives with the provider-less layout and fails, and nothing goes red. A client-side link the other way, from a page with Clerk into the surface, carries the provider and its script in with it.
 
-- Make every such link a full navigation or a new tab.
-- Pin it with a unit test that fails on any same-tab link leaving the surface.
+- Make every link across the boundary, in either direction, a full navigation or a new tab.
+- Pin it with a unit test that fails on any client-side link crossing it.
 - Never put a Clerk component on a screen there.
 
-(`2026-09-25`, a live Q&A product took about 238 KB of script off its audience pages this way. The broken links were found by the independent review round, not by a failing test.)
+(`2026-09-25`, a live Q&A product took about 238 KB of script off its audience pages this way. The broken links were found by the independent review round, not by a failing test. `2026-12-08`, the same product: a review round found a new footer's link entering the surface client-side from a page with Clerk, as the landing's demo button had done for months.)
 
 ## Clerk's menus open behind a modal `<dialog>`
 
