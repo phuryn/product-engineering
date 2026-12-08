@@ -101,7 +101,7 @@ Never apply attacker-equals-victim refutation to SSRF/outbound-network sinks, sh
 
 ### 5. Verify citations
 
-**Re-open every cited location before the final report.** Confirm that the line number is current and quoted code is verbatim, or that a provider setting's read-back is dated and still current. Refute or re-investigate a finding whose evidence doesn't hold up; never report it as-is.
+**Re-open every cited location before the final report.** Confirm that the line number is current and quoted code is verbatim, or that a provider setting's read-back or record is dated, names the instance, and is still current. Refute or re-investigate a finding whose evidence doesn't hold up; never report it as-is.
 
 ### 6. Report only what survives — with an OWASP Top 10 2021 backstop
 
@@ -170,4 +170,4 @@ Security Audit: [scope — path, or range / changes and N changed files]
 
 ## How you can tell it worked
 
-Every reported finding quotes the code it accuses at a current line, or a provider setting's dated read-back, and each OWASP Top 10 2021 category with no finding is marked "examined, none found" or "not examined". The report says which model each cluster ran on.
+Every reported finding quotes the code it accuses at a current line, or a provider setting's dated read-back or record, and each OWASP Top 10 2021 category with no finding is marked "examined, none found" or "not examined". The report says which model each cluster ran on.
