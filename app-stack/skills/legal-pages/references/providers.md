@@ -63,7 +63,7 @@ Sources, read 2026-12-08: [OpenID Connect](https://developers.google.com/identit
 - **Cookies:** none. On this stack no browser talks to the database (`supabase-production`).
 
 ```markdown
-- **Supabase, Inc.**, United States: hosts our database in {{Supabase region: the project's region, from its dashboard}}. It stores {{database data: the tables and columns that hold personal data, from the inventory}}{{Supabase Storage: if the product keeps files there, ", and the files you upload", from the upload and download flows, the buckets and their retention}}. Our agreement with it includes the EU standard contractual clauses.
+- **Supabase, Inc.**, United States: hosts our database in {{Supabase region: the project's region, from its dashboard}}. It stores {{database data: the tables and columns that hold personal data, from the inventory}}{{Supabase Storage: if the product keeps files there, the kinds it keeps, from the upload flows, the files the app generates, the buckets and their retention}}. Our agreement with it includes the EU standard contractual clauses.
 ```
 
 Sources, read 2026-12-08: [DPA](https://supabase.com/legal/dpa), [residency and transfers FAQ](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq), [regions](https://supabase.com/docs/guides/platform/regions), [subprocessors](https://supabase.com/legal/customer-resources/subprocessor-list).
@@ -95,7 +95,7 @@ Sources, read 2026-12-08: [DPA](https://railway.com/legal/dpa), [DPF entry](http
 - **Cookies:** none by default. Split testing sets `nf_ab`, and new projects can't add split testing since 2026-08-26.
 
 ```markdown
-- **Netlify, Inc.**, United States: hosts our site and runs our application, with server functions in {{Netlify functions region: from the site's settings}}. It processes {{Netlify data: what passes through the site and its logs, from the inventory}}. Netlify is certified under the EU-US Data Privacy Framework{{Netlify UK: for a UK operator, "; for transfers from the UK, our agreement with it uses the UK's International Data Transfer Agreement"}}.
+- **Netlify, Inc.**, United States: hosts our site and runs our application, with server functions in {{Netlify functions region: from the site's settings}}. It processes {{Netlify data: what passes through the site and its logs, from the inventory}}. Netlify is certified under the EU-US Data Privacy Framework{{Netlify UK: where a transfer is subject to UK GDPR, "; for transfers from the UK, our agreement with it uses the UK's International Data Transfer Agreement"}}.
 ```
 
 Sources, read 2026-12-08: [DPA](https://www.netlify.com/pdf/netlify-dpa.pdf), [DPF entry](https://www.dataprivacyframework.gov/participant/6208), [functions region](https://docs.netlify.com/build/functions/configuration/), [trust centre](https://www.netlify.com/trust-center/), [split testing](https://docs.netlify.com/manage/monitoring/split-testing/).
@@ -188,7 +188,7 @@ Sources, read 2026-12-08: [FAQ](https://learn.microsoft.com/en-us/clarity/faq), 
 - **Cookies and storage:** none with `cookieless_mode: 'always'` and *Enable cookieless tracking* on in the project, the setup `product-analytics` requires. By default, PostHog stores the visitor's id and session id in `localStorage` and in the cookie `ph_<project token>_posthog`, kept 365 days across subdomains, which needs consent.
 
 ```markdown
-- **PostHog Inc.**, {{PostHog region: "EU Cloud, Frankfurt" or "US Cloud", from the project}}: counts how visitors move through {{PostHog pages: the tagged pages}}. It receives {{PostHog data: the events the code sends and the page addresses}}. {{PostHog storage: with the cookieless setup `product-analytics` requires, "It stores nothing on your device and counts visitors with a hash it computes on its own servers"; otherwise the cookie and storage named above, and the consent that gates them}} PostHog is certified under the EU-US Data Privacy Framework.
+- **PostHog Inc.**, {{PostHog region: "EU Cloud, Frankfurt" or "US Cloud", from the project}}: counts how visitors move through {{PostHog pages: the tagged pages}}. It receives {{PostHog data: the events the code sends and the page addresses}}. {{PostHog storage: with the cookieless setup `product-analytics` requires, "It stores nothing on your device and counts visitors with a hash it computes on its own servers"; otherwise what the deployed settings store for each consent choice, as the browser test observed it, and the consent that gates it}} PostHog is certified under the EU-US Data Privacy Framework.
 ```
 
 Sources, read 2026-12-08: [DPA](https://posthog.com/dpa), [terms](https://posthog.com/terms), [DPF entry](https://www.dataprivacyframework.gov/participant/2915), [GDPR](https://posthog.com/docs/privacy/gdpr-compliance), [subprocessors](https://posthog.com/subprocessors), [persistence](https://posthog.com/docs/libraries/js/persistence), [data collection](https://posthog.com/docs/privacy/data-collection), [event retention](https://posthog.com/blog/events-data-retention-update), [recording retention](https://posthog.com/docs/session-replay/recording-retention).
@@ -204,7 +204,7 @@ Sources, read 2026-12-08: [DPA](https://posthog.com/dpa), [terms](https://postho
 - **Cookies:** none on the product's site.
 
 ```markdown
-- **Anthropic, PBC**, United States: provides the AI model behind {{agent feature: the feature's name}}. It receives what you type to it and {{agent context: the data the agent reads, from the tools it calls}}. {{Anthropic retention: from the APIs the product uses. For messages alone, "Anthropic deletes it within 30 days, except content flagged for a usage-policy review, which it keeps up to 2 years". Uploaded files, batches and managed sessions add their own periods and the product's deletion of them (`embedded-agents`)}}. Our agreement with it includes the EU standard contractual clauses.
+- **Anthropic, PBC**, United States: provides the AI model behind {{agent feature: the feature's name}}. It receives {{Anthropic data: from the payloads of each API the product calls, such as what you type to the agent, the data its tools read, and any files uploaded}}. {{Anthropic retention: from the APIs the product uses. For messages alone, "Anthropic deletes it within 30 days, except content flagged for a usage-policy review, which it keeps up to 2 years". Uploaded files, batches and managed sessions add their own periods and the product's deletion of them (`embedded-agents`)}}. Our agreement with it includes the EU standard contractual clauses.
 ```
 
 Sources, read 2026-12-08: [DPA](https://www.anthropic.com/legal/data-processing-addendum), [data residency](https://platform.claude.com/docs/en/manage-claude/data-residency), [API retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention), [privacy centre retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [subprocessors](https://trust.anthropic.com/subprocessors).
