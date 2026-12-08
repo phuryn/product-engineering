@@ -105,7 +105,7 @@ The rest stays the owner's, in the dashboard.
 7. **Configure OAuth application settings only for a member-authenticated MCP server.** See § MCP OAuth.
 8. **Configure production's own instance at go-live.** It gets:
    - its own keys, which work only on the domains the instance is configured for, and its DNS records;
-   - its own OAuth client for each social sign-in (development borrows Clerk's shared ones);
+   - its own OAuth client for each social sign-in (development borrows Clerk's shared ones), and Google's review of the home page and privacy policy for its client;
    - legal consent on;
    - a real Stripe account connected to Clerk Billing, and the billing file applied with the same two commands plus `--instance prod`, the dry run read first, when the product bills;
    - every dashboard setting above applied again and read back. An instance cloned from development drops the settings only the API sets (observed `2026-10-24`);

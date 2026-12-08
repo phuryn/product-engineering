@@ -15,6 +15,7 @@
 5. **Verify every residency claim against the full provider inventory.** Data can leave the promised region through identity and email as well as hosting and storage. Confirm the region for each provider in the facts record. (`2026-12-03`, an e-signature product promised EU hosting while its proposed production database was in the US, until corrected.)
 6. **Keep promotion out of messages to people who are not customers.** It can count as unsolicited marketing and uses the sender's recipients for the product's own purposes. Include invitees and signers. See the `propose` skill's rule on outsiders for when the product can make its offer. (`2026-12-07`, an e-signature product dropped a promotional line from the completion email to its signers.)
 7. **Require a passing unit test for the policy's provider list.** A new provider can otherwise leave the policy silently out of date. Locate the test from rule 4 of the `legal-pages` skill and record its command and result.
+8. **Check each legal page for the content its kind requires.** A page can be true sentence by sentence and still leave out what the law requires. Hold the privacy policy, terms and any processing agreement to rule 11 of the `legal-pages` skill, and report each missing item. (`2026-12-08`, an e-signature product's accurate policy lacked a legal basis per purpose and transfer safeguards, and Google's branding review rejected it.)
 
 ## Verify and report
 
