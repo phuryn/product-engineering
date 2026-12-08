@@ -4,7 +4,7 @@
 
 # Product Engineering
 
-38 agent skills from shipping three live products: decide what to build, build it with Claude Code or Codex, have a second model review it, release it.
+38 agent skills from shipping four live products: decide what to build, build it with Claude Code or Codex, have a second model review it, release it.
 
 **Lost at any point?** Type `/product:start-here` (Codex: `$product:start-here`) and say what you have. It tells you where the work stands and what's next. [Install](#install) first.
 
@@ -54,11 +54,42 @@ A change you can check in a minute skips to step 4. Each step with an example, f
 
 ## Built with it
 
-Three live products by the author, built with coding agents from the first prototype to production. The skills' dated cases come from them.
+Four live products by the author, built with coding agents from the first prototype to production. The skills' dated cases come from them.
 
-| [![AskOne's home page](assets/case-studies/askone.png)](https://askone.org) | [![Staygreen's home page](assets/case-studies/staygreen.png)](https://staygreen.io) | [![AFK Pilot's home page](assets/case-studies/afkpilot.png)](https://afkpilot.com) |
-|---|---|---|
-| **[AskOne](https://askone.org)**: live Q&A and polls. Organizations with two roles, a paid plan, AI moderation on every plan within fair use, Zoom and Google Meet apps, an MCP server in the official registry. | **[Staygreen](https://staygreen.io)**: monitoring that checks what your app answers. Probes in North America and Europe, status pages on your own domain, alerts, an MCP server for agents. The default monitor here. | **[AFK Pilot](https://afkpilot.com)**: four coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay. A paid plan, MCP connectors. |
+<table>
+<tr>
+<td width="50%" valign="top">
+
+[![AskOne's home page](assets/case-studies/askone.png)](https://askone.org)
+
+**[AskOne](https://askone.org)**: live Q&A and polls. Organizations with two roles, a paid plan, AI moderation on every plan within fair use, Zoom and Google Meet apps, an MCP server in the official registry.
+
+</td>
+<td width="50%" valign="top">
+
+[![Inwitness's home page](assets/case-studies/inwitness.png)](https://inwitness.app)
+
+**[Inwitness](https://inwitness.app)**: free e-signature for small organizations. Outside signers sign from an email link with no account; colleagues sign in the app. Every agreement ends sealed (PAdES, RFC 3161 timestamp) with a certificate of completion.
+
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
+
+[![Staygreen's home page](assets/case-studies/staygreen.png)](https://staygreen.io)
+
+**[Staygreen](https://staygreen.io)**: monitoring that checks what your app answers. Probes in North America and Europe, status pages on your own domain, alerts, an MCP server for agents. The default monitor here.
+
+</td>
+<td width="50%" valign="top">
+
+[![AFK Pilot's home page](assets/case-studies/afkpilot.png)](https://afkpilot.com)
+
+**[AFK Pilot](https://afkpilot.com)**: four coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay. 210K installs, a paid plan, MCP connectors.
+
+</td>
+</tr>
+</table>
 
 What each one runs on, what's in it, and what the skills learned from it: [CASE-STUDIES.md](CASE-STUDIES.md).
 

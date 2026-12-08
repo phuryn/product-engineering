@@ -1,10 +1,11 @@
 # Case studies
 
-Three live products by the author of these skills, built with coding agents from the first prototype to production, each with sign-in, a paid plan and an MCP server or connectors. The skills' dated cases come from them, named there only by kind.
+Four live products by the author of these skills, built with coding agents from the first prototype to production, each with sign-in. Three have a paid plan and an MCP server or connectors; the fourth is free. The skills' dated cases come from them, named there only by kind.
 
-Each one below: what it is, its home page, what's in it, what it runs on, and what the skills learned from it. Read on `2026-11-03`.
+Each one below: what it is, its home page, what's in it, what it runs on, and what the skills learned from it. Read on `2026-11-03`; Inwitness on `2026-12-08`.
 
 - [AskOne](#askone): live Q&A and polls, with organizations, billing, AI moderation, Zoom and Google Meet apps, and an MCP server
+- [Inwitness](#inwitness): free e-signature for small organizations, with signing from an email link, sealed PDFs and a certificate of completion
 - [Staygreen](#staygreen): monitoring with probes in North America and Europe, status pages on your own domain, alerts, and an MCP server for agents
 - [AFK Pilot](#afk-pilot): coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay
 
@@ -33,6 +34,34 @@ Each one below: what it is, its home page, what's in it, what it runs on, and wh
 - **The plans live in one billing file the provider applies.** Built by hand in the dashboard, a feature's key was derived from its display name, matched nothing in the code, and every paying account silently fell back to Free (`app-lifecycle`, stage 8, `2026-09-03`).
 - **A public page is checked on a real phone.** A responsive rule that never fired left every DOM assertion green while the page was unreadable on the device; the suite now measures left edges and overflow (`app-lifecycle`, stage 8, `2026-09-04`).
 - **Edge rules are re-checked after every deploy.** Across deploys of identical configuration, the same rate limit was seen to enforce, stop and enforce again (`release-gate`, Netlify, `2026-09-17`).
+
+## Inwitness
+
+[![Inwitness's home page](assets/case-studies/inwitness.png)](https://inwitness.app)
+
+**[inwitness.app](https://inwitness.app)**: free e-signature for small organizations. Upload a PDF or Word file, place fields for each signer, and send. Outside signers sign in their browser from a personal email link with no account, colleagues sign inside the app, and everyone gets a sealed signed PDF and a certificate of completion.
+
+**The home page** leads with "Inwitness: free e-signature for small organizations", the free allowance under its buttons. Then what a signer sees, in six steps with phone pictures, how sending works, proof you can check, electronic signatures and the law, free and where your data lives, the FAQ, and a closing call to send the first agreement.
+
+**What's in it**
+
+- **Signing without an account:** an outside signer opens a personal email link, agrees to sign electronically, fills the fields, and draws or types a signature in one of up to eight handwriting styles.
+- **Word or PDF in, one sealed PDF out:** Word files become PDFs before anyone signs. The finished PDF carries a PAdES seal with an RFC 3161 timestamp from an independent authority, or the app's own clock when none answers, and the certificate says which.
+- **A certificate you can check:** SHA-256 fingerprints of the original and signed PDFs, each signer's consent, identification method, IP address and device, and the times.
+- **Order, reminders and corrections:** a signing order, copy recipients, a deadline and automatic reminders. While signing is open, the sender can correct a bounced address or void the agreement.
+- **Built for a team:** admin and member roles, a shared library and reusable templates. An admin can take over as sender, and the organization's logo and details appear on its emails, the signing page and the certificate.
+- **Free, with limits the app enforces:** 500 agreements a month and 50 a day per organization; drafts and practice samples don't count.
+- **Exit and abuse handling:** admins export everything, then close the workspace to erase it. Every email carries a link to report it, which reaches the operator and can pause that workspace's sending.
+
+**Runs on:** Next.js on Railway, with a private Word-to-PDF converter and scheduled jobs; Supabase Postgres and Storage in Ireland; Clerk for sign-in, organizations and Google sign-in; Postmark for email; Cloudflare for DNS; DigiCert for timestamps, with FreeTSA as the fallback. Staygreen runs its uptime checks and status page.
+
+**What the skills learned from it**
+
+- **A home page Google reviews says what the app does and why it asks for Google data, with no sign-in.** Google's branding review rejected a placeholder home page as behind a login page and not explaining its purpose; a public page that does, and says it uses Google only to sign you in, passed (`clerk-production`, `2026-12-08`).
+- **Each legal page carries the content its kind requires, not only true sentences.** Google found a 764-word policy insufficient although every sentence matched the code; the rewrite, about 3,300 words with legal bases, every provider's location and safeguard, retention and rights, passed (`legal-pages`, `2026-12-08`).
+- **The landing gives one action, repeated at each decision point.** The first full landing read heavy: 1,441 words in about 36 bordered boxes, with three calls to action ten phone screens apart (`app-lifecycle`, stage 8, `2026-12-08`).
+- **`robots.txt` disallows only the app's own routes.** An allow-list of six paths blocked the site's own scripts, styles, images and fonts (`app-lifecycle`, stage 8, `2026-12-08`).
+- **A mailbox is published only once mail from outside reaches it.** `contact@` and `abuse@` went out on every legal page and email footer with no MX record for the domain, so rights requests and abuse reports would have bounced (`legal-pages`, `static-audit`, `2026-12-07`).
 
 ## Staygreen
 
@@ -67,7 +96,7 @@ Each one below: what it is, its home page, what's in it, what it runs on, and wh
 
 [![AFK Pilot's home page](assets/case-studies/afkpilot.png)](https://afkpilot.com)
 
-**[afkpilot.com](https://afkpilot.com)**: Grok Build, Muse Code, Codex and Claude Code in one place, in VS Code or Cursor, a desktop app, or a cloud machine it runs for you. Pair once, then chat, approve and follow every run from your phone. Its site counts 34,000+ installs on the VS Code Marketplace.
+**[afkpilot.com](https://afkpilot.com)**: Grok Build, Muse Code, Codex and Claude Code in one place, in VS Code or Cursor, a desktop app, or a cloud machine it runs for you. Pair once, then chat, approve and follow every run from your phone. About 210,000 installs across the VS Code Marketplace and Open VSX (the owner's count, `2026-12-08`).
 
 **The home page** leads with "Your coding agents, from any browser.", the chat running on a phone beside it. Then the agents in one sidebar, the cloud machine, bringing your own machine and subscriptions, three steps to start, the plans and the FAQ.
 

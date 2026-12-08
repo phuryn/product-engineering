@@ -75,8 +75,9 @@ LEAK_EXCEPTIONS = {
                         r"app-stack/skills/app-lifecycle/references/(?:default-choices|capabilities|stages)\.md",
                         r"app-stack/README\.md", r"README\.md", r"CASE-STUDIES\.md", r"AGENTS\.md"),
     # The author's live products, named with their sites in the root README and CASE-STUDIES.md as
-    # the products the skills' cases come from (owner, 2026-11-03).
+    # the products the skills' cases come from (owner, 2026-11-03; the fourth, 2026-12-08).
     r"\bAskOne\b": (r"README\.md", r"CASE-STUDIES\.md", r"AGENTS\.md"),
+    r"\binwitness": (r"README\.md", r"CASE-STUDIES\.md", r"AGENTS\.md"),
     r"\bAFK[ -]?Pilot\b": (r"README\.md", r"CASE-STUDIES\.md", r"AGENTS\.md"),
     # The author's newsletter: linked from the root and pack READMEs; the author's address in the manifests.
     r"productcompass\.pm": (r"(?:[^/]+/)?README\.md", r"(?:[^/]+/)?\.claude-plugin/[^/]+\.json"),
