@@ -92,13 +92,13 @@ User help inside the product, one guide per job a member does, named by the task
 - **Owner:** read each guide as a screen, in the phase's click-through.
 - **How:**
   - **One registry lists the guides**, and the index, each guide's metadata, the sitemap and the tests read it, so no guide is missing from any of them.
-  - **A test holds each guide to the code.** Every control a guide names in bold is a label in the file that renders it, and every number is imported from the module that enforces it, or, for a limit the identity provider enforces, from the billing file its configuration is read back against. The test mocks each source with odd values, so a number typed by hand fails.
+  - **A test holds each guide to the code.** Every control a guide names in bold is a label in the file that renders it, and every number is imported from the module that enforces it, or, for a limit the identity provider enforces, from the billing file its configuration is read back against. The test mocks each source with odd values, so a number typed by hand fails. A rule a database function enforces is read from the newest migration that defines that function, since an older one is history.
   - **A journey's guide changes in the change that changes the journey.** No guide describes anything unbuilt (sell only what runs, `stages.md` § 8).
   - No screenshots by default, since they go stale where no test looks. Where a picture is needed, a script renders it from the app on fictional data.
   - No site search while the index's one-line summaries can still be scanned.
   - Both footers reach the guides (`stages.md` § 8).
 
-  (`2026-09-22`, a live Q&A product wrote its first guide because a meeting app's directory listing had to point at one. By `2026-12-08` it had eleven, each pinned to the code this way.)
+  (`2026-09-22`, a live Q&A product wrote its first guide because a meeting app's directory listing had to point at one. By `2026-12-08` it had eleven, each pinned to the code this way. An audit that day found guide tests reading the migration each guide was written against, so a later migration redefining the function had gone unnoticed.)
 
 ### Transactional email
 App-owned delivery with durable receipts and idempotent retries.
