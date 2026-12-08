@@ -44,7 +44,7 @@ Use one subheading per group, with one row per data category and purpose. Give e
 
 Describe processing that happens even if the data is never saved. Separate data on a person's device, data sent or used in transit, data kept by the operator and data a provider keeps. Check the actual settings, request payloads and enabled routes before saying where a distinction applies. Include optional processing, such as analytics, in the group that encounters it.
 
-For data from someone other than the person it concerns, add the source and say if it was publicly accessible. Under GDPR Art. 14, give the person the information within a reasonable time and at most one month after collection, or sooner if first contact or first disclosure comes earlier. Have counsel assess any exception that applies to the actual flow. Someone who only receives an email from the service gets the notice at that first contact, so the email links this policy.
+For data from someone other than the person it concerns, add the source and say if it was publicly accessible. Under GDPR Art. 14, give the person the information within a reasonable time and at most one month after collection, or sooner if first contact or first disclosure comes earlier. Have counsel assess any exception that applies to the actual flow. Someone who only receives an email from the service gets the notice at that first contact. The email links this policy for the operator's own processing, and names the sending customer where that customer controls the data.
 
 ```markdown
 #### If you sign up or use an account
@@ -70,7 +70,7 @@ For data from someone other than the person it concerns, add the source and say 
 
 ### Who receives your data
 
-Assemble the processor list from the provider inventory in code and keep the names in the policy itself. Draft each entry from its block in `providers.md`, beside this file, and re-read any fact dated before the product's release. Match each data flow to the verified role of the recipient, since a provider may act on the operator's instructions for one purpose and determine its own purposes for another. Keep processors, independent controllers and services that receive no personal data apart: a processing agreement that points to this list as its sub-processors must find only processors there. Explain any disclosure to other users or to the public in terms of who can see what.
+Assemble the processor list from the provider inventory in code and keep the names in the policy itself. Draft each entry from its block in `providers.md`, beside this file, and re-read any fact dated before the product's release. Match each data flow to the verified role of the recipient, since a provider may act on the operator's instructions for one purpose and determine its own purposes for another. Keep processors, independent controllers and services that receive no personal data apart. A processing agreement's sub-processor list holds only the processors that receive the customer's data, which can be fewer than this list. Explain any disclosure to other users or to the public in terms of who can see what.
 
 ```markdown
 A processor handles personal data on a controller's instructions.
