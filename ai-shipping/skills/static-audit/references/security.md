@@ -140,14 +140,14 @@ Security Audit: [scope — path, or range / changes and N changed files]
 
 <file>:
   N. [SEVERITY] [Category] <location>
-     Evidence: <file:line — verbatim code snippet>
+     Evidence: <file:line — verbatim code snippet; for a provider setting, the dated read-back or record, secrets redacted>
      Risk Level: Critical | High | Medium | Low
      Attack Scenario: <attacker -> sink -> impact, step by step>
      Impact: <what data or functionality is compromised>
      Solution: <concrete code change>
 ```
 
-**Every finding must quote the code it accuses in its Evidence line.** A finding without that evidence doesn't ship.
+**Every finding must quote the code it accuses in its Evidence line.** A provider setting no code holds quotes its dated read-back or record instead. A finding without that evidence doesn't ship.
 
 **Assign severity by the boundary crossed and the concrete impact.** Use these anchors:
 

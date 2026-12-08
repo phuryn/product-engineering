@@ -98,7 +98,7 @@ A **member surface** and a **public surface** get separate rules because the pub
 ### What the edge cannot do, and where it goes instead
 
 - **Per-actor fairness** (a member id, an anonymous token) is a database-backed budget inside the action, with its budgets in the architecture doc (`saas-authorization`).
-- **Bot challenges** are Turnstile, only where abuse shows.
+- **Bot challenges of the product's own** are Turnstile, only where abuse shows; the identity provider's sign-up challenge is on from go-live.
 - **A WAF and an origin seal** wait on a plan or a host that has them.
 
 ### Client IP in app code and records

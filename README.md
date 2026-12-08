@@ -69,7 +69,7 @@ Four live products by the author, built with coding agents from the first protot
 
 [![Inwitness's home page](assets/case-studies/inwitness.png)](https://inwitness.app)
 
-**[Inwitness](https://inwitness.app)**: free e-signature for small organizations. Outside signers sign from an email link with no account; colleagues sign in the app. Every agreement ends sealed (PAdES, RFC 3161 timestamp) with a certificate of completion.
+**[Inwitness](https://inwitness.app)**: free e-signature for small organizations. Outside signers sign from an email link with no account; colleagues sign in the app. Every agreement ends sealed (PAdES, with an independent RFC 3161 timestamp when one answers) with a certificate of completion.
 
 </td>
 </tr>
