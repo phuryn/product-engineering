@@ -109,7 +109,7 @@ The order on every protected request is: resolve the thing from the URL, find it
 - **Name a feature for what the paid tier *adds*.** Free is the absence of every gated feature; that is what makes the mapping fail safely. A feature named for what the free tier has inverts it: the base limit would need a feature too, and its absence would mean nothing.
 - **There is no subscription table and no payment webhook.** The product's own billing is the billing provider's (on this stack, Clerk Billing), never a payment provider wired up by hand. A plan mirror (below) is not a subscription table: it holds a plan name for routing, and nothing decides an allowance from it.
   - Calling a payment provider directly for something else, such as another business's billing the product supports, is a product-specific exception. It is declared in the product's shape.
-- **A product with no billing has no entitlement code at all**: no pricing table, no pricing page, no plan copy.
+- **A product with no billing has no entitlement code at all**: no pricing table, no pricing page, no plan copy beyond that it is free and the limits the code enforces.
 - **A caller with no session** (an API token, an agent's grant) has no session `has()`. Only when the product has such callers:
   - read the owning workspace's subscription from the billing provider's backend API, and parse it strictly;
   - **take each subscribed plan's features from the provider's plan list, matched by plan id**, not from the copy embedded in the subscription. On Clerk that copy carried only the features shown on the pricing table, so with the gated features hidden every API-token call on a paid workspace read as free (`2026-10-23`, a monitoring product's test-card drill);
