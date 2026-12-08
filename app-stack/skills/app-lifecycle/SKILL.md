@@ -105,7 +105,7 @@ Check hosting against the product's needs at the shape stage. Open `references/d
 
 - No anonymous public skips anonymous-token authorization, its cookie secret, the anonymous half of the public browser journey and the public-surface edge rule.
 - Individual skips organizations at setup, the organization half of the harness, the second role and organization management.
-- No billing skips plan limits, every entitlement and all pricing: no table, page, link or plan copy on the landing.
+- No billing skips plan limits, every entitlement and all pricing: no table, page, link or plan copy on the landing beyond that it is free and the limits the code enforces.
 - No surface changing while a person watches skips the polling feed.
 - No embedded agents skips everything about agents.
 
