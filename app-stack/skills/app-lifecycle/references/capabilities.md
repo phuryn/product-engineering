@@ -92,7 +92,7 @@ User help inside the product, one guide per job a member does, named by the task
 - **Owner:** read each guide as a screen, in the phase's click-through.
 - **How:**
   - **One registry lists the guides**, and the index, each guide's metadata, the sitemap and the tests read it, so no guide is missing from any of them.
-  - **A test holds each guide to the code.** Every control a guide names in bold is a label in the file that renders it, and every number is imported from the module that enforces it. The test mocks that module with odd values, so a number typed by hand fails.
+  - **A test holds each guide to the code.** Every control a guide names in bold is a label in the file that renders it, and every number is imported from the module that enforces it, or, for a limit the identity provider enforces, from the billing file its configuration is read back against. The test mocks each source with odd values, so a number typed by hand fails.
   - **A journey's guide changes in the change that changes the journey.** No guide describes anything unbuilt (sell only what runs, `stages.md` § 8).
   - No screenshots by default, since they go stale where no test looks. Where a picture is needed, a script renders it from the app on fictional data.
   - No site search while the index's one-line summaries can still be scanned.
