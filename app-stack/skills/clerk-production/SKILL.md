@@ -107,6 +107,7 @@ The rest stays the owner's, in the dashboard.
    - its own keys, which work only on the domains the instance is configured for, and its DNS records;
    - its own OAuth client for each social sign-in (development borrows Clerk's shared ones), and Google's review of the home page and privacy policy for its client;
    - legal consent on;
+   - sign-up protection and a second factor, read back (§ Keep a record). Under *Protect → Protections*, keep the three Clerk turns on for new instances (challenge suspicious sign-ups, require Device Intelligence checks, require a minimum ClerkJS version) and turn on the two it leaves off (block disposable email addresses and email subaddresses). The subaddress block refuses only variations of an address already registered. Under multi-factor, turn on an authenticator app with backup codes, offered and not required, and no SMS. Throwaway and plus-addressed accounts farm a free allowance, bots sign up, and SMS codes fall to SIM swaps. Backup codes let a member who lost their phone back in; without them an admin removes the factor (`DELETE /v1/users/{id}/mfa`). Read on `2026-12-08`: multi-factor needs Clerk's Pro plan in production, and the protections are free up to 10,000 checks a month, then metered. **A real browser sign-up on production proves the protections let people in**: where Device Intelligence can't run, under a CSP or an old ClerkJS, every browser sign-up without a testing token is refused;
    - a real Stripe account connected to Clerk Billing, and the billing file applied with the same two commands plus `--instance prod`, the dry run read first, when the product bills;
    - every dashboard setting above applied again and read back. An instance cloned from development drops the settings only the API sets (observed `2026-10-24`);
    - generated secrets generated afresh, never copied from development.
@@ -121,8 +122,9 @@ The rest stays the owner's, in the dashboard.
 - the organization settings, `GET /v1/instance/organization_settings` with that instance's secret key: *Membership required*, automatic first organization, admin deletion off;
 - the resulting organization and its name, from a fresh sign-up when automatic creation is enabled;
 - for a member-authenticated MCP server, the OAuth settings, `GET /v1/instance/oauth_application_settings` (§ MCP OAuth);
-- sign-in methods, legal consent, self-deletion and social providers, from the instance's public settings, `GET https://<frontend API host>/v1/environment`, which needs no key;
-- a screenshot for the rest: *Roles* (each role's name and key, and who holds *Manage billing*), *Test mode* on (development only), *Webhooks* (the endpoint and its events, once the personal-data trigger fires).
+- sign-in methods, legal consent, self-deletion, social providers, the email restrictions, the second factors and the Device Intelligence loader, from the instance's public settings, `GET https://<frontend API host>/v1/environment`, which needs no key (`user_settings.restrictions`, `user_settings.attributes`, `protect_config`);
+- whether Protect blocks at all, `GET /v1/instance/protect` with that instance's secret key: `rules_enabled: false` is shadow mode, which scores sign-ups and never blocks (Clerk's `2026-08-20` spec, read `2026-12-08`);
+- a screenshot for the rest: *Protect*'s challenge, Device Intelligence requirement and minimum ClerkJS version, which no read shows (`sign_up.captcha_enabled` is the legacy challenge's flag, `false` with the new one on), *Roles* (each role's name and key, and who holds *Manage billing*), *Test mode* on (development only), *Webhooks* (the endpoint and its events, once the personal-data trigger fires).
 
 `npx clerk config pull --instance <dev|prod>` prints an instance's configuration as JSON as well (Clerk CLI 4.0.0, read `2026-10-25`). **A screenshot records intended configuration, not the live value.** Read the live value back before relying on it.
 

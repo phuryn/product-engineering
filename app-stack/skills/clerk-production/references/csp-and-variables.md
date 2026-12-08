@@ -9,7 +9,7 @@
 
 ## The CSP header
 
-Every app needs a CSP header (`saas-authorization § Untrusted text`). This is how it is made on this stack. **The nonce policy comes from Clerk's middleware, never from a hand-written one.** The middleware writes a policy Clerk's own scripts satisfy, while a hand-written policy has to keep up with every origin Clerk's sign-in loads from.
+Every app needs a CSP header (`saas-authorization § Untrusted text`). This is how it is made on this stack. **The nonce policy comes from Clerk's middleware, never from a hand-written one.** The middleware writes a policy Clerk's own scripts satisfy, while a hand-written policy has to keep up with every origin Clerk's sign-in loads from. Clerk's sign-up protections need `@clerk/nextjs` 7.7.8 or later, whose policy allows `*.protect.clerk.com` on any port; from 7.5.21 it allows port 443 only (read `2026-12-08`).
 
 - **In `src/proxy.ts`:**
 

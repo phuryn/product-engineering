@@ -63,7 +63,7 @@ A route handler reads its body through one helper that counts bytes while the bo
   - HTTP routes return `429` + `Retry-After`.
   - Server Actions return a structured retry delay.
   - That delay comes **from the per-actor budget only**. A request the edge refuses never reaches the action, so it has no delay to report.
-- **Turnstile (or any bot challenge) only where abuse shows.**
+- **A bot challenge of the product's own only where abuse shows.** The identity provider's sign-up challenge is on from go-live (`clerk-production`).
 
 ### Every awaited action goes through one client wrapper
 

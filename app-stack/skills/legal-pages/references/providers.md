@@ -20,6 +20,7 @@
 - **Where:** the United States, with no region to choose ("Regional data residency: Not offered").
 - **Subprocessors:** listed on its trust centre.
 - **Retention:** on termination, data is returned on request, otherwise deleted within 90 days. No period is stated for a live account; the product's own deletion of a user (rule 6) is what the policy can promise.
+- **Sign-up protection:** a suspicious sign-up gets a Cloudflare Turnstile check in the browser, and Device Intelligence runs background checks there. Clerk doesn't state the signals either collects.
 - **Cookies:** Clerk says they are required, cannot be turned off, and use `SameSite=Lax`.
 
 | Name | Where | Purpose | Lifetime |
@@ -30,10 +31,10 @@
 | `__clerk_handshake` | the product's domain | passes a session between hosts during a redirect | not persistent |
 | `_cfuvid` | Clerk's sign-in host, set by Cloudflare | rate limiting | not stated |
 
-A signed-out visit to a public page observed on `2026-10-22` (`clerk-production`) ended with `__client_uat`, and the same name with a suffix, on the product's host, plus `__cf_bm` and `_cfuvid` on Clerk's sign-in host. `__clerk_db_jwt` is set by development instances only and belongs in no production policy. Read the product's own cookie jar for each lifetime marked "not stated". Clerk's components also write `localStorage`, which an e-signature product's browser test found on `2026-12-08`: `__clerk_environment`, `__clerk_protect_pid` and `__clerk_protect_st:*`, with purposes Clerk doesn't state. Read the product's own storage the same way (rule 2).
+A signed-out visit to a public page observed on `2026-10-22` (`clerk-production`) ended with `__client_uat`, and the same name with a suffix, on the product's host, plus `__cf_bm` and `_cfuvid` on Clerk's sign-in host. `__clerk_db_jwt` is set by development instances only and belongs in no production policy. Read the product's own cookie jar for each lifetime marked "not stated". Clerk's components also write `localStorage`, which an e-signature product's browser test found on `2026-12-08`: `__clerk_environment`, `__clerk_protect_pid` and `__clerk_protect_st:*`, with purposes Clerk doesn't state; the `protect` keys come with its sign-up protection. Read the product's own storage the same way (rule 2).
 
 ```markdown
-- **Clerk, Inc.**, United States: sign-in and account management. It receives {{Clerk data: from the inventory, such as email address, name, sign-in method, IP address and browser details}}. Clerk is certified under the EU-US Data Privacy Framework, and our agreement with it includes the EU standard contractual clauses.
+- **Clerk, Inc.**, United States: sign-in and account management. It receives {{Clerk data: from the inventory, such as email address, name, sign-in method, IP address and browser details; with its sign-up challenge or Device Intelligence on, "and device and browser signals it uses to stop automated sign-ups"}}. Clerk is certified under the EU-US Data Privacy Framework, and our agreement with it includes the EU standard contractual clauses.
 ```
 
 Sources, read 2026-12-08: [DPA](https://clerk.com/legal/dpa), [DPF notice](https://clerk.com/legal/dpf), [DPF entry](https://www.dataprivacyframework.gov/participant/2718), [security](https://clerk.com/security.md), [subprocessors](https://trust.clerk.com/), [how Clerk works](https://clerk.com/docs/guides/how-clerk-works/overview.md), [cookies](https://clerk.com/docs/guides/how-clerk-works/cookies), [terminology](https://clerk.com/docs/guides/development/sdk-development/terminology).
