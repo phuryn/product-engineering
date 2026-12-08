@@ -44,7 +44,7 @@ Use one subheading per group, with one row per data category and purpose. Give e
 
 Describe processing that happens even if the data is never saved. Separate data on a person's device, data sent or used in transit, data kept by the operator and data a provider keeps. Check the actual settings, request payloads and enabled routes before saying where a distinction applies. Include optional processing, such as analytics, in the group that encounters it.
 
-For data from someone other than the person it concerns, add the source and say if it was publicly accessible. Under GDPR Art. 14, give the person the information within a reasonable time and at most one month after collection, or sooner if first contact or first disclosure comes earlier. Have counsel assess any exception that applies to the actual flow. Someone who only receives an email from the service gets the notice at that first contact. The email links this policy for the operator's own processing, and names the sending customer where that customer controls the data.
+For data from someone other than the person it concerns, add the source and say if it was publicly accessible. Under GDPR Art. 14, give the person the information within a reasonable time and at most one month after collection, or sooner if first contact or first disclosure comes earlier. Have counsel assess any exception that applies to the actual flow. Someone who only receives an email from the service gets the notice at that first contact. The email links this policy for the operator's own processing. Where the sending customer controls the data, the notice is the customer's to give: the email names the customer and carries the notice or link the customer supplies.
 
 ```markdown
 #### If you sign up or use an account
