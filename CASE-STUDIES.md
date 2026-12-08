@@ -41,10 +41,11 @@ Each one below: what it is, its home page, what's in it, what it runs on, and wh
 
 **[inwitness.app](https://inwitness.app)**: free e-signature for small organizations. Upload a PDF or Word file, place fields for each signer, and send. Outside signers sign in their browser from a personal email link with no account, colleagues sign inside the app, and everyone gets a sealed signed PDF and a certificate of completion.
 
-**The home page** leads with "Inwitness: free e-signature for small organizations", the free allowance under its buttons. Then what a signer sees, in six steps with phone pictures, how sending works, proof you can check, electronic signatures and the law, free and where your data lives, the FAQ, and a closing call to send the first agreement.
+**The home page** leads with "Inwitness: free e-signature for small organizations", then "Start free" and "Try signing yourself". Then what a signer sees, how sending works, proof you can check, electronic signatures and the law, a $0 plan for the whole organization, EU document storage and preparation, the FAQ, and a closing call to send the first agreement.
 
 **What's in it**
 
+- **A demo with no account:** anyone can [try signing](https://inwitness.app/try) a fictional agreement; nothing is saved or sent.
 - **Signing without an account:** an outside signer opens a personal email link, agrees to sign electronically, fills the fields, and draws or types a signature in one of up to eight handwriting styles.
 - **Word or PDF in, one sealed PDF out:** Word files become PDFs before anyone signs. The finished PDF carries a PAdES seal with an RFC 3161 timestamp from an independent authority, or the app's own clock when none answers, and the certificate says which.
 - **A certificate you can check:** SHA-256 fingerprints of the original and signed PDFs, each signer's consent, identification method, IP address and device, and the times.
