@@ -8,7 +8,7 @@
 
 - **The facts** feed `sections.md`: the processor list, transfers, retention and cookies, and the owner's checks in owner task 3.
 - **The policy entry** is a draft line for "Who receives your data". Name the company, its country, its role and what it receives.
-- **Transfers.** A US recipient certified under the DPF is covered by the Commission's adequacy decision for it (Implementing Decision (EU) 2023/1795), and the UK Extension covers UK transfers. A recipient that isn't certified relies on the EU standard contractual clauses (SCCs, Implementing Decision (EU) 2021/914) in its agreement. A provider that is both may be described either way. Say which one the product relies on, and check with counsel.
+- **Transfers.** A US recipient certified under the DPF is covered by the Commission's adequacy decision for it (Implementing Decision (EU) 2023/1795), and the UK Extension covers UK transfers. A recipient that isn't certified relies on the EU standard contractual clauses (SCCs, Implementing Decision (EU) 2021/914) in its agreement. Name, for each transfer, the mechanism the provider's binding terms use for it, EU and UK separately, since some agreements differ for the UK (§ Netlify). Check the choice with counsel. The entries below name the DPF where the provider is certified, so adjust them where the terms say otherwise.
 - **An agreement that needs a signature** (Railway's, PostHog's) is in effect only once the owner signs it (owner task 3). Until then, the policy doesn't claim one.
 - **An external uptime monitor** that only probes public endpoints receives no personal data and needs no entry. A status page that collects subscribers' email addresses does.
 
@@ -63,7 +63,7 @@ Sources, read 2026-12-08: [OpenID Connect](https://developers.google.com/identit
 - **Cookies:** none. On this stack no browser talks to the database (`supabase-production`).
 
 ```markdown
-- **Supabase, Inc.**, United States: hosts our database in {{Supabase region: the project's region, from its dashboard}}. It stores {{database data: the tables and columns that hold personal data, from the inventory}}. Our agreement with it includes the EU standard contractual clauses.
+- **Supabase, Inc.**, United States: hosts our database in {{Supabase region: the project's region, from its dashboard}}. It stores {{database data: the tables and columns that hold personal data, from the inventory}}{{Supabase Storage: if the product keeps files there, ", and the files you upload", from the upload and download flows, the buckets and their retention}}. Our agreement with it includes the EU standard contractual clauses.
 ```
 
 Sources, read 2026-12-08: [DPA](https://supabase.com/legal/dpa), [residency and transfers FAQ](https://supabase.com/legal/privacy-resources/data-residency-and-transfers-faq), [regions](https://supabase.com/docs/guides/platform/regions), [subprocessors](https://supabase.com/legal/customer-resources/subprocessor-list).
@@ -79,7 +79,7 @@ Sources, read 2026-12-08: [DPA](https://supabase.com/legal/dpa), [residency and 
 - **Cookies:** none on the product's site.
 
 ```markdown
-- **Railway Corporation**, United States: runs our application in {{Railway region: from each service's settings}}. It processes {{Railway data: what passes through the app server and its logs, from the inventory}}. Railway's logs are kept in the United States. Railway is certified under the EU-US Data Privacy Framework, and our agreement with it includes the EU standard contractual clauses.
+- **Railway Corporation**, United States: runs our application in {{Railway region: from each service's settings}}. It processes {{Railway data: what passes through the app server and its logs, from the inventory}}. Railway's logs are kept in the United States. Railway is certified under the EU-US Data Privacy Framework{{Railway agreement: only once the owner has signed it and Railway has executed it, ", and our signed agreement with it includes the EU standard contractual clauses"}}.
 ```
 
 Sources, read 2026-12-08: [DPA](https://railway.com/legal/dpa), [DPF entry](https://www.dataprivacyframework.gov/participant/2913), [regions](https://docs.railway.com/deployments/regions), [subprocessors](https://trust.railway.com/item/subprocessors), [forum reply on logs](https://station.railway.com/questions/processing-and-remote-access-countries-f-dc86f4ec).
@@ -95,7 +95,7 @@ Sources, read 2026-12-08: [DPA](https://railway.com/legal/dpa), [DPF entry](http
 - **Cookies:** none by default. Split testing sets `nf_ab`, and new projects can't add split testing since 2026-08-26.
 
 ```markdown
-- **Netlify, Inc.**, United States: hosts our site and runs our application, with server functions in {{Netlify functions region: from the site's settings}}. It processes {{Netlify data: what passes through the site and its logs, from the inventory}}. Netlify is certified under the EU-US Data Privacy Framework.
+- **Netlify, Inc.**, United States: hosts our site and runs our application, with server functions in {{Netlify functions region: from the site's settings}}. It processes {{Netlify data: what passes through the site and its logs, from the inventory}}. Netlify is certified under the EU-US Data Privacy Framework{{Netlify UK: for a UK operator, "; for transfers from the UK, our agreement with it uses the UK's International Data Transfer Agreement"}}.
 ```
 
 Sources, read 2026-12-08: [DPA](https://www.netlify.com/pdf/netlify-dpa.pdf), [DPF entry](https://www.dataprivacyframework.gov/participant/6208), [functions region](https://docs.netlify.com/build/functions/configuration/), [trust centre](https://www.netlify.com/trust-center/), [split testing](https://docs.netlify.com/manage/monitoring/split-testing/).
@@ -172,7 +172,7 @@ Sources, read 2026-12-08: [DPA](https://stripe.com/legal/dpa), [DPF entry](https
 | `CLID`, `MUID`, `ANONCHK`, `MR`, `SM` | Microsoft's domains | Microsoft lists advertising, site analytics and other operational purposes |
 
 ```markdown
-- **Microsoft Ireland Operations Limited (Microsoft Clarity)**, acting as its own controller: records how visitors use {{Clarity pages: the tagged pages}}: clicks, scrolling and page addresses, without cookies {{Clarity consent: "unless you accept analytics cookies", if a banner offers them}}. Microsoft keeps recordings for 30 days, and some for up to 9 months. See Microsoft's privacy statement.
+- **{{Clarity entity: Microsoft Ireland Operations Limited for an EU account; for a UK or other account, the entity Clarity's terms name}} (Microsoft Clarity)**, acting as its own controller: records how visitors use {{Clarity pages: the tagged pages}}: clicks, scrolling and page addresses, without cookies {{Clarity consent: "unless you accept analytics cookies", if a banner offers them}}. Microsoft keeps recordings for 30 days, and some for up to 9 months. See Microsoft's privacy statement.
 ```
 
 Sources, read 2026-12-08: [FAQ](https://learn.microsoft.com/en-us/clarity/faq), [DPF entry](https://www.dataprivacyframework.gov/participant/6474), [cookies](https://learn.microsoft.com/en-us/clarity/setup-and-installation/clarity-cookies), [consent mode](https://learn.microsoft.com/en-us/clarity/setup-and-installation/consent-mode), [data retention](https://learn.microsoft.com/en-us/clarity/setup-and-installation/data-retention), [sample disclosure](https://learn.microsoft.com/en-us/clarity/setup-and-installation/privacy-disclosure).
@@ -188,7 +188,7 @@ Sources, read 2026-12-08: [FAQ](https://learn.microsoft.com/en-us/clarity/faq), 
 - **Cookies and storage:** none with `cookieless_mode: 'always'` and *Enable cookieless tracking* on in the project, the setup `product-analytics` requires. By default, PostHog stores the visitor's id and session id in `localStorage` and in the cookie `ph_<project token>_posthog`, kept 365 days across subdomains, which needs consent.
 
 ```markdown
-- **PostHog Inc.**, {{PostHog region: "EU Cloud, Frankfurt" or "US Cloud", from the project}}: counts how visitors move through {{PostHog pages: the tagged pages}}, without cookies or other storage on your device. It receives {{PostHog data: the events the code sends and the page addresses}}, and counts visitors with a hash it computes on its own servers. PostHog is certified under the EU-US Data Privacy Framework.
+- **PostHog Inc.**, {{PostHog region: "EU Cloud, Frankfurt" or "US Cloud", from the project}}: counts how visitors move through {{PostHog pages: the tagged pages}}. It receives {{PostHog data: the events the code sends and the page addresses}}. {{PostHog storage: with the cookieless setup `product-analytics` requires, "It stores nothing on your device and counts visitors with a hash it computes on its own servers"; otherwise the cookie and storage named above, and the consent that gates them}} PostHog is certified under the EU-US Data Privacy Framework.
 ```
 
 Sources, read 2026-12-08: [DPA](https://posthog.com/dpa), [terms](https://posthog.com/terms), [DPF entry](https://www.dataprivacyframework.gov/participant/2915), [GDPR](https://posthog.com/docs/privacy/gdpr-compliance), [subprocessors](https://posthog.com/subprocessors), [persistence](https://posthog.com/docs/libraries/js/persistence), [data collection](https://posthog.com/docs/privacy/data-collection), [event retention](https://posthog.com/blog/events-data-retention-update), [recording retention](https://posthog.com/docs/session-replay/recording-retention).
@@ -200,11 +200,11 @@ Sources, read 2026-12-08: [DPA](https://posthog.com/dpa), [terms](https://postho
 - **Transfers:** Anthropic isn't on the DPF list. Its DPA incorporates the 2021/914 SCCs, with UK and Swiss addenda.
 - **Where:** no EU option. Inference runs anywhere by default, or in the United States when set (`inference_geo: "us"`), and data at rest is stored in the United States.
 - **Subprocessors:** its trust centre.
-- **Retention:** two of Anthropic's pages differed on 2026-12-08. The API docs say prompts and outputs aren't kept by default, except on its covered models, which keep them 30 days. The privacy centre says they are deleted within 30 days. Both say content flagged for a usage-policy review is kept up to 2 years. The privacy centre adds safety classification scores, kept up to 7 years. Batches are kept 29 days, and files uploaded through the Files API until deleted. The policy can promise 30 days at most, plus the flagged-content exception.
+- **Retention:** two of Anthropic's pages differed on 2026-12-08. The API docs say prompts and outputs aren't kept by default, except on its covered models, which keep them 30 days. The privacy centre says they are deleted within 30 days. Both say content flagged for a usage-policy review is kept up to 2 years. The privacy centre adds safety classification scores, kept up to 7 years. Batches are kept 29 days, and files uploaded through the Files API until deleted. For messages alone, the policy can promise 30 days at most, plus the flagged-content exception.
 - **Cookies:** none on the product's site.
 
 ```markdown
-- **Anthropic, PBC**, United States: provides the AI model behind {{agent feature: the feature's name}}. It receives what you type to it and {{agent context: the data the agent reads, from the tools it calls}}. Anthropic deletes it within 30 days, except content flagged for a usage-policy review, which it keeps up to 2 years. Our agreement with it includes the EU standard contractual clauses.
+- **Anthropic, PBC**, United States: provides the AI model behind {{agent feature: the feature's name}}. It receives what you type to it and {{agent context: the data the agent reads, from the tools it calls}}. {{Anthropic retention: from the APIs the product uses. For messages alone, "Anthropic deletes it within 30 days, except content flagged for a usage-policy review, which it keeps up to 2 years". Uploaded files, batches and managed sessions add their own periods and the product's deletion of them (`embedded-agents`)}}. Our agreement with it includes the EU standard contractual clauses.
 ```
 
 Sources, read 2026-12-08: [DPA](https://www.anthropic.com/legal/data-processing-addendum), [data residency](https://platform.claude.com/docs/en/manage-claude/data-residency), [API retention](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention), [privacy centre retention](https://privacy.claude.com/en/articles/7996866-how-long-do-you-store-my-organization-s-data), [subprocessors](https://trust.anthropic.com/subprocessors).
