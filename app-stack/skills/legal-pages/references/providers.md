@@ -9,8 +9,8 @@
 - **The facts** feed `sections.md`: the processor list, transfers, retention and cookies, and the owner's checks in owner task 3.
 - **The policy entry** is a draft line for "Who receives your data". Name the company, its country, its role and what it receives.
 - **Transfers.** A US recipient certified under the DPF is covered by the Commission's adequacy decision for it (Implementing Decision (EU) 2023/1795), and the UK Extension covers UK transfers. A recipient that isn't certified relies on the EU standard contractual clauses (SCCs, Implementing Decision (EU) 2021/914) in its agreement. Name, for each transfer, the mechanism the provider's binding terms use for it, EU and UK separately, since some agreements differ for the UK (§ Netlify). Check the choice with counsel. The entries below name the DPF where the provider is certified, so adjust them where the terms say otherwise.
-- **An agreement that needs a signature** (Railway's, PostHog's) is in effect only once the owner signs it (owner task 3). Until then, the policy doesn't claim one.
-- **An external uptime monitor** that only probes public endpoints receives no personal data and needs no entry. A status page that collects subscribers' email addresses does.
+- **An agreement that needs a signature** (Railway's, PostHog's) is in effect only once the owner signs it (owner task 3). Until then, the policy doesn't claim one, and a processing agreement the product offers its own customers can't promise that every sub-processor is bound (GDPR Art. 28(4)).
+- **An outside service that receives no personal data needs no entry**: an uptime monitor probing public endpoints, or a timestamp authority receiving only hashes from the server. Describe it where the policy explains the feature, never in the processor list. A status page that collects subscribers' email addresses does need one.
 
 ## Clerk: sign-in and accounts
 
@@ -30,7 +30,7 @@
 | `__clerk_handshake` | the product's domain | passes a session between hosts during a redirect | not persistent |
 | `_cfuvid` | Clerk's sign-in host, set by Cloudflare | rate limiting | not stated |
 
-A signed-out visit to a public page observed on `2026-10-22` (`clerk-production`) ended with `__client_uat`, and the same name with a suffix, on the product's host, plus `__cf_bm` and `_cfuvid` on Clerk's sign-in host. `__clerk_db_jwt` is set by development instances only and belongs in no production policy. Read the product's own cookie jar for each lifetime marked "not stated".
+A signed-out visit to a public page observed on `2026-10-22` (`clerk-production`) ended with `__client_uat`, and the same name with a suffix, on the product's host, plus `__cf_bm` and `_cfuvid` on Clerk's sign-in host. `__clerk_db_jwt` is set by development instances only and belongs in no production policy. Read the product's own cookie jar for each lifetime marked "not stated". Clerk's components also write `localStorage`, which an e-signature product's browser test found on `2026-12-08`: `__clerk_environment`, `__clerk_protect_pid` and `__clerk_protect_st:*`, with purposes Clerk doesn't state. Read the product's own storage the same way (rule 2).
 
 ```markdown
 - **Clerk, Inc.**, United States: sign-in and account management. It receives {{Clerk data: from the inventory, such as email address, name, sign-in method, IP address and browser details}}. Clerk is certified under the EU-US Data Privacy Framework, and our agreement with it includes the EU standard contractual clauses.
@@ -47,7 +47,7 @@ Sources, read 2026-12-08: [DPA](https://clerk.com/legal/dpa), [DPF notice](https
 - **Transfers:** Google LLC is DPF-certified.
 
 ```markdown
-- **Signing in with Google.** If you choose to, Google shares with us {{Google data: from the scopes on the consent screen, such as your Google account id, email address, whether Google verified it, your name and profile picture}}. {{Google use and sharing: from the code, how the app uses, stores and shares this data, as Google's review requires; for sign-in only, "We use it only to create your account and sign you in. Our sign-in provider keeps it with your account, and no one else receives it."}} {{Google retention: the account's deletion path (rule 6)}}. Google's own use of your account is covered by Google's privacy policy.
+- **Signing in with Google.** If you choose to, Google shares with us {{Google data: from the scopes on the consent screen, such as your Google account id, email address, whether Google verified it, your name and profile picture}}. {{Google use and sharing: from the code, how the app uses, stores and shares this data, as Google's review requires; for sign-in only, "We use it only to create your account and sign you in, and call no other Google service." Add who else sees it (in a shared product, other members see your name and picture) and, only where true, that it is never used for advertising, sold or used to train AI models}} {{Google retention: the account's deletion path (rule 6)}}. Google's own use of your account is covered by Google's privacy policy.
 ```
 
 Sources, read 2026-12-08: [OpenID Connect](https://developers.google.com/identity/openid-connect/openid-connect), [scopes](https://developers.google.com/identity/protocols/oauth2/scopes), [brand verification](https://developers.google.com/identity/protocols/oauth2/production-readiness/brand-verification), [Sign in with Google best practices](https://developers.google.com/identity/siwg/best-practices), [verification help](https://support.google.com/cloud/answer/13463073), [Clerk's Google connection](https://clerk.com/docs/guides/configure/auth-strategies/social-connections/google).
@@ -59,7 +59,7 @@ Sources, read 2026-12-08: [OpenID Connect](https://developers.google.com/identit
 - **Transfers:** Supabase isn't on the DPF list. Its DPA incorporates the 2021/914 SCCs, with UK and Swiss addenda.
 - **Where:** the project's region, chosen at creation. The database and its backups stay there (§ 6.1). EU regions: Ireland (`eu-west-1`), Paris (`eu-west-3`), Frankfurt (`eu-central-1`) and Stockholm (`eu-north-1`). London and Zurich are offered and are outside the EU. Supabase's residency FAQ lists what it processes outside the project's region: account and billing data, support, telemetry and logs, and CDN caching.
 - **Subprocessors:** a PDF linked from its subprocessor page.
-- **Retention:** deleted within 30 days of a project's or account's deletion. System logs are kept up to 365 days (§ 11.2).
+- **Retention:** deleted within 30 days of a project's or account's deletion. System logs are kept up to 365 days (§ 11.2). Database backups are kept for the plan's backup window, read with `backups list` (`supabase-production`), and for Storage they hold only the objects' metadata, not the files (read `2026-12-04`).
 - **Cookies:** none. On this stack no browser talks to the database (`supabase-production`).
 
 ```markdown
@@ -111,7 +111,7 @@ Sources, read 2026-12-08: [DPA](https://www.netlify.com/pdf/netlify-dpa.pdf), [D
 - **Cookies:** none on the product's site.
 
 ```markdown
-- **AC PM LLC (Postmark)**, United States: sends our account and service email. It receives {{email data: the recipient's address and each message's content, from the templates}}, and keeps messages for {{Postmark retention: the account's setting, 45 days by default}}. It keeps a record of addresses that bounced or reported a message as spam. Postmark's parent company is certified under the EU-US Data Privacy Framework.
+- **AC PM LLC (Postmark)**, United States: sends our account and service email. It receives {{email data: from the templates and the send calls, the recipient's address, each message's content, any attachments and reply-to address}}, and keeps messages for {{Postmark retention: the account's setting, 45 days by default}}. It keeps a record of addresses that bounced or reported a message as spam. Postmark's parent company is certified under the EU-US Data Privacy Framework.
 ```
 
 Sources, read 2026-12-08: [DPA](https://postmarkapp.com/dpa), [DPF entry](https://www.dataprivacyframework.gov/participant/4495), [EU privacy and subprocessors](https://postmarkapp.com/eu-privacy), [retention add-on](https://postmarkapp.com/support/article/how-does-the-retention-add-on-work).
@@ -135,7 +135,7 @@ Sources, read 2026-12-08: [DPA](https://postmarkapp.com/dpa), [DPF entry](https:
 Cloudflare's cookie page lists the rest (load balancing, waiting rooms, Always Online). A proxied Clerk sign-in host carries Cloudflare's cookies even when the product's own domain doesn't (§ Clerk).
 
 ```markdown
-- **Cloudflare, Inc.**, United States: runs our domain's DNS{{Cloudflare proxy: if traffic is proxied, "and passes our traffic through its network, protecting it from abuse"}}. It processes {{Cloudflare data: IP addresses and request details, from the proxied hosts}}. Cloudflare is certified under the EU-US Data Privacy Framework.
+- **Cloudflare, Inc.**, United States: runs our domain's DNS{{Cloudflare proxy: if traffic is proxied, or reaches the app through a Cloudflare Tunnel, "and passes our traffic through its network, protecting it from abuse"}}. It processes {{Cloudflare data: IP addresses and request details, from the proxied hosts}}. Cloudflare is certified under the EU-US Data Privacy Framework.
 ```
 
 Sources, read 2026-12-08: [DPA](https://www.cloudflare.com/cloudflare-customer-dpa/), [DPF entry](https://www.dataprivacyframework.gov/participant/5666), [Data Localization Suite](https://developers.cloudflare.com/data-localization/), [subprocessors](https://www.cloudflare.com/gdpr/subprocessors/), [cookies](https://developers.cloudflare.com/fundamentals/reference/policies-compliances/cloudflare-cookies/).

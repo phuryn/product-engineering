@@ -44,7 +44,7 @@ Use one subheading per group, with one row per data category and purpose. Give e
 
 Describe processing that happens even if the data is never saved. Separate data on a person's device, data sent or used in transit, data kept by the operator and data a provider keeps. Check the actual settings, request payloads and enabled routes before saying where a distinction applies. Include optional processing, such as analytics, in the group that encounters it.
 
-For data from someone other than the person it concerns, add the source and say if it was publicly accessible. Under GDPR Art. 14, give the person the information within a reasonable time and at most one month after collection, or sooner if first contact or first disclosure comes earlier. Have counsel assess any exception that applies to the actual flow.
+For data from someone other than the person it concerns, add the source and say if it was publicly accessible. Under GDPR Art. 14, give the person the information within a reasonable time and at most one month after collection, or sooner if first contact or first disclosure comes earlier. Have counsel assess any exception that applies to the actual flow. Someone who only receives an email from the service gets the notice at that first contact, so the email links this policy.
 
 ```markdown
 #### If you sign up or use an account
@@ -70,7 +70,7 @@ For data from someone other than the person it concerns, add the source and say 
 
 ### Who receives your data
 
-Assemble the processor list from the provider inventory in code and keep the names in the policy itself. Draft each entry from its block in `providers.md`, beside this file, and re-read any fact dated before the product's release. Match each data flow to the verified role of the recipient, since a provider may act on the operator's instructions for one purpose and determine its own purposes for another. Explain any disclosure to other users or to the public in terms of who can see what.
+Assemble the processor list from the provider inventory in code and keep the names in the policy itself. Draft each entry from its block in `providers.md`, beside this file, and re-read any fact dated before the product's release. Match each data flow to the verified role of the recipient, since a provider may act on the operator's instructions for one purpose and determine its own purposes for another. Keep processors, independent controllers and services that receive no personal data apart: a processing agreement that points to this list as its sub-processors must find only processors there. Explain any disclosure to other users or to the public in terms of who can see what.
 
 ```markdown
 A processor handles personal data on a controller's instructions.
@@ -98,7 +98,7 @@ Check storage and access, including remote access and onward transfers. For UK p
 
 ### How long we keep it
 
-Use one row per kind of data. Distinguish account records, content, logs, backups and billing records wherever their rules differ. Give the period and what starts it, or a specific criterion when no fixed period can be given. Confirm any legal retention obligation with the owner or counsel. An expiry field or a planned job cannot support a deletion promise. Apply rule 6 to the actual deletion path and cover provider-held copies where they have a different lifecycle.
+Use one row per kind of data. Distinguish account records, content, logs, backups and billing records wherever their rules differ. Give the period and what starts it, or a specific criterion when no fixed period can be given. Confirm any legal retention obligation with the owner or counsel. An expiry field or a planned job cannot support a deletion promise. Apply rule 6 to the actual deletion path and cover provider-held copies where they have a different lifecycle. Where data is held for a business customer, say whose choice ends it: the customer's deletion, or the operator's period.
 
 ```markdown
 | Kind of data | How long it is kept | What happens afterwards |
@@ -148,6 +148,8 @@ You have the following rights under data protection law. Some depend on why and 
 - Withdrawal of consent. Where we rely on consent, you can withdraw it at any time. Withdrawal leaves the lawfulness of use before withdrawal unchanged.
 
 To exercise a right or withdraw consent, write to {{contact email}} and tell us what you want to do. We may ask for information reasonably needed to verify your identity. {{rights request instructions: give any verified self-service route and the minimum details needed to locate records, including any practical limits for records with no account identifier}}
+
+{{processor-held data: where we hold data for a business customer, "If we hold your data for an organisation that uses our service, ask that organisation first. We will pass your request on and help it respond."}}
 
 We respond without undue delay, normally within one month under the applicable law. Where the law allows more time because of the complexity or number of requests, we will tell you within that first month, explain why and take up to two further months. Requests are generally free of charge.
 
@@ -229,6 +231,8 @@ Use the service lawfully and only where you have permission to act. The followin
 - Disrupt the service, overload it or interfere with anyone else's use.
 - Resell the service or present it as your own without our permission.
 
+{{sender duties: where members send invitations, documents or messages to other people, that they have the authority and a lawful reason to contact them, and that the details they give are accurate}}
+
 {{additional use limits: add only restrictions the owner applies to capabilities the service actually offers}}
 ```
 
@@ -244,11 +248,21 @@ You give us non-exclusive permission to use your content only as needed to provi
 {{content visibility: explain who can see, share or receive content under the actual publishing and access controls so you know what may become public}}
 ```
 
-### Plans and payment
+### Personal data
 
-Include this block if the service takes payment. Reconcile it with the plans customers can buy, checkout, billing settings and the cancellation flow. Ask counsel to confirm consumer disclosures, withdrawal and refund terms for the markets served.
+Point to the privacy policy. Where business customers use the service for other people's data, the processing agreement becomes part of the terms here, so it binds the customer when they accept them.
 
 ```markdown
+Our privacy policy explains how we handle personal data. {{processing agreement: where business customers use the service for other people's data, "Where you use the service to handle other people's personal data, our data processing agreement forms part of these terms, and you are responsible for having a lawful basis for that data.", with the agreement's address}}
+```
+
+### Plans and payment
+
+Include the first line for a free service or a free plan, even with no checkout, and the rest if the service takes payment. Reconcile it with the plans customers can buy, checkout, billing settings and the cancellation flow. Ask counsel to confirm consumer disclosures, withdrawal and refund terms for the markets served.
+
+```markdown
+{{free use and limits: if the service is free or has a free plan, its usage limits and how we tell you before they change}}
+
 {{plans and charges: use the live plans and checkout to describe prices or where they are shown, currency, taxes, billing intervals, included features and usage limits}}
 
 {{renewal and changes: use the actual billing configuration and approved notice process to explain trial conversion or renewal where applicable, when charges are taken, and how we give notice of a change to the price or plan}}
@@ -273,7 +287,7 @@ Subject to the guarantees and remedies that apply by law and any commitments we 
 ```markdown
 You may stop using the service at any time. {{ending your account: describe the actual closure route and what happens to any paid plan, using the cancellation terms above where applicable}}
 
-We may suspend or end access for a serious breach of these terms, to prevent harm or where the law requires it. {{notice and review of suspension: from the actual enforcement process and approved terms, state when we explain the decision, offer a chance to fix the breach or take immediate action, and how you can request review where available}}
+We may suspend all or part of your access, or end it, for a serious breach of these terms, to prevent harm or where the law requires it. {{notice and review of suspension: from the actual enforcement process and approved terms, state when we explain the decision, offer a chance to fix the breach or take immediate action, and how you can request review where available}}
 
 {{effects of closure: describe when access ends, any opportunity to retrieve content, and point to the privacy policy for how personal data is handled after closure}}
 ```
@@ -318,10 +332,12 @@ Use a working mailbox and include the establishment address and a working teleph
 Questions about these terms? Email {{contact email}} or write to {{operator legal name}}, {{registered address}}.
 
 {{additional contact details: from the owner, give the establishment address if different and required, and the working telephone number if required}}
+
+{{abuse reports: where the service sends to or shows content to people who aren't members, how anyone can report abuse, from the report route the product runs}}
 ```
 
 ## Processing agreement
 
 ### Where to start with a DPA
 
-A product offering business customers a data processing agreement can start from the European Commission's standard contractual clauses between controllers and processors. They are set out in Implementing Decision (EU) 2021/915 under GDPR Art. 28(7) and cover Art. 28(3). See [the decision on EUR-Lex](https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj) (read 2026-12-08). Have counsel confirm which terms apply to the relationship and assess any international transfer safeguards separately.
+A product offering business customers a data processing agreement can start from the European Commission's standard contractual clauses between controllers and processors. They are set out in Implementing Decision (EU) 2021/915 under GDPR Art. 28(7) and cover Art. 28(3), including how the customer authorises sub-processors, hears of changes in advance and can object. See [the decision on EUR-Lex](https://eur-lex.europa.eu/eli/dec_impl/2021/915/oj) (read 2026-12-08). Have counsel confirm which terms apply to the relationship and assess any international transfer safeguards separately.
