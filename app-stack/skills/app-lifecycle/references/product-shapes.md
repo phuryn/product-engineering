@@ -19,7 +19,7 @@ Then **the reopened defaults**: name every default choice (`default-choices.md`)
 
 - **No anonymous public** — every user signs in. Skip the anonymous-token half of authorization, its cookie secret variable, the anonymous half of the public browser journey, and the public-surface edge rule. The public surface is the landing and legal pages, plus pricing where the product bills.
 - **Individual workspace model** — the workspace is one user. Skip organizations at setup, the organization half of the authenticated harness, the second role and organization management. The permission matrix has one member actor. The member still holds named permissions, and every action still checks one, so a second actor or a later move to organizations has a gate to meet.
-- **No billing** — skip plan limits and every entitlement, and build no pricing at all: no pricing table, no pricing page, no Pricing link, no plan copy on the landing page. The landing and legal pages still land. A product with no billing has no entitlement code at all.
+- **No billing** — skip plan limits and every entitlement, and build no pricing at all: no pricing table, no pricing page, no Pricing link, no plan copy on the landing page beyond that it is free and the limits the code enforces. The landing and legal pages still land. A product with no billing has no entitlement code at all.
 - **No surface that changes while a person watches it** — skip the polling feed.
 - **No embedded agents** — skip everything about agents: their host, their cost ceilings, the live-model test run at release.
 - **No public `POST` surface** — one edge flood rule, not two.

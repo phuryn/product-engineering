@@ -218,3 +218,13 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** one product, one coordinator, 4 to 5 December.
 - **Reopen when:** another product hits the same miss and cannot recover from it on its own.
 - **Decided by:** the maintaining session, under the owner's rule of the same day; the owner can overrule.
+
+## Landing-page rules from an e-signature product's front door
+
+- **2026-12-08 · partly rejected.**
+- **Request:** from the session building the product's landing, after Google's branding review rejected its first home page: six practices, and a landing template once the product's own page ships.
+- **Taken** into `app-lifecycle` stage 8's landing line: one action repeated at each decision point; shape over length (bands, cards only for a picture or a plan, edge cases in an FAQ); what it costs today, even before billing; a way to try it without an account; why it asks for Google data, which Google's homepage requirements state (corrected in `clerk-production` too).
+- **Rejected:** a landing template, since the page is the product's own claim and the rules carry what transfers; a pricing page and plan section for a product that doesn't bill, since the landing's cost line answers that visitor's question; a test guarding vendor names on the page, since the legal pages' provider test and the launch list already hold claims to the code.
+- **Evidence:** one product's measured page on 8 December, the owner's other two products, and competitors' pages read the same day. The best-practice sources came from search summaries, not the pages.
+- **Reopen when:** a second product's landing fails a review the stage 8 line should have prevented.
+- **Decided by:** the maintaining session; the owner can overrule.
