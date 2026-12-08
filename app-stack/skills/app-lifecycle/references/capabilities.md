@@ -32,6 +32,7 @@ Default stages reach the first release. The rest is proposed, not pasted. Prereq
 | Edge flood limits | the first deploy is done and a public `POST` surface exists |
 | Legal pages + legal consent at sign-up (the `legal-pages` skill) | before the first stranger is asked for anything (with the front door) |
 | Share cards + icons | any public page that will be pasted into a chat — the front door is one |
+| Help guides | at go-live; earlier when a directory listing asks for a docs page, or the same support question arrives twice |
 | Behaviour analytics, cookieless (the `product-analytics` skill) | a landing page exists and the privacy page can promise it |
 | Error tracking | the first real users, or the first 500 nobody saw |
 | Production branch + release procedure | the first release to a real audience |
@@ -84,6 +85,20 @@ File-based share images and icons; neutral cards for unguessable resource URLs; 
 - **When:** any public page that will be pasted into a chat — the front door already is one, so this fires with it.
 - **Owner:** nothing.
 - **How:** `default-choices.md` (share cards); the `test-harness` skill (raw-response assertions, the icon parse).
+
+### Help guides
+User help inside the product, one guide per job a member does, named by the task ("Open a room"). It is product copy for members, not the system docs the `document-app` skill writes.
+- **When:** at go-live; earlier when a directory listing asks for a docs page, or the same support question arrives twice.
+- **Owner:** read each guide as a screen, in the phase's click-through.
+- **How:**
+  - **One registry lists the guides**, and the index, each guide's metadata, the sitemap and the tests read it, so no guide is missing from any of them.
+  - **A test holds each guide to the code.** Every control a guide names in bold is a label in the file that renders it, and every number is imported from the module that enforces it. The test mocks that module with odd values, so a number typed by hand fails.
+  - **A journey's guide changes in the change that changes the journey.** No guide describes anything unbuilt (sell only what runs, `stages.md` § 8).
+  - No screenshots by default, since they go stale where no test looks. Where a picture is needed, a script renders it from the app on fictional data.
+  - No site search while the index's one-line summaries can still be scanned.
+  - Both footers reach the guides (`stages.md` § 8).
+
+  (`2026-09-22`, a live Q&A product wrote its first guide because a meeting app's directory listing had to point at one. By `2026-12-08` it had eleven, each pinned to the code this way.)
 
 ### Transactional email
 App-owned delivery with durable receipts and idempotent retries.
