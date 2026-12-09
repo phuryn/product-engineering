@@ -79,7 +79,7 @@
 
 - A source guard: nothing under `src/app/(public)/`, `src/app/layout.tsx` or any component the landing composes imports `@clerk/nextjs/server` or the session seam, calls `auth()` or `currentUser()`, or renders `<Show>`, and the root provider has no `dynamic`. When analytics is opted into the shared App Router, apply `product-analytics` § What binds for the additional source guard, regardless of where the component mounts or whether its project id is set.
 - A unit test of the cookie parser: plain and suffixed names, `0`, empty, absent.
-- In the public browser suite, `/` renders the landing with and without Clerk's cookies, and with JavaScript off, with no redirect.
+- In the public browser suite, `/` renders the landing with and without Clerk's cookies, and with JavaScript off, with no redirect. The header shows Sign in and the call to action without the cookie, and one link to the member home with it.
 - In the authenticated suite (`authenticated-mile.md`):
   - signing in lands on the member home directly;
   - a signed-in visit to `/` stays on `/`;
