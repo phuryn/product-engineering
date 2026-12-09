@@ -47,7 +47,7 @@ The detector checks `.agents/`, `.agent/`, `_agents/` and `_agent/` from the wor
 
 **Pass copies of external briefs and attachments in a dedicated folder.** An added folder is writable by a sandboxed shell (observed `2026-11-14`, CLI 1.5.8, macOS). The partner gets prepared copies, never the external brief's real folder. The handoff folder holds the brief and explicitly prepared inputs, including the peer's file list.
 
-Use repeatable `--attach <file>` for external files the brief names. The wrapper copies each file, handles name collisions and rewrites its absolute path in the brief copy. An ordinary in-workspace brief stays at its original path unless attachment substitutions require a copy. Sources are never edited.
+For a visual pass, name each screenshot by its absolute path in the brief and check that the answer describes every one: `--attach` dropped image files without an error twice, and one pass came back empty (observed `2026-12-09`). Use repeatable `--attach <file>` for external files the brief names. The wrapper copies each file, handles name collisions and rewrites its absolute path in the brief copy. An ordinary in-workspace brief stays at its original path unless attachment substitutions require a copy. Sources are never edited.
 
 For consult and build, copied inputs stay beside the state file in a stable handoff folder, with distinct paths per turn. A resume can re-read earlier briefs; `--new` and `--reset` clear that folder. Inputs already in that folder are read before `--new` clears it, then copied into the new handoff. Review inputs live beside its clone, sharing its cleanup and `--keep-snapshot` lifetime. `--dry-run` previews paths without creating or clearing durable handoff material.
 

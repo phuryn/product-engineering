@@ -9,6 +9,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Stop a Windows background server by its process ID or listening port.
 
 - `2026-11-18`, On Windows, stopping a background task for a live Q&A product ended its shell wrapper. The server kept its port, and the restart failed because the port was in use.
+- `2026-12-09`, an e-signature product: stopping a background `bash gate.sh | tail` task killed only the pipe. The gate went on into its browser tests against a build the next gate rebuilt underneath it, wrote test data into the shared development database and held the port.
 
 ## When something works here and breaks there, suspect the environment you did not measure.
 

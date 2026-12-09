@@ -30,6 +30,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## Ask it to exercise every existing page and function the stage touches, not only its own.
 
 - `2026-11-01`, an evals product: a builder's integration tests found a bug in the session agent's own code, an embed across a relationship that doesn't exist, on a page no earlier test had opened.
+- `2026-12-09`, a live Q&A product: a builder moved the header out of a server component and reported its tests green. The full unit suite had 13 failures in four files it had not run, each reading the moved file.
 
 ## The brief is the delegate's entire reality.
 
