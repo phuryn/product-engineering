@@ -86,6 +86,7 @@ For `oauth` and `mixed`, `auth.client` chooses how ChatGPT registers:
 
 - `dcr` and `cimd` carry no `clientId` and no credentials.
 - Optional overrides, used only when discovery does not supply them: `authorizationUrl`, `tokenUrl`, `registrationUrl`, `authorizationServerBase`, `resource`, `baseScopes`, `defaultScopes` (`[]` requests none; omitted uses the defaults), `oidcEnabled`, `oidcConfigurationUrl`, `oidcUserinfoEndpoint`, `oidcScopesSupported`. Overrides are absolute URLs without credentials or fragments.
+- **An endpoint override can cost the token its audience.** On `2026-12-09` a package that set `authorizationUrl` and `tokenUrl`, with no `resource`, got Clerk access tokens with no `aud`, which the server's exact-audience check refused. A developer-mode connector to another product found the same kind of endpoints by discovery, and its CIMD token carried the MCP URL (observed `2026-10-27`). So leave the endpoints to discovery; where an override is unavoidable, set `resource` to the exact MCP URL too, which is untested.
 - Field names are case-sensitive: `client.clientId`, never `oauth.client_id`.
 - `headers` stays empty: public submission rejects non-empty server headers.
 

@@ -42,7 +42,7 @@ ChatGPT runs the authorization-code flow with PKCE as the MCP client. What it ne
 | `scopes_supported` | ChatGPT requests the advertised OIDC scopes (`openid`, `email`, `profile`) by default, so enable every advertised scope for the client, however it was created |
 | `authorization_response_iss_parameter_supported` | **only if `iss` comes back in every response**: below |
 
-**The audience.** ChatGPT appends `resource=<the MCP URL>` to both the authorization and the token request. The authorization server copies it into the token (usually `aud`), and the MCP server checks signature, `iss`, `aud`, expiry and scopes on every call.
+**The audience.** ChatGPT appends `resource=<the MCP URL>` to both the authorization and the token request, at least when it found the endpoints by discovery (a package that overrode them got tokens with no `aud`: `chatgpt-package.md`). The authorization server copies it into the token (usually `aud`), and the MCP server checks signature, `iss`, `aud`, expiry and scopes on every call.
 
 **`iss` and the redirect URI (RFC 9207).** This is a choice, not a requirement, and it decides which client id and redirect ChatGPT uses:
 
