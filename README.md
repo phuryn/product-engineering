@@ -56,40 +56,12 @@ A change you can check in a minute skips to step 4. Each step with an example, f
 
 Four live products by the author, built with coding agents from the first prototype to production. The skills' dated cases come from them.
 
-<table>
-<tr>
-<td width="50%" valign="top">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/built-with-dark.png">
+  <img src="assets/built-with-light.png" width="800" alt="Four live products built with these skills: AFK Pilot, AskOne, Staygreen and Inwitness, each with a screen from the product">
+</picture>
 
-[![AskOne's home page](assets/case-studies/askone.png)](https://askone.org)
-
-**[AskOne](https://askone.org)**: live Q&A and polls. Organizations with two roles, a paid plan, AI moderation on every plan within fair use, Zoom and Google Meet apps, an MCP server in the official registry.
-
-</td>
-<td width="50%" valign="top">
-
-[![Inwitness's home page](assets/case-studies/inwitness.png)](https://inwitness.app)
-
-**[Inwitness](https://inwitness.app)**: free e-signature for small organizations. Outside signers sign from an email link with no account; colleagues sign in the app. Every agreement ends sealed (PAdES, with an independent RFC 3161 timestamp when one answers) with a certificate of completion.
-
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
-
-[![Staygreen's home page](assets/case-studies/staygreen.png)](https://staygreen.io)
-
-**[Staygreen](https://staygreen.io)**: monitoring that checks what your app answers. Probes in North America and Europe, status pages on your own domain, alerts, an MCP server for agents. The default monitor here.
-
-</td>
-<td width="50%" valign="top">
-
-[![AFK Pilot's home page](assets/case-studies/afkpilot.png)](https://afkpilot.com)
-
-**[AFK Pilot](https://afkpilot.com)**: four coding agents in an editor, a desktop app or a cloud machine, steered from your phone through a relay. 210K installs, a paid plan, MCP connectors.
-
-</td>
-</tr>
-</table>
+[AFK Pilot](https://afkpilot.com) · [AskOne](https://askone.org) · [Staygreen](https://staygreen.io) · [Inwitness](https://inwitness.app)
 
 What each one runs on, what's in it, and what the skills learned from it: [CASE-STUDIES.md](CASE-STUDIES.md).
 
