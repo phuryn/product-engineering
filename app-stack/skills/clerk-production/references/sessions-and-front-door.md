@@ -55,11 +55,11 @@
 - **One root layout**, holding `<html>`, the theme cookie and the provider. Several root layouts would reload the page between them.
 - **`app/(public)/layout.tsx`** holds the public header and footer and reads nothing.
 - **`app/(app)/layout.tsx`** holds `<UserButton />`, plus `<OrganizationSwitcher />` in the organization shape. Every page under it checks for itself.
-- **The public header has one button to the member home, a plain `<a href>`.** A default `<Link>` prefetches a dynamic route down to its nearest `loading.js`, which would run member code on every landing view, and a full page load out of the landing page is what its analytics tag needs (`product-analytics`).
-- **A small client component labels that button from `document.cookie`.**
+- **The public header's member links are plain `<a href>`s.** Signed out it shows Sign in and the call to action; signed in, one link to the member home replaces both. A default `<Link>` prefetches a dynamic route down to its nearest `loading.js`, which would run member code on every landing view, and a full page load out of the landing page is what its analytics tag needs (`product-analytics`).
+- **A small client component chooses them from `document.cookie`.**
   - A `__client_uat` or `__client_uat_<suffix>` cookie that is neither empty nor `0` reads as signed in.
-  - The server renders the signed-out label, so without JavaScript the button still works.
-  - The label is a guess used for nothing else. A stale cookie says "signed in", and the member home sends the visitor to sign-in at no cost, because both labels open the same page.
+  - The server renders the signed-out pair, so without JavaScript the links still work.
+  - The choice is a guess used for nothing else. A stale cookie says "signed in", and the member home sends the visitor to sign-in at no cost.
   - **Read the cookie with `useSyncExternalStore`**: a `subscribe` that does nothing, the cookie test as the client snapshot, and `false` as the server snapshot, so hydration starts from the signed-out label. Not `useEffect` plus `setState`, which Next 16's default lint fails (`react-hooks/set-state-in-effect`; `2026-10-31`, an evals product). (`2026-11-07`, a live Q&A product, medians of 20 on a local production build, Next 16 with a Clerk development instance: the cookie was readable at 43 ms, before first paint at 124 ms; Clerk's client had a user at 621 ms. Waiting for Clerk client state swaps the header about half a second after the page appears; production network and instance were not measured.)
 
 **The App Router landing renders per request.** The nonce CSP and the theme cookie require per-request rendering for every page in that layout. Check every HTML route under the nonce policy in the production build (`csp-and-variables.md § The CSP header`).

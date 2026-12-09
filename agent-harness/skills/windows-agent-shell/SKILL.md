@@ -70,7 +70,7 @@ Never `-m` with backticks · never text that came through PowerShell 5.1's `Get-
 
 ## Background servers
 
-**Stop a Windows background server by its process ID or listening port.** Stopping the task can end only its shell wrapper. Find the server process, stop it, and check that the port is free before reporting it stopped. A gate script that starts its own servers and browsers is stopped as a tree: it writes its process ID when it starts, and the stop is `taskkill /PID <pid> /T /F`.
+**Stop a Windows background server by its process ID or listening port.** Stopping the task can end only its shell wrapper. Find the server process, stop it, and check that the port is free before reporting it stopped. A gate script that starts its own servers and browsers is stopped as a tree: it writes its Windows process ID when it starts (`cat /proc/$$/winpid` in Git Bash, where `$$` is a different number), and the stop is `taskkill /PID <pid> /T /F` from PowerShell, or with `MSYS_NO_PATHCONV=1` before it in Git Bash, which otherwise rewrites the switches as paths. Check that its port is free before the next run.
 
 ## Works here, breaks there
 
