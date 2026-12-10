@@ -95,7 +95,7 @@ Two unit tests, with no network and no database.
 - every input and output schema says JSON Schema 2020-12 in `$schema` and passes `Ajv2020.validateSchema`;
 - **every tool runs through the real handlers** (the SQL transport, the principal and the entitlements faked; what real SQL returns is the integration suite's job) and each `structuredContent` passes **the MCP TypeScript SDK's `AjvJsonSchemaValidator`**, the code a client runs once a tool declares an output schema;
 - every tool has at least one success case — the set of names called equals the set listed, so a new tool cannot arrive without one — and the fixtures reach every shape that varies (each kind and state, nulls, a next cursor);
-- in each success case, every id a later tool takes appears in the text on its record's line or object, and a next cursor appears in the text, not only in `structuredContent` (§ Results);
+- in each success case, every id a later tool takes appears in the text on its record's line or object, and so does any next cursor the result carries, by its exact value, not only in `structuredContent` (§ Results);
 - the check has teeth: a result missing a field, carrying an unknown enum value or a wrong type fails, and one with an extra field passes;
 - an error result is `isError` with text and no `structuredContent`.
 
