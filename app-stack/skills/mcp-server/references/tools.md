@@ -18,7 +18,7 @@ The examples below come from a live Q&A product (rooms, questions, surveys) and 
 - **An irreversible action is its own tool, never a side effect of a create.** A create that closed the user's previous room to make way for the new one, while declaring itself not destructive, was flagged by OpenAI's listing check; closing became its own destructive tool, which the platform confirms with the user.
 - **Every create takes a `request_id` UUID**, optional or required on every write. The same id with the same intent returns the original result; a changed intent is `409 request_conflict`; the receipt commits with the write. **Whose receipt it is depends on what the result carries.** A receipt can be the workspace's when any credential in the workspace may see the result. Key it by workspace, actor and id when the result carries something only the creating actor may see, such as a heartbeat monitor's secret ping URL: a different credential resending the id must never receive it. A package never retries a write on its own: the id is the caller's retry key.
 - **A result carries what the next step needs**: the ids the next tool takes, and the links a person needs (the audience, projector and console links, in the Q&A example; a console link carries no credential and still needs a browser sign-in).
-- **An agent's read may differ from REST's when the agent's task differs.** A Q&A read can return the questions as Markdown in FAQ order for the agent to draft from, with the raw rows and their ids in `structuredContent` for the host actions.
+- **An agent's read may differ from REST's when the agent's task differs.** A Q&A read can return the questions as Markdown in FAQ order for the agent to draft from, each line carrying its question's id, with the raw rows in `structuredContent` for the host actions.
 
 ## Descriptions
 
@@ -50,7 +50,7 @@ Glama scores each tool definition (TDQS): an LLM judge rates it 1 to 5 on purpos
 
 ## Results
 
-- **A success carries text and `structuredContent`.** The text is the same object as JSON, except where prose is the point (a FAQ draft in Markdown is the text; `structuredContent` holds the Markdown and the raw rows).
+- **A success carries text and `structuredContent`.** The text is the same object as JSON, except where prose is the point (a FAQ draft in Markdown is the text; `structuredContent` holds the Markdown and the raw rows). **The text carries every id a later call takes**, because Claude gives the model a tool's text and not its `structuredContent` (observed `2026-12-09`, claude.ai). A live Q&A product kept its question ids only in `structuredContent`, so a model reading a room in Claude could not moderate or answer a question. Testing every tool in Claude before resubmitting to its directory found it.
 - **A refusal is `isError: true` with the error object as text, and no `structuredContent`.**
 - **Every tool declares an `outputSchema`** (MCP `2025-06-18`). Smithery scores output schemas out of 10 and marks a server "Typed Output" once it has them; adding argument descriptions and output schemas took one server from 71 to 90 of 100 on its next scan (October 2026). **Once declared, a client may validate each result and reject a call that does not conform**, so the schema is written to describe and never to refuse:
   - generated from zod, following the DTO builder field for field;
