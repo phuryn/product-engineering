@@ -50,7 +50,7 @@ Glama scores each tool definition (TDQS): an LLM judge rates it 1 to 5 on purpos
 
 ## Results
 
-- **A success carries text and `structuredContent`.** The text is the same object as JSON, except where prose is the point (a FAQ draft in Markdown is the text; `structuredContent` holds the Markdown and the raw rows). **The text carries every id a later call takes**, because Claude gives the model a tool's text and not its `structuredContent` (observed `2026-12-09`, claude.ai). A live Q&A product kept its question ids only in `structuredContent`, so a model reading a room in Claude could not moderate or answer a question. Testing every tool in Claude before resubmitting to its directory found it.
+- **A success carries text and `structuredContent`.** The text is the same object as JSON, except where prose is the point (a FAQ draft in Markdown is the text; `structuredContent` holds the Markdown and the raw rows). **The text carries every id and cursor a later call takes**, because Claude gives the model a tool's text and not its `structuredContent` (observed `2026-12-09`, claude.ai). A live Q&A product kept its question ids only in `structuredContent`, so a model reading a room in Claude could not moderate or answer a question. Testing every tool in Claude before resubmitting to its directory found it.
 - **A refusal is `isError: true` with the error object as text, and no `structuredContent`.**
 - **Every tool declares an `outputSchema`** (MCP `2025-06-18`). Smithery scores output schemas out of 10 and marks a server "Typed Output" once it has them; adding argument descriptions and output schemas took one server from 71 to 90 of 100 on its next scan (October 2026). **Once declared, a client may validate each result and reject a call that does not conform**, so the schema is written to describe and never to refuse:
   - generated from zod, following the DTO builder field for field;
@@ -95,7 +95,7 @@ Two unit tests, with no network and no database.
 - every input and output schema says JSON Schema 2020-12 in `$schema` and passes `Ajv2020.validateSchema`;
 - **every tool runs through the real handlers** (the SQL transport, the principal and the entitlements faked; what real SQL returns is the integration suite's job) and each `structuredContent` passes **the MCP TypeScript SDK's `AjvJsonSchemaValidator`**, the code a client runs once a tool declares an output schema;
 - every tool has at least one success case — the set of names called equals the set listed, so a new tool cannot arrive without one — and the fixtures reach every shape that varies (each kind and state, nulls, a next cursor);
-- in each success case, every id a later tool takes appears in the text on its record's line or object, not only in `structuredContent` (§ Results);
+- in each success case, every id a later tool takes appears in the text on its record's line or object, and a next cursor appears in the text, not only in `structuredContent` (§ Results);
 - the check has teeth: a result missing a field, carrying an unknown enum value or a wrong type fails, and one with an extra field passes;
 - an error result is `isError` with text and no `structuredContent`.
 
