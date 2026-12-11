@@ -120,7 +120,7 @@ support: (caller, scope) => {
 2. **Allow an MCP tool only when its server lists it or the run passed it.** With `permissionMode: 'dontAsk'` and `allowedTools`: a directory's MCP tool runs only if its server's `allowedTools` in `.mcp.json` lists it. A caller tool runs only on the run it was passed to, as `mcp__app__<name>`.
 3. **Load only the agent's own MCP servers and the app's.** `strictMcpConfig`: only the agent's own `.mcp.json` servers and the in-process `app` server load — nothing from the developer's or the server's user configuration.
 4. **List only the agent's own skills.** `skills` enforces this.
-5. **Block paths outside the agent directory and every `.env` file.** The PreToolUse guard enforces this for built-in and directory MCP tools. Caller tools are exempt, so one may have an input named `path`, and enforce their own access.
+5. **Block paths outside the agent directory and every `.env` file.** The PreToolUse guard enforces this for built-in and directory MCP tools. It checks before a tool runs, so the agent's folder never changes under a running server (playbook § 6). Caller tools are exempt, so one may have an input named `path`, and enforce their own access.
 6. **Cap the run by turns and budget.** Use `maxTurns` (10 by default) and `maxBudgetUsd`.
 
 ## 7. Before it leaves localhost
