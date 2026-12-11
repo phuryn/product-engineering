@@ -80,6 +80,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-09-20`, a reported overflow measured 16px clear at ten widths.
 - `2026-09-21`, a full-bleed card's edges matched its neighbours' while its text started at x=14 and theirs at 30.
 - `2026-09-25`, a proposed layout-shift fix addressed 0.002 of shift while the real source was a poll.
+- `2026-12-11`, a reviewer cited a September measurement: a classifier vendor shed 22% of calls at five in parallel. Re-measured, 150 calls in flight drew no failure.
 
 ## When findings cluster, look for one false premise underneath before fixing any of them.
 
