@@ -159,7 +159,8 @@ function nearestRealPath(path: string): string {
   }
 }
 
-const hasEnvSegment = (path: string) => path.split(/[\\/]/).some((part) => /^\.env/i.test(part));
+// Any name holding `.env` (`.env.local`, `production.env`); Windows and macOS open .ENV as .env.
+const hasEnvSegment = (path: string) => /\.env/i.test(path);
 
 // The path guard confines file access to the agent's own directory and blocks env files.
 export function isBlockedPath(agentDir: string, toolName: string, input: Record<string, unknown> | undefined): boolean {
@@ -171,7 +172,7 @@ export function isBlockedPath(agentDir: string, toolName: string, input: Record<
     const blocked = (path: unknown, pattern = false) => {
       if (typeof path !== 'string' || !path) return false;
       // Star globs suffice inside the agent directory. No braces, character classes or '?' are needed.
-      if (hasEnvSegment(path) || (pattern && /\.env|[[\]{}?]/i.test(path))) return true;
+      if (hasEnvSegment(path) || (pattern && /[[\]{}?]/.test(path))) return true;
       const target = resolve(agentDir, path);
       if (outside(relative(agentDir, target))) return true;
       // A glob has no single real path. Resolve its literal directory prefix.
