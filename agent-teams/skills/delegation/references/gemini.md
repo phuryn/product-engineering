@@ -40,8 +40,8 @@ The detector checks `.agents/`, `.agent/`, `_agents/` and `_agent/` from the wor
 | Mode | What the wrapper sets | What can still happen | Session |
 |---|---|---|---|
 | `consult` | Deny file writes, commands, unsandboxed scripts, URLs and MCP; provide a repository file list | File reads by path; web search remains available and is counted | Saved id; continued by default |
-| `build` | Sandbox, unless the turn passes `--no-sandbox` (§ Builder); deny URLs and MCP, unless `--mcp` enables MCP | Sandboxed: shell writes in the workspace, temp, caches and added folders; staging and commits fail. Unsandboxed: whatever the user's own rights allow | Saved id; continued within the stage |
-| `review` | Fresh detached clone without hardlinks; sandbox; deny file-tool writes, URLs and MCP; add only copied inputs | Shell writes in the clone, temp, caches and handoff folder; web search causes failure | Always new; never saved or resumed |
+| `build` | Sandbox, unless the turn passes `--no-sandbox` (§ Builder); deny URLs and MCP, unless `--mcp` enables MCP; while sandboxed, deny and fail any command that bypasses the sandbox | Sandboxed: shell writes in the workspace, temp, caches and added folders; staging and commits fail. Unsandboxed: whatever the user's own rights allow | Saved id; continued within the stage |
+| `review` | Fresh detached clone without hardlinks; sandbox; deny file-tool writes, URLs, MCP and sandbox bypass, and fail a run that bypassed it; add only copied inputs | Shell writes in the clone, temp, caches and handoff folder; web search causes failure | Always new; never saved or resumed |
 
 `manage_task` is a known command-status tool, allowed in build and review; a completed call fails consult. Consult also fails on completed unknown tools; consult and review fail on every subagent or workflow attempt, including tool errors.
 

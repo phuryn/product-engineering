@@ -1,6 +1,6 @@
 import 'server-only';
-import { resolve, join, relative, isAbsolute } from 'node:path';
-import { readdirSync, existsSync, readFileSync } from 'node:fs';
+import { dirname, resolve, join, relative, isAbsolute } from 'node:path';
+import { readdirSync, existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
 import {
   createSdkMcpServer,
   query,
@@ -145,16 +145,44 @@ export type AgentEvent =
   // The run stopped without an answer: max turns, max budget, or an execution error.
   | { type: 'error'; text: string; subtype: string; metadata: AgentMetadata };
 
+function nearestRealPath(path: string): string {
+  for (;;) {
+    try {
+      return realpathSync(path);
+    } catch (error) {
+      const parent = dirname(path);
+      // Only ascend through missing entries. A dangling symlink is an entry.
+      if ((error as NodeJS.ErrnoException).code !== 'ENOENT' || parent === path ||
+          lstatSync(path, { throwIfNoEntry: false })) throw error;
+      path = parent;
+    }
+  }
+}
+
+const hasEnvSegment = (path: string) => path.split(/[\\/]/).some((part) => /^\.env/i.test(part));
+
 // The path guard confines file access to the agent's own directory and blocks env files.
-// Checking for `..` alone is not enough: an absolute path walks straight out.
 export function isBlockedPath(agentDir: string, toolName: string, input: Record<string, unknown> | undefined): boolean {
-  const candidates = [input?.file_path, input?.path, input?.glob, toolName === 'Glob' ? input?.pattern : undefined];
-  return candidates.some((c) => {
-    if (typeof c !== 'string' || c === '') return false;
-    if (/\.env/i.test(c)) return true; // Windows and macOS open .ENV as .env.
-    const rel = relative(agentDir, resolve(agentDir, c));
-    return rel.startsWith('..') || isAbsolute(rel);
-  });
+  const paths = [input?.file_path, input?.path];
+  const patterns = [input?.glob, toolName === 'Glob' ? input?.pattern : undefined];
+  const outside = (rel: string) => rel.startsWith('..') || isAbsolute(rel);
+  try {
+    const base = realpathSync(agentDir);
+    const blocked = (path: unknown, pattern = false) => {
+      if (typeof path !== 'string' || !path) return false;
+      // Star globs suffice inside the agent directory. No braces, character classes or '?' are needed.
+      if (hasEnvSegment(path) || (pattern && /\.env|[[\]{}?]/i.test(path))) return true;
+      const target = resolve(agentDir, path);
+      if (outside(relative(agentDir, target))) return true;
+      // A glob has no single real path. Resolve its literal directory prefix.
+      const star = pattern ? target.indexOf('*') : -1;
+      const rel = relative(base, nearestRealPath(star < 0 ? target : dirname(target.slice(0, star + 1))));
+      return outside(rel) || hasEnvSegment(rel);
+    };
+    return paths.some((path) => blocked(path)) || patterns.some((pattern) => blocked(pattern, true));
+  } catch {
+    return true;
+  }
 }
 
 export function composePrompt(prompt: string, history: AskAgentOptions['history'] = []): string {
@@ -209,7 +237,7 @@ export function agentOptions(opts: Omit<AskAgentOptions, 'prompt' | 'history'>, 
             (async (input) => {
               const i = input as PreToolUseHookInput;
               if (!appToolNames.includes(i.tool_name) && isBlockedPath(cwd, i.tool_name, i.tool_input as Record<string, unknown> | undefined)) {
-                return { decision: 'block' as const, reason: "Access denied: outside the agent's directory, or an env file" };
+                return { decision: 'block' as const, reason: "Access denied: path is outside the agent's directory, restricted, or could not be verified" };
               }
               return {};
             }) as HookCallback,

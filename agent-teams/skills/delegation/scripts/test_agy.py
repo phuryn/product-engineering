@@ -70,6 +70,20 @@ class VerdictTests(unittest.TestCase):
     def code(self, run, mode="consult", **kwargs):
         return agy.judge(run, mode, **kwargs)[0]
 
+    def test_sandboxed_runs_reject_command_bypass_in_any_state(self):
+        for mode in ("review", "build"):
+            for state in ("ACTIVE", "DONE", "ERROR"):
+                with self.subTest(mode=mode, state=state):
+                    run = stream(read(), tool(2, "run_command", state, {"BypassSandbox": True}))
+                    verdict = agy.judge(run, mode)
+                    self.assertEqual(verdict[0], 2)
+                    self.assertIn("BypassSandbox", " ".join(verdict[1]))
+            self.assertEqual(self.code(stream(read(), tool(2, "run_command", params={"BypassSandbox": False})), mode), 0)
+
+    def test_explicit_unsandboxed_build_accepts_bypass(self):
+        run = stream(read(), tool(2, "run_command", params={"BypassSandbox": True}))
+        self.assertEqual(self.code(run, "build", no_sandbox=True), 0)
+
     def test_done_count_and_last_step_state(self):
         run = stream(read(), tool(2, "search_web", "ACTIVE"), tool(2, "search_web", "DONE"),
                      tool(3, "write_file", "ERROR", error="Permission denied"),
@@ -410,7 +424,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn("-c", argv)
         self.assertNotIn("sign-in route", result.stderr)
         settings = json.loads(self.recorded_settings(record))
-        self.assertEqual(settings, {"permissions":{"deny":["read_url(*)","execute_url(*)","mcp(*)"]}})
+        self.assertEqual(settings, {"permissions":{"deny":["read_url(*)","execute_url(*)","mcp(*)","unsandboxed(*)"]}})
         result = self.invoke("--new", "--mode", "build", "--mcp", "--no-sandbox", "Build again")
         self.assertEqual(result.returncode, 0, result.stderr)
         record = self.records(models=True)[-1]
@@ -418,6 +432,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertNotIn("--sandbox", argv)
         self.assertNotIn("--effort", argv)
         self.assertNotIn("mcp(*)", self.recorded_settings(record))
+        self.assertNotIn("unsandboxed(*)", self.recorded_settings(record))
         self.assertIn("user's own rights", result.stderr)
         result = self.invoke("--no-sandbox", "Continue unsafe")
         self.assertIn("user's own rights", result.stderr)
@@ -1005,6 +1020,7 @@ class IntegrationTests(unittest.TestCase):
         output = self.root / "scoped-review.txt"
         completed = self.invoke("--mode","review","--out",str(output),"--attach",str(attachment),"Review `" + str(attachment) + "`.")
         self.assertEqual(completed.returncode,0,completed.stderr)
+        self.assertIn("unsandboxed(*)", self.recorded_settings(self.records(models=True)[-1]))
         events = Path(str(output) + ".events.jsonl")
         metadata = json.loads(Path(str(events) + ".meta.json").read_text())
         self.assertFalse(Path(metadata["subject_root"]).exists())

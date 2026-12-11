@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks for reviewer selection and Windows mode, without starting a reviewer.
+"""Regression checks for review.py, without starting a reviewer.
 
 Run with `python -B tools/test_review.py`.
 """
@@ -50,6 +50,54 @@ class ReviewerSelectionTests(unittest.TestCase):
             self.assertEqual(failure.exception.code, 3)
             self.assertIn("next installed reviewer, grok", errors.getvalue())
             self.assertIn("--reviewer grok", errors.getvalue())
+
+
+class GrokIsolationTests(unittest.TestCase):
+    def run_with_inspection(self, inspection, refused=None):
+        with tempfile.TemporaryDirectory() as folder:
+            brief = Path(folder) / "brief.md"
+            brief.write_text("Review the synthetic subject.", encoding="utf-8")
+            argv = [str(SCRIPT), "--reviewer", "grok", "--cwd", folder, "--brief", str(brief), "--allow-short"]
+            top = subprocess.CompletedProcess(["git"], 0, stdout="", stderr="")
+            answer = subprocess.CompletedProcess(["grok-bin"], 0, stdout="Synthetic report.", stderr="")
+            with mock.patch.object(sys, "argv", argv), \
+                    mock.patch.object(review, "pick_reviewer", return_value=("grok", "grok-bin")), \
+                    mock.patch.object(review, "require_flags"), \
+                    mock.patch.object(review, "git_dir", return_value=Path(folder)), \
+                    mock.patch.object(review.subprocess, "run", side_effect=[top, inspection, answer]) as run, \
+                    contextlib.redirect_stderr(io.StringIO()) as errors, \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                if refused:
+                    with self.assertRaises(SystemExit) as failure:
+                        review.main()
+                    self.assertTrue(failure.exception.code)
+                    self.assertIn(refused, str(failure.exception.code))
+                    self.assertEqual(run.call_count, 2)
+                else:
+                    review.main()
+                    self.assertEqual(run.call_count, 3)
+                    self.assertIn("Synthetic report.", output.getvalue())
+                    self.assertIn("hooks: none; plugins: none", errors.getvalue())
+                self.assertEqual(run.call_args_list[1].args[0], ["grok-bin", "inspect", "--json"])
+
+    def test_grok_refuses_active_or_unverified_hooks_and_plugins(self):
+        for document, exit_code, refused in (
+            ({"hooks": [{"event": "SessionStart"}], "plugins": []}, 0, "hooks"),
+            ({"hooks": [], "plugins": [{"name": "example", "compatibilityStatus": "enabled"}]}, 0, "plugins"),
+            ({"hooks": [], "plugins": []}, 1, "grok inspect"),
+            ([], 0, "grok inspect"),
+            ({}, 0, "grok inspect"),
+        ):
+            with self.subTest(document=document, exit_code=exit_code):
+                result = subprocess.CompletedProcess(["grok-bin", "inspect"], exit_code,
+                                                     stdout=json.dumps(document), stderr="")
+                self.run_with_inspection(result, refused)
+
+    def test_grok_runs_when_inspection_confirms_hooks_and_plugins_are_disabled(self):
+        disabled = {"compatibilityStatus": "disabled"}
+        result = subprocess.CompletedProcess(["grok-bin", "inspect"], 0,
+                                             stdout=json.dumps({"hooks": [disabled], "plugins": [disabled]}), stderr="")
+        self.run_with_inspection(result)
 
 
 class WindowsSandboxTests(unittest.TestCase):

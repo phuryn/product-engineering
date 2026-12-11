@@ -901,14 +901,24 @@ def grok_still_on(grok_bin: str, cwd: str) -> str:
     try:
         p = subprocess.run([grok_bin, "inspect", "--json"], cwd=cwd, env={**os.environ, **GROK_ISOLATION},
                            capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=120)
+        if p.returncode:
+            sys.exit(f"[review.py] refusing to start Grok: `grok inspect` exited {p.returncode}")
         d = json.loads(p.stdout)
     except (OSError, ValueError, subprocess.TimeoutExpired) as e:
-        return f"`grok inspect` failed ({e}): what the reviewer loads is unknown; say so in the round's report"
-    if not isinstance(d, dict):
-        return "`grok inspect` returned no object: what the reviewer loads is unknown; say so in the round's report"
+        sys.exit(f"[review.py] refusing to start Grok: `grok inspect` failed ({e})")
+    guarded = ("hooks", "plugins")
+    if not isinstance(d, dict) or any(
+        not isinstance(d.get(key), list) or any(not isinstance(item, dict) for item in d[key])
+        for key in guarded
+    ):
+        sys.exit("[review.py] refusing to start Grok: `grok inspect` did not confirm hook and plugin status")
 
     def on(key):
         return [x for x in d.get(key) or [] if isinstance(x, dict) and x.get("compatibilityStatus") != "disabled"]
+
+    active = [key for key in guarded if on(key)]
+    if active:
+        sys.exit("[review.py] refusing to start Grok: `grok inspect` reports enabled " + " and ".join(active))
 
     def label(x):
         src = x.get("source") if isinstance(x.get("source"), dict) else {}

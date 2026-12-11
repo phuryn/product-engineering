@@ -41,7 +41,7 @@ ALL_FLAGS = {"-p", "--output-format", "--print-timeout", "--settings", "--sandbo
 DENY = {
     "consult": ["write_file(*)", "command(*)", "unsandboxed(*)", "read_url(*)", "execute_url(*)", "mcp(*)"],
     "build": ["read_url(*)", "execute_url(*)", "mcp(*)"],
-    "review": ["write_file(*)", "read_url(*)", "execute_url(*)", "mcp(*)"],
+    "review": ["write_file(*)", "read_url(*)", "execute_url(*)", "mcp(*)", "unsandboxed(*)"],
 }
 STANDING = {
     "consult": "Consult only: do not run commands, write files, delegate, or use URL/MCP tools; web search remains available and is counted. Read only within the workdir and named added folders; a refused read can end the turn.",
@@ -473,7 +473,7 @@ def append_cli_diagnostics(problems, warnings, run, failed):
         problems.append(DENIAL_ADVICE)
 
 
-def judge(run, mode, expected_session=None, git_changed=False, git_observable=True, mcp=False):
+def judge(run, mode, expected_session=None, git_changed=False, git_observable=True, mcp=False, no_sandbox=False):
     problems, warnings = [], []
     tools = run.tools()
     if mode == "review" and run.subject_root is None:
@@ -529,6 +529,9 @@ def judge(run, mode, expected_session=None, git_changed=False, git_observable=Tr
         return (3 if not denied and quota_failure(run) else 1), problems, warnings, counts, duration
     for step in tools:
         name, state = tool_name(step), step.get("state")
+        if name == "run_command" and (mode == "review" or (mode == "build" and not no_sandbox)):
+            if parameters(step).get("BypassSandbox"):
+                problems.append(mode + " attempted run_command with BypassSandbox")
         if mode in ("consult", "review") and (name in SUBAGENTS or name == "run_workflow"):
             problems.append(mode + " attempted delegation tool " + name)
         if mode in ("consult", "review") and state == "DONE" and name in WRITES:
@@ -821,6 +824,8 @@ def snapshot(source, revision, keep=False):
 
 def make_command(binary, mode, model, effort, session, dirs, args, brief, settings_path=None, probing=False, workdir=None, listing=None):
     denies = [x for x in DENY[mode] if not (x == "mcp(*)" and mode == "build" and args.mcp)]
+    if mode == "build" and not args.no_sandbox:
+        denies.append("unsandboxed(*)")
     settings = json.dumps({"permissions": {"deny": denies}}, separators=(",", ":"))
     if settings_path:
         Path(settings_path).write_text(settings, encoding="utf-8")
@@ -1210,7 +1215,8 @@ def run_main(args):
                         expected_session=run.metadata.get("expected_session"),
                         git_changed=run.metadata.get("git_changed", False),
                         git_observable=run.metadata.get("git_observable", True),
-                        mcp=args.mcp or run.metadata.get("mcp", False))
+                        mcp=args.mcp or run.metadata.get("mcp", False),
+                        no_sandbox=run.metadata.get("no_sandbox") is True)
         code = report(verdict)
         if not code:
             emit_answer(run, args)
@@ -1354,7 +1360,7 @@ def run_main(args):
             excluded += [log, Path(str(log) + ".meta.json")]
         non_subject = [str(path) for path in folder.rglob("repository-files.jsonl")]
         metadata = {"brief_path": str(brief), "mode": mode, "expected_session": session,
-                    "mcp": args.mcp, "non_subject_paths": non_subject}
+                    "mcp": args.mcp, "no_sandbox": args.no_sandbox, "non_subject_paths": non_subject}
         if mode == "review":
             metadata.update(subject_root=str(run_cwd), subject_paths=subject_paths)
         for path, offset in metadata_sinks:
@@ -1378,7 +1384,8 @@ def run_main(args):
                         git_changed=before != after, git_observable=(mode != "consult" or (before is not None and after is not None)))
         for path, offset in metadata_sinks:
             path.write_text(json.dumps(dict(metadata, start_offset=offset)), encoding="utf-8")
-        verdict = judge(run, mode, session, before != after, before is not None and after is not None, args.mcp)
+        verdict = judge(run, mode, session, before != after, before is not None and after is not None,
+                        mcp=args.mcp, no_sandbox=args.no_sandbox)
         pending_advice[0] = DENIAL_ADVICE in verdict[1]
         code = report(verdict, advice=False)
         if code and (run.result or {}).get("response") and (args.out or args.log):

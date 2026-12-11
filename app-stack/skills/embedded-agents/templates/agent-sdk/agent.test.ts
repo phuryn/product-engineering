@@ -1,5 +1,5 @@
 import { describe, test, expect, vi, beforeAll } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -178,7 +178,7 @@ describe('path guard', () => {
     expect(lib.isBlockedPath(dir, 'Read', { file_path: 'knowledge/okrs.md' })).toBe(false);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: join(dir, 'knowledge', 'okrs.md') })).toBe(false);
     expect(lib.isBlockedPath(dir, 'Glob', { pattern: 'knowledge/*.md' })).toBe(false);
-    expect(lib.isBlockedPath(dir, 'Grep', { pattern: 'OKR', path: 'knowledge' })).toBe(false);
+    expect(lib.isBlockedPath(dir, 'Grep', { pattern: 'OKR[0-9]?', path: 'knowledge', glob: 'knowledge/*.md' })).toBe(false);
   });
 
   test('blocks absolute paths and traversal out of it, and env files anywhere', () => {
@@ -188,6 +188,26 @@ describe('path guard', () => {
     expect(lib.isBlockedPath(dir, 'Grep', { pattern: 'x', path: '..' })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: '.env' })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: '.ENV' })).toBe(true);
+    expect(lib.isBlockedPath(dir, 'Glob', { pattern: 'knowledge/*.env' })).toBe(true);
+  });
+
+  test('blocks links outside the agent directory and aliases for env paths', () => {
+    const outside = join(root, 'outside');
+    const env = join(dir, '.ENV.local');
+    write(join(outside, 'notes.md'), 'Outside fixture.');
+    write(join(env, 'notes.md'), 'Env fixture.');
+    // A directory junction exercises the same real-path boundary on Windows without elevation.
+    symlinkSync(outside, join(dir, 'outside-link'), 'junction');
+    symlinkSync(env, join(dir, 'env-link'), 'junction');
+    expect(lib.isBlockedPath(dir, 'Read', { file_path: 'outside-link/notes.md' })).toBe(true);
+    expect(lib.isBlockedPath(dir, 'Read', { file_path: 'env-link/notes.md' })).toBe(true);
+    expect(lib.isBlockedPath(dir, 'Grep', { path: 'outside-link/missing' })).toBe(true);
+    expect(lib.isBlockedPath(dir, 'Glob', { pattern: 'outside-link/*.md' })).toBe(true);
+  });
+
+  test.each(['**/.[e]nv*', '*.en?', '{knowledge/a,other/a}'])('refuses expanded glob pattern %s', (pattern) => {
+    expect(lib.isBlockedPath(dir, 'Glob', { pattern })).toBe(true);
+    expect(lib.isBlockedPath(dir, 'Grep', { glob: pattern })).toBe(true);
   });
 
   test('is wired into PreToolUse', async () => {
