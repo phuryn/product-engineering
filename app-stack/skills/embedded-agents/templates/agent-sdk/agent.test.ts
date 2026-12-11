@@ -175,6 +175,7 @@ describe('path guard', () => {
   const dir = join(agentsDir, 'plain');
 
   test('allows paths inside the agent directory', () => {
+    write(join(dir, 'knowledge', 'okrs.md'), 'OKR1');
     expect(lib.isBlockedPath(dir, 'Read', { file_path: 'knowledge/okrs.md' })).toBe(false);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: join(dir, 'knowledge', 'okrs.md') })).toBe(false);
     expect(lib.isBlockedPath(dir, 'Glob', { pattern: 'knowledge/*.md' })).toBe(false);
@@ -187,10 +188,60 @@ describe('path guard', () => {
     expect(lib.isBlockedPath(dir, 'Glob', { pattern: join(root, '**', '*.md') })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Grep', { pattern: 'x', path: '..' })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: '.env' })).toBe(true);
+    expect(lib.isBlockedPath(dir, 'Read', { file_path: 'knowledge/../.env' })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: '.ENV' })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: 'production.env' })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Read', { file_path: 'config/secrets.env.local' })).toBe(true);
     expect(lib.isBlockedPath(dir, 'Glob', { pattern: 'knowledge/*.env' })).toBe(true);
+  });
+
+  test('allows an absolute path when only an ancestor of the agent directory contains .env', () => {
+    const agentDir = join(root, 'app.environment-docs', 'agent');
+    const file = join(agentDir, 'knowledge', 'okrs.md');
+    write(file, 'OKR1');
+    expect(lib.isBlockedPath(agentDir, 'Read', { file_path: file })).toBe(false);
+  });
+
+  test.each([
+    { search: 'an explicit directory', input: { path: 'knowledge' } },
+    { search: 'the default directory', input: {} },
+    { search: 'a directory with a narrowing glob', input: { path: 'knowledge', glob: '*.md' } },
+  ])('blocks Grep over $search once it contains an env file', ({ input }) => {
+    const agentDir = mkdtempSync(join(root, 'grep-'));
+    const grep = { pattern: 'OKR', ...input };
+    write(join(agentDir, 'knowledge', 'okrs.md'), 'OKR1');
+    expect(lib.isBlockedPath(agentDir, 'Grep', grep)).toBe(false);
+
+    write(join(agentDir, 'knowledge', 'nested', 'production.env'), 'Fixture');
+    expect(lib.isBlockedPath(agentDir, 'Glob', { path: 'knowledge', pattern: '**/*.md' })).toBe(false);
+    expect(lib.isBlockedPath(agentDir, 'Grep', { pattern: 'OKR', path: 'knowledge/okrs.md' })).toBe(false);
+    expect(lib.isBlockedPath(agentDir, 'Grep', grep)).toBe(true);
+  });
+
+  test.each([
+    { targetKind: 'outside the agent directory', targetPath: '../outside', exists: true },
+    { targetKind: 'named .env', targetPath: 'config.env', exists: true },
+    { targetKind: 'missing', targetPath: 'missing', exists: false },
+  ])('blocks directory Grep when a link target is $targetKind', ({ targetPath, exists }) => {
+    const agentDir = mkdtempSync(join(root, 'grep-links-'));
+    const target = join(agentDir, targetPath);
+    write(join(agentDir, 'knowledge', 'okrs.md'), 'OKR1');
+    if (exists) write(join(target, 'notes.md'), 'Fixture');
+    symlinkSync(target, join(agentDir, 'knowledge', 'link'), 'junction');
+
+    expect(lib.isBlockedPath(agentDir, 'Grep', { pattern: 'OKR', path: 'knowledge' })).toBe(true);
+  });
+
+  test('blocks directory Grep above the entry limit', () => {
+    const agentDir = mkdtempSync(join(root, 'grep-limit-'));
+    const grep = { pattern: 'OKR', path: 'knowledge' };
+    const knowledge = join(agentDir, 'knowledge');
+    mkdirSync(knowledge);
+    for (let i = 0; i < 1_000; i++) writeFileSync(join(knowledge, `${i}.md`), 'OKR1');
+    expect(lib.isBlockedPath(agentDir, 'Grep', grep)).toBe(false);
+
+    writeFileSync(join(knowledge, 'overflow.md'), 'OKR1');
+    expect(lib.isBlockedPath(agentDir, 'Grep', grep)).toBe(true);
   });
 
   test('blocks links outside the agent directory and aliases for env paths', () => {

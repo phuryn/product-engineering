@@ -1,6 +1,6 @@
 import 'server-only';
 import { dirname, resolve, join, relative, isAbsolute } from 'node:path';
-import { readdirSync, existsSync, lstatSync, readFileSync, realpathSync } from 'node:fs';
+import { readdirSync, existsSync, lstatSync, opendirSync, readFileSync, realpathSync } from 'node:fs';
 import {
   createSdkMcpServer,
   query,
@@ -161,26 +161,65 @@ function nearestRealPath(path: string): string {
 
 // Any name holding `.env` (`.env.local`, `production.env`); Windows and macOS open .ENV as .env.
 const hasEnvSegment = (path: string) => /\.env/i.test(path);
+const isOutside = (rel: string) => rel.startsWith('..') || isAbsolute(rel);
+const isRestricted = (rel: string) => isOutside(rel) || hasEnvSegment(rel);
+const GREP_ENTRY_LIMIT = 1_000;
+
+function isBlockedGrepPath(base: string, searchRoot: string): boolean {
+  const rootStat = lstatSync(searchRoot);
+  if (!rootStat.isDirectory()) return !rootStat.isFile();
+
+  let entries = 0;
+  const pending = [searchRoot];
+  while (pending.length > 0) {
+    const directory = pending.pop()!;
+    // Read entries in batches so even one large directory stays within the walk budget.
+    const dir = opendirSync(directory);
+    try {
+      for (let entry = dir.readSync(); entry; entry = dir.readSync()) {
+        if (++entries > GREP_ENTRY_LIMIT || hasEnvSegment(entry.name)) return true;
+        const path = join(directory, entry.name);
+        const stat = lstatSync(path);
+        if (stat.isSymbolicLink()) {
+          const real = realpathSync(path);
+          if (isRestricted(relative(base, real))) return true;
+          const target = lstatSync(real);
+          // A linked directory is covered only if the walk reaches it through the search tree.
+          if (!target.isFile() && (!target.isDirectory() || isOutside(relative(searchRoot, real)))) return true;
+        } else if (stat.isDirectory()) {
+          pending.push(path);
+        } else if (!stat.isFile()) {
+          return true;
+        }
+      }
+    } finally {
+      dir.closeSync();
+    }
+  }
+  return false;
+}
 
 // The path guard confines file access to the agent's own directory and blocks env files.
 export function isBlockedPath(agentDir: string, toolName: string, input: Record<string, unknown> | undefined): boolean {
-  const paths = [input?.file_path, input?.path];
-  const patterns = [input?.glob, toolName === 'Glob' ? input?.pattern : undefined];
-  const outside = (rel: string) => rel.startsWith('..') || isAbsolute(rel);
   try {
     const base = realpathSync(agentDir);
-    const blocked = (path: unknown, pattern = false) => {
-      if (typeof path !== 'string' || !path) return false;
+    const blocked = (path: unknown, kind: 'path' | 'pattern' | 'grep' = 'path') => {
+      if (typeof path !== 'string') return kind === 'grep';
+      const pattern = kind === 'pattern';
       // Star globs suffice inside the agent directory. No braces, character classes or '?' are needed.
-      if (hasEnvSegment(path) || (pattern && /[[\]{}?]/.test(path))) return true;
+      if (/(^|[/\\])\.\.($|[/\\])/.test(path) || (pattern && /[[\]{}?]/.test(path))) return true;
       const target = resolve(agentDir, path);
-      if (outside(relative(agentDir, target))) return true;
+      if (isRestricted(relative(agentDir, target))) return true;
       // A glob has no single real path. Resolve its literal directory prefix.
       const star = pattern ? target.indexOf('*') : -1;
-      const rel = relative(base, nearestRealPath(star < 0 ? target : dirname(target.slice(0, star + 1))));
-      return outside(rel) || hasEnvSegment(rel);
+      const candidate = star < 0 ? target : dirname(target.slice(0, star + 1));
+      const real = kind === 'grep' ? realpathSync(candidate) : nearestRealPath(candidate);
+      if (isRestricted(relative(base, real))) return true;
+      return kind === 'grep' && isBlockedGrepPath(base, real);
     };
-    return paths.some((path) => blocked(path)) || patterns.some((pattern) => blocked(pattern, true));
+    if (blocked(input?.file_path) || blocked(input?.glob, 'pattern')) return true;
+    if (toolName === 'Grep') return blocked(input?.path === undefined ? '.' : input.path, 'grep');
+    return blocked(input?.path) || (toolName === 'Glob' && blocked(input?.pattern, 'pattern'));
   } catch {
     return true;
   }
