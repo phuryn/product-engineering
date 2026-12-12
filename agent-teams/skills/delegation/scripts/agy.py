@@ -1079,7 +1079,8 @@ def rewrite_paths(text, mappings):
 
     Longest match gives attachments priority over repository prefixes. Only whole
     path components match; unrelated repository names and URL segments stay intact.
-    A Windows drive path matches with either separator; case still counts.
+    A Windows drive path matches with either separator and either drive-letter case;
+    the case of every other component still counts.
     """
     replacements, choices = {}, []
     for source, target in mappings:
@@ -1088,8 +1089,9 @@ def rewrite_paths(text, mappings):
         if source and key not in replacements:
             replacements[key] = str(target).rstrip("/\\")
             if WINDOWS_DRIVE_PATH.match(source):
-                parts = re.split(r"[\\/]", source)
-                choices.append((len(source), r"[\\/]".join(re.escape(part) for part in parts)))
+                parts = re.split(r"[\\/]", source[2:])
+                drive = "[" + source[0].upper() + source[0].lower() + "]:"
+                choices.append((len(source), drive + r"[\\/]".join(re.escape(part) for part in parts)))
             else:
                 choices.append((len(source), re.escape(source)))
     if not replacements:
@@ -1105,8 +1107,8 @@ def rewrite_paths(text, mappings):
 
 
 def windows_path_key(path):
-    """Return a Windows drive path with one separator for comparison; any other path unchanged."""
-    return path.replace("/", "\\") if WINDOWS_DRIVE_PATH.match(path) else path
+    """Return a Windows drive path with one separator and an upper-case drive letter; any other path unchanged."""
+    return path[0].upper() + path[1:].replace("/", "\\") if WINDOWS_DRIVE_PATH.match(path) else path
 
 
 def review_path_mappings(source, raw_cwd, clone):

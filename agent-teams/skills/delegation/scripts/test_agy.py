@@ -1560,8 +1560,10 @@ class PathTests(unittest.TestCase):
         self.assertEqual(changed.count(r"D:\handoff\attachment-001-subject.md"), 2)
         self.assertIn(r"D:\snapshot\repo/src/app.py", changed)
         self.assertIn("C:/work/repo-other/x.py", changed)
-        changed, count = agy.rewrite_paths("Read `C:/work/repo\\subject.md`.", mappings)
-        self.assertEqual((changed, count), (r"Read `D:\handoff\attachment-001-subject.md`.", 1))
+        for spelling in ("C:/work/repo\\subject.md", "c:/work/repo/subject.md", "c:\\work\\repo\\subject.md"):
+            with self.subTest(spelling=spelling):
+                changed, count = agy.rewrite_paths("Read `" + spelling + "`.", mappings)
+                self.assertEqual((changed, count), (r"Read `D:\handoff\attachment-001-subject.md`.", 1))
         cased = [(r"C:\work\repo\Spec.md", r"D:\handoff\attachment-001-Spec.md"), (r"C:\work\repo\spec.md", r"D:\handoff\attachment-002-spec.md")]
         changed, count = agy.rewrite_paths("Read C:/work/repo/Spec.md and C:/work/repo/spec.md.", cased)
         self.assertEqual((changed, count), (r"Read D:\handoff\attachment-001-Spec.md and D:\handoff\attachment-002-spec.md.", 2))
