@@ -33,6 +33,8 @@ The agent posts the checklist with its evidence and **one paragraph**: what ship
 
 **Name every overdue recurring drill in the go message, and offer to run it.** Overdue means never passed, failed since its last pass, or past its interval; the environments doc's table of drills holds the dates (`environments`, § Backups and restore). A stale drill is a warning, never a blocker, since the backups exist either way.
 
+**Name every identity-provider setting that differs from its record in the go message.** Read the public settings again at each release, since a dashboard change leaves nothing in the code (on Clerk, `clerk-production` § Keep a record; that read needs no key).
+
 **Name every suite that did not run in the go message.** Give the reason, any owner decision and the trigger for its next run; counts alone are incomplete evidence. For example: "Unit and integration passed. `e2e` and `e2e:auth` did not run: browser launch blocked; rerun once browser access is restored." Such a gap remains open unless the owner explicitly accepts the narrower gate in the plan. (`2026-11-14`, an evals product: go messages named only passing counts while its gate omitted both browser suites.)
 
 **Name every visible phase the owner has not tried in the go message.** Use the plan's phase preview status, so the owner can judge what remains unseen. A pending preview alone does not block coding; design direction, artboards, options, legal text and release go remain owner decisions. (`2026-11-16`, a live Q&A product: the owner was usually away and wanted phase previews after checks without blocking the next phase.)
