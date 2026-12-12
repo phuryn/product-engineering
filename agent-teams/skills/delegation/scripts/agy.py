@@ -1071,26 +1071,42 @@ def strip_path_anchor(path):
     return re.sub(r"(?::\d+(?::\d+)?|#L\d+(?:-L?\d+)?)$", "", path)
 
 
+WINDOWS_DRIVE_PATH = re.compile(r"[A-Za-z]:[\\/]")
+
+
 def rewrite_paths(text, mappings):
     """Replace path prefixes once, so inserted handoff paths are never remapped.
 
     Longest match gives attachments priority over repository prefixes. Only whole
     path components match; unrelated repository names and URL segments stay intact.
-    A Windows drive path also matches when the brief spells it with forward slashes.
+    A Windows drive path matches as Windows reads it: either separator, any case.
     """
-    replacements = {}
+    replacements, choices = {}, []
     for source, target in mappings:
         source = str(source).rstrip("/\\")
-        if source:
-            target = str(target).rstrip("/\\")
-            replacements.setdefault(source, target)
-            if re.match(r"[A-Za-z]:\\", source):
-                replacements.setdefault(source.replace("\\", "/"), target)
+        key = windows_path_key(source)
+        if source and key not in replacements:
+            replacements[key] = str(target).rstrip("/\\")
+            if WINDOWS_DRIVE_PATH.match(source):
+                parts = re.split(r"[\\/]", source)
+                choices.append((len(source), "(?i:" + r"[\\/]".join(re.escape(part) for part in parts) + ")"))
+            else:
+                choices.append((len(source), re.escape(source)))
     if not replacements:
         return text, 0
-    choices = "|".join(re.escape(x) for x in sorted(replacements, key=len, reverse=True))
-    pattern = re.compile(r"(?<![\w./\\-])(?P<uri>file://)?(?P<path>" + choices + r")" + PATH_BOUNDARY)
-    return pattern.subn(lambda match: (match.group("uri") or "") + replacements[match.group("path")], text)
+    alternatives = "|".join(choice for _, choice in sorted(choices, key=lambda item: item[0], reverse=True))
+    pattern = re.compile(r"(?<![\w./\\-])(?P<uri>file://)?(?P<path>" + alternatives + r")" + PATH_BOUNDARY)
+
+    def replace(match):
+        target = replacements.get(windows_path_key(match.group("path")))
+        return match.group(0) if target is None else (match.group("uri") or "") + target
+
+    return pattern.subn(replace, text)
+
+
+def windows_path_key(path):
+    """Return a Windows drive path in one spelling for comparison; any other path unchanged."""
+    return path.replace("/", "\\").lower() if WINDOWS_DRIVE_PATH.match(path) else path
 
 
 def review_path_mappings(source, raw_cwd, clone):

@@ -1560,6 +1560,10 @@ class PathTests(unittest.TestCase):
         self.assertEqual(changed.count(r"D:\handoff\attachment-001-subject.md"), 2)
         self.assertIn(r"D:\snapshot\repo/src/app.py", changed)
         self.assertIn("C:/work/repo-other/x.py", changed)
+        for spelling in (r"C:/work/repo\subject.md", "c:/WORK/repo/SUBJECT.md"):
+            with self.subTest(spelling=spelling):
+                changed, count = agy.rewrite_paths("Read `" + spelling + "`.", mappings)
+                self.assertEqual((changed, count), (r"Read `D:\handoff\attachment-001-subject.md`.", 1))
 
 
 class ProbeTests(unittest.TestCase):
