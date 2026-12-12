@@ -108,7 +108,7 @@ Never apply attacker-equals-victim refutation to SSRF/outbound-network sinks, sh
 **Map every surviving finding to OWASP Top 10 2021 before writing the report.** For each category with zero findings, report "examined, none found" if you checked it, or "not examined" with the reason. This coverage check catches classes the engine underweights:
 
 - A02 cryptographic failures: plaintext or weakly-hashed credentials, tokens or PII at rest; predictable tokens; missing encryption on sensitive columns.
-- A06 vulnerable and outdated components: a dependency with a *reachable* exploit path, not version-drift noise.
+- A06 vulnerable and outdated components: a dependency with a *reachable* exploit path, not version-drift noise. Start from the code host's open dependency alerts, or `npm audit --omit=dev`, and read each against the code as `release-gate`'s preconditions do.
 - A09 logging and monitoring failures: auth failures, access-control denials and privileged actions that leave no trace for detection.
 
 Base the coverage record on checks performed and leave unexamined categories visible for follow-up.

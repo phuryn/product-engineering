@@ -102,6 +102,8 @@ $product:start-here we have a bug in sign-in      Codex, plugin installed
 
 **Review the plan's key assumptions first.** Models plan well when asked; the ask gets skipped. Review what your ask means in this product, where a number or word you gave is wrong, and what needs a person to decide. The prompt moves what needs a person to decide up from the end, where the model plan has it (`app-lifecycle`, `references/capabilities.md` § What a proposal looks like).
 
+**Go back to the proposal when the plan shows it was wrong.** An assumption you reject can change what to build or for whom. Update the proposal first, so its record stays the one source, then plan again from it.
+
 **Keep the builders' part in the repository for the next session.** The rest of the plan is for agents building it (§ Sessions). The prompt names the least it holds, not all it may. Include phases and releases, the files and modules each phase changes, and whatever the build needs. The agent may ask questions first.
 
 **Use a review artifact when the change alters what people see or leaves choices open.** Use the proposal's artifact, or a new one in the same form (`propose` § 8). Put key assumptions first, then high-fidelity screens of changed flows, then open choices picked as `propose` § 7 says. Otherwise, the agent may show the plan as a page (in Claude, an artifact), which is easier to review than terminal text.
