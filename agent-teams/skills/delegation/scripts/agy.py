@@ -1076,12 +1076,16 @@ def rewrite_paths(text, mappings):
 
     Longest match gives attachments priority over repository prefixes. Only whole
     path components match; unrelated repository names and URL segments stay intact.
+    A Windows drive path also matches when the brief spells it with forward slashes.
     """
     replacements = {}
     for source, target in mappings:
         source = str(source).rstrip("/\\")
         if source:
-            replacements.setdefault(source, str(target).rstrip("/\\"))
+            target = str(target).rstrip("/\\")
+            replacements.setdefault(source, target)
+            if re.match(r"[A-Za-z]:\\", source):
+                replacements.setdefault(source.replace("\\", "/"), target)
     if not replacements:
         return text, 0
     choices = "|".join(re.escape(x) for x in sorted(replacements, key=len, reverse=True))

@@ -1552,6 +1552,15 @@ class PathTests(unittest.TestCase):
         self.assertEqual(changed, 'Read /handoff/subject.md.')
         self.assertEqual(count, 1)
 
+    def test_windows_drive_paths_match_in_either_slash_spelling(self):
+        mappings = [(r"C:\work\repo\subject.md", r"D:\handoff\attachment-001-subject.md"), (r"C:\work\repo", r"D:\snapshot\repo")]
+        text = r"Read `C:/work/repo/subject.md`, C:\work\repo\subject.md, C:/work/repo/src/app.py and C:/work/repo-other/x.py."
+        changed, count = agy.rewrite_paths(text, mappings)
+        self.assertEqual(count, 3)
+        self.assertEqual(changed.count(r"D:\handoff\attachment-001-subject.md"), 2)
+        self.assertIn(r"D:\snapshot\repo/src/app.py", changed)
+        self.assertIn("C:/work/repo-other/x.py", changed)
+
 
 class ProbeTests(unittest.TestCase):
     def test_a_windows_path_matches_its_own_attempt(self):
