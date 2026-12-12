@@ -18,7 +18,8 @@ What the product holds, how long it keeps it, how it would get it back, and what
 ## Backups and restore
 
 - **Decided from a stated recovery point**: how much data the product can afford to lose, said first. Read the provider's actual posture (on Supabase, `supabase backups list`, `supabase-production`) rather than assuming it.
-- **A restore drill into an isolated project**, with its date and result recorded.
+- **A restore drill into an isolated project**, with its date, result and interval recorded: 30 days unless the owner sets another. The copy is billed, so the owner says yes to its cost, each time or once under a cap. It holds production's personal data, so delete it in the same session.
+- **Keep each recurring drill in one table, with its last date, result and interval.** The restore, the alert route that must reach a person (`uptime-monitoring`), and any other drill the product relies on go stale without a sign. `release-gate` reads the table at every go/no-go.
 - **Until a drill has run, write *not verified*** rather than repeating the provider's schedule as if it were evidence.
 - **A database backup is not the system.** Keep a table of what no database backup holds, where each lives, and how it comes back:
   - stored file bytes, where the database contains their metadata only (`supabase-production`, `references/projects-and-backups.md § Backups and restore`);
