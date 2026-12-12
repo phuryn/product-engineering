@@ -31,7 +31,7 @@ Post every box with its evidence. A box the owner waives is recorded as **waived
 
 The agent posts the checklist with its evidence and **one paragraph**: what ships, what changed in the database, what changed in dashboards, what to watch, and any rollback this release might need that has never been rehearsed (`go-live.md § Rollback`). Once the product has users, that paragraph also names the migrations window — anything that breaks between the migration and the build going live, and any one-time data effect (`environments`, the migrations window).
 
-**Name every recurring drill past its interval in the go message, and offer to run it.** The environments doc's table of drills holds the dates (`environments`, § Backups and restore). A stale drill is a warning, never a blocker, since the backups exist either way.
+**Name every overdue recurring drill in the go message, and offer to run it.** Overdue means never run, failed since its last pass, or past its interval; the environments doc's table of drills holds the dates (`environments`, § Backups and restore). A stale drill is a warning, never a blocker, since the backups exist either way.
 
 **Name every suite that did not run in the go message.** Give the reason, any owner decision and the trigger for its next run; counts alone are incomplete evidence. For example: "Unit and integration passed. `e2e` and `e2e:auth` did not run: browser launch blocked; rerun once browser access is restored." Such a gap remains open unless the owner explicitly accepts the narrower gate in the plan. (`2026-11-14`, an evals product: go messages named only passing counts while its gate omitted both browser suites.)
 
