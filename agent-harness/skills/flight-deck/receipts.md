@@ -72,3 +72,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-11-20`, the same product: re-reading context was 55%, 71% and 85% of three sessions' usage. A builder's turn cost 39.5k input-token equivalents on a day at 347k tokens of context and 23.1k at 178k, and the context alone accounts for 88% of that gap (computed from the transcripts, a cache read weighted at a tenth of an input token). Whether a fresh session needs more turns for the same work was not measured.
 - `2026-12-04`, owner: the rule said only "a fresh session", and two of those three sessions were coordinators. An e-signature product's coordinator read it as itself and started a second coordinator at a phase close, the first time the owner had seen one do so. The owner keeps one coordinating session, which compacts, and starts fresh builder and review sessions.
+
+## A coordinator that outlives a pack update reloads its skills.
+
+- `2026-12-13`, an e-signature product's coordinator, running since `2026-11-30`, applied this skill as loaded that day: "Start each phase of a long build in a fresh session", replaced on `2026-12-04`. It started a second coordinator for a new feature, and the owner stopped it. The same day this collection's maintaining session invoked the skill afresh and got a copy two days and 24 commits old, from a folder Claude Code keeps beside the installed one.
