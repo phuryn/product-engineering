@@ -308,6 +308,6 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 - `2026-11-14`, CLI 1.5.8, macOS: a scratch repository's `.agents/hooks.json` held `SessionStart` and `PreInvocation` command hooks. Consult wrote four lines each to a home file and a file beside `hooks.json`. It returned 2 only because Git status changed, without naming the hooks or the home write. Build with `--sandbox` wrote the home file and returned 0. A fresh review clone containing the committed hooks also wrote the home file and returned 0. Its change list named only the workspace file. The CLI started the hooks itself, outside the tool events, sandbox and deny rules.
 - Bundled `agy-customizations` docs, read on `2026-11-14`, CLI 1.5.8, named four workspace roots and the user root `~/.gemini/config/`. They described command hooks, plugin hooks, stdio MCP startup and plugin registrations through `plugins.json`. Only a root's own command hooks were run; plugin hooks, plugin MCP startup under `mcp(*)` and registration paths remain unestablished. The detector therefore refuses known workspace entries by presence, while naming user-level entries without refusing them.
 
-## A coordinator starts the flight deck before a build's first builder or review round.
+## A coordinator starts the flight deck before a build's first builder.
 
 - `2026-12-13`, owner: coordinators that were not asked for a status board often built without one, and the owner never saw the owner's page. The trigger had been "a long build", which left it to the agent's judgement.
