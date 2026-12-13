@@ -103,7 +103,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Start a fresh builder session for each stage, never a new coordinator.** Every turn re-reads the session's whole context, so a builder thread resumed for days pays for those days on every turn; start each builder as the selected CLI's reference in the `delegation` skill says. The coordinating session runs the whole build and compacts. Rewrite `STATUS.md` when a phase closes; the coordinator reads it first after a compaction.
 
-**A coordinator that outlives a pack update reloads its skills.** A session keeps the skill text it has read through every compaction, and Claude Code serves a session the pack version it loaded until `/reload-plugins` (observed `2026-12-13`, 2.1.346). At each phase close, compare the version a loaded skill's folder names with the one installed. When they differ, ask the owner to type `/reload-plugins`, then invoke again each skill the work runs on. Codex reads its packs from one folder, so there reading the skill again is enough.
+**A coordinator that outlives a pack update reloads its skills.** A session keeps the skill text it has read through every compaction, and Claude Code serves a session the pack version it loaded until `/reload-plugins` (observed `2026-12-13`, 2.1.346). Before each phase or new feature starts, compare the version a loaded skill's folder names with the one installed. When they differ, ask the owner to type `/reload-plugins`, then invoke again each skill the work runs on that an agent can load. Codex keeps each pack in one folder, so a Codex coordinator reads those skills again at that point instead.
 
 ## When NOT to use this
 
