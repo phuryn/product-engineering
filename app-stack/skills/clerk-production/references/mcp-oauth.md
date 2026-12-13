@@ -1,6 +1,6 @@
 # MCP OAuth
 
-**Apply these OAuth settings only for a member-authenticated MCP server.** Outside agents must reach it as signed-in members, with Clerk as authorization server. This section holds only Clerk settings. Apply `mcp-server` for callers, the route, limits, tools, directories, clients and package. That skill also covers sign-up inside the connector's sign-in, which needs *Create first organization automatically*, an organization setting rather than an OAuth one. (`2026-10-06`, a live Q&A product's MCP OAuth stage, development and production. Every setting failed silently, or would have, the first time.)
+**Apply these OAuth settings only for a member-authenticated MCP server.** Outside agents must reach it as signed-in members, with Clerk as authorization server. This section holds only Clerk settings. Apply `mcp-server` for callers, the route, limits, tools, directories, clients and package. That skill also covers sign-up inside the connector's sign-in, which in the organization shape needs *Create first organization automatically*, an organization setting rather than an OAuth one. (`2026-10-06`, a live Q&A product's MCP OAuth stage, development and production. Every setting failed silently, or would have, the first time.)
 
 Use *OAuth applications → Settings* (observed `2026-10-06`); these settings can fail silently.
 
@@ -8,7 +8,7 @@ Use *OAuth applications → Settings* (observed `2026-10-06`); these settings ca
 - **Enable CIMD support and admit any compatible CIMD client.** Set Client admission to *Any compatible CIMD client*. That is `client_id_metadata_documents_advertised` `true`, with `client_id_metadata_documents_only_allow_pre_registered_clients` and `client_id_metadata_documents_block_implicitly_allowed_clients` both `false`. When the switch goes on, the dashboard preselects *pre-registered and previously connected clients*, which refuses every new client.
 - **Enable published DCR support even though Clerk labels it deprecated.** Set `dynamic_oauth_client_registration` on; Clerk labels it *Deprecated*. Many MCP clients still register only through DCR.
 - **Set default scopes for identity and, where applicable, organizations.** Use `openid`, `profile`, `email`, plus `user:org:read` in the organization shape.
-  - Without `user:org:read`, the consent screen asks for no organization, and every connection is refused `organization_required`.
+  - In that shape, without `user:org:read`, the consent screen asks for no organization, and every connection is refused `organization_required`.
   - The dashboard shows `offline_access` and will not remove it. It is not stored in `default_scopes`, and it only lets a client that asks for it refresh. ChatGPT asks for it (observed `2026-10-27`).
 - **Require PKCE.** Turn `pkce_required` on.
 - **Enable JWT access tokens and include the audience.** Turn on `oauth_jwt_access_tokens` and *Include Audience* (`aud_claim_enabled`, off by default).
