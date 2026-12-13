@@ -178,7 +178,7 @@ claude plugin install work-humanizer@product-engineering
 
 These install for your user, in every project. Add `--scope project` to each line for this project only (`.claude/settings.json`, shared once committed), or `--scope local` for yourself here.
 
-Then turn on updates, which third-party marketplaces don't do by default: `/plugin` → Marketplaces → `product-engineering` → enable auto-update. To update by hand: Update marketplace on the same screen, or `claude plugin update <pack>@product-engineering`. A session already running keeps the version it loaded until you type `/reload-plugins`.
+Then turn on updates, which third-party marketplaces don't do by default: `/plugin` → Marketplaces → `product-engineering` → enable auto-update. To update by hand: Update marketplace on the same screen, or `claude plugin update <pack>@product-engineering`. A session already running keeps the version it loaded until you type `/reload-plugins`, or, where a remote connection refuses that, restart it with `claude --resume` in its folder.
 
 ### Codex
 
@@ -187,7 +187,7 @@ codex plugin marketplace add phuryn/product-engineering
 codex plugin add product@product-engineering   # and the other packs
 ```
 
-Every skill runs in Codex. The four you start run only when you name them: `$product:start-here`, `$ai-shipping:ship-check`, `$agent-harness:handover`, `$agent-harness:retro`. The rest also start themselves when you ask in plain words. To update: `codex plugin marketplace upgrade product-engineering`, then a new session.
+Every skill runs in Codex. The four you start run only when you name them: `$product:start-here`, `$ai-shipping:ship-check`, `$agent-harness:handover`, `$agent-harness:retro`. The rest also start themselves when you ask in plain words. To update: `codex plugin marketplace upgrade product-engineering`, then a new session; a session you keep, such as a build's coordinator, reads its skills again instead.
 
 When Claude Code hands a build to Codex, Codex reads only the packs installed in Codex, so install there what its builds need: `app-stack` for screens and an MCP server.
 
