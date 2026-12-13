@@ -123,7 +123,7 @@ By default, each stage ends with implemented end-to-end tests of the journeys it
 
 **The agent generates secrets nobody issues; dashboard-issued secrets come from their dashboard.** A cookie-signing secret is generated. A webhook's signing secret comes from its dashboard, like any other key.
 
-Apply the `delegation`, `test-harness`, `code-review` and `independent-review` skills. Apply the `delegation` skill's Codex reference when handing the build to Codex. In Claude Code, use `/ai-shipping:code-review`, not the built-in `/code-review`. Before the first stranger is asked for anything, apply the `legal-pages` skill.
+Apply the `delegation`, `test-harness`, `code-review` and `independent-review` skills, and `flight-deck` before the first builder starts. Apply the `delegation` skill's Codex reference when handing the build to Codex. In Claude Code, use `/ai-shipping:code-review`, not the built-in `/code-review`. Before the first stranger is asked for anything, apply the `legal-pages` skill.
 
 ### 5. Review
 
@@ -164,7 +164,7 @@ For a SaaS on Next.js, Supabase and Clerk, `app-lifecycle` gives the same path i
 ## Sessions
 
 - **A new stage starts a fresh builder; the coordinating session stays.** It continues across the product's phases and initiatives, and compacts. What it needs belongs in the repository's docs and the stage's plan, not an old conversation.
-- **Hand over when the work moves to another session or agent.** Type `/agent-harness:handover`. For work running for hours or waiting on decisions, `flight-deck` keeps a status board across sessions.
+- **Hand over when the work moves to another session or agent.** Type `/agent-harness:handover`. For every delegated build, `flight-deck` keeps a status board across sessions and, where the Artifact tool exists, a page for you.
 - **When the same friction comes up twice in a session, run retro before closing.** Type `/agent-harness:retro`.
 
 ## Commands by agent

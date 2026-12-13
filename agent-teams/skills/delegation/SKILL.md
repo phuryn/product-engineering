@@ -13,6 +13,8 @@ description: "'Spawn a subagent', 'delegate this build, review or research', 'ca
 
 **Read the selected CLI's reference before writing the brief or making the first call.** Its rules shape the brief as well as the command. Use it every time you drive the CLI as a peer, builder or reviewer; never drive one from memory. The table under Choosing the delegate lists the references. Apply the `independent-review` skill for unsteered review in fresh Codex by default, then headless Claude Code, then Grok. Gemini adds a second opinion beside that round.
 
+**A coordinator starts the flight deck before a build's first builder or review round.** Apply `flight-deck`: `STATUS.md`, `LOG.md` and, where the Artifact tool exists, the owner's page. Review rounds alone fill a coordinator's context, so even a one-phase build needs them.
+
 ## What never delegates
 
 - **Decide what the product should do yourself.** Keep the thesis, scope, taste and interpretation of the owner's wishes with you.

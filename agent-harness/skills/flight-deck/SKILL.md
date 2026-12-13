@@ -79,6 +79,8 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Update `STATUS.md` on every state change.** Do it when a job starts, finishes, fails or gets published, a decision lands, or something becomes blocked. Not "at the end", not "when asked": the moment it changes. A status file that is 80% true is worse than none, because it is trusted.
 
+**Refresh the owner's page at each milestone, closed stage or phase, and new ask.** The owner reads status there, not in the chat, so a page that lags misleads them as a stale `STATUS.md` misleads you.
+
 **Read each new timestamp from the clock when you write it.** Use that reading in the status, the log and the owner's page.
 
 **Keep status short enough to stay true.** If maintaining it is a burden, it is too detailed.
@@ -93,7 +95,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Keep one pair per area of work, not per repository.** A repository with three unrelated efforts wants three pairs; three repositories serving one effort want one. The area is the unit someone would ask a status question about.
 
-**Archive an initiative's pair when it completes; the next one starts fresh.** Otherwise the DONE list and the log grow with every initiative the coordinator takes on. When its last phase has shipped and nothing waits on the owner, move `STATUS.md` and `LOG.md` into a dated folder under `archive/` beside them. Remove its status from the owner's page and give the next initiative its own on the same page, so the owner keeps one link. The next plan still estimates from the archived log.
+**Archive an initiative's pair when new scope arrives after it is done.** An initiative is the scope the owner asked for, with every change made on the way, until all its phases have shipped. Until then its pair grows, and that is fine. When new scope arrives after that, move `STATUS.md` and `LOG.md` into `archive/<date>-<initiative>/` beside them, never over an existing folder. Stop the old initiative's scheduled check, then start the new pair at once. Its status replaces the old one on the owner's page, so the owner keeps one link. Decide this yourself, since the archive can restore it. The next plan still estimates from the archived log.
 
 **Keep files needed after a restart outside scratchpads and system temp.** Status, logs, scripts, tools and cited evidence belong in the repository or another persistent working folder. Keep sensitive operator files uncommitted and protected there. Cross-link from the log to the status, and from long-lived docs to both, so a fresh reader can resume.
 

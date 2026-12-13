@@ -77,6 +77,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-12-13`, an e-signature product's coordinator, running since `2026-11-30`, applied this skill as loaded that day: "Start each phase of a long build in a fresh session", replaced on `2026-12-04`. It started a second coordinator for a new feature, and the owner stopped it. The same day this collection's maintaining session invoked the skill afresh and got a copy two days and 24 commits old, from a folder Claude Code keeps beside the installed one. In the coordinator, the owner's `/reload-skills` changed nothing: the skill still loaded from the old folder.
 
-## Archive an initiative's pair when it completes; the next one starts fresh.
+## Archive an initiative's pair when new scope arrives after it is done.
 
-- `2026-12-13`, owner: a coordinator that runs for days takes one initiative after another, and nothing said when its status and log end, so both would grow for as long as the session lived. The owner asked that a finished initiative's files be archived, kept in history, and the next one started fresh.
+- `2026-12-13`, owner: a coordinator that runs for days takes one initiative after another, and nothing said when its status and log end, so both would grow for as long as the session lived. The owner asked that a finished initiative's files be archived and the next started fresh. An initiative ends only when its scope, changes included, is built and new scope arrives; the agent decides rather than asks, since an archive can be restored.
+
+## Refresh the owner's page at each milestone, closed stage or phase, and new ask.
+
+- `2026-12-13`, owner: coordinators of builds the owner had not asked a status board for often never showed the owner's page. The owner wants status kept there on Claude, refreshed at each milestone, each phase completed and each new question.

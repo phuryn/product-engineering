@@ -55,7 +55,7 @@ A stage that offers options stops until you pick, such as two design directions.
 
 By default, every stage lands end-to-end tests of its changed journeys. The coordinator runs touched and new tests, reads the diff and corrected docs, and briefly checks running screens. The read of the diff runs the router rows it matches; an edited test, gate script or instruction file needs its reason. Use phone and desktop widths and both themes when two exist; the builder never substitutes for this look. A stage needs no mandatory full gate, fresh review or docs check.
 
-One session coordinates. Another builds when one is available: Codex through `delegation`'s Codex reference, or a Claude subagent briefed through `delegation`. No session reviews its own work. A fresh reviewer that never saw the build reviews each completed phase and every deploying push. It reviews again after each fix to what a round found, until the bar holds.
+One session coordinates. Before the first builder starts, it sets up `flight-deck`'s status board and, on Claude, your page. Another session builds when one is available: Codex through `delegation`'s Codex reference, or a Claude subagent briefed through `delegation`. No session reviews its own work. A fresh reviewer that never saw the build reviews each completed phase and every deploying push. It reviews again after each fix to what a round found, until the bar holds.
 
 The coordinator chooses phases containing related stages, sized for a few hours of builder turns and one state you can try. Two to four usually fit a first version; the plan message gives the split, cadence and rough builder-hour estimate. For the SaaS stages, 0–3, 4–7 and 8–9 are a suggested grouping. Stage 3 keeps its sample-data click-through done-when; the first deploy closes the next phase, and go-live reviews the whole product.
 
@@ -149,7 +149,7 @@ A product in use plus new evidence means `propose` runs again. It adds each date
 - **A new stage starts a fresh builder; the coordinating session stays.** It continues across the product's phases and initiatives, and compacts. What it needs belongs in the repository's docs and the plan, not in an old conversation.
 - **When the work moves to another session or agent:** `/agent-harness:handover`. It checks the record against the disk, writes the note the next session starts from, and ends with the one line to give that session.
 - **When the same friction came up twice in a session:** `/agent-harness:retro`, before closing it. It turns the friction into a fix to your setup.
-- **For work that runs for hours or waits on your decisions:** `flight-deck` keeps a status board that survives across sessions.
+- **For every delegated build, and work that waits on your decisions:** `flight-deck` keeps a status board that survives across sessions and, on Claude, a page for you.
 
 ## With more than one agent
 
