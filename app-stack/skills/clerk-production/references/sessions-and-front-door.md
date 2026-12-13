@@ -55,7 +55,7 @@
 - **One root layout**, holding `<html>`, the theme cookie and the provider. Several root layouts would reload the page between them.
 - **`app/(public)/layout.tsx`** holds the public header and footer and reads nothing.
 - **`app/(app)/layout.tsx`** holds `<UserButton />`, plus `<OrganizationSwitcher />` in the organization shape. Every page under it checks for itself.
-- **The public header's member links are plain `<a href>`s.** Signed out it shows Sign in and the call to action; signed in, one link to the member home replaces both. A default `<Link>` prefetches a dynamic route down to its nearest `loading.js`, which would run member code on every landing view, and a full page load out of the landing page is what its analytics tag needs (`product-analytics`).
+- **The public header's member links are plain `<a href>`s.** Signed out it shows Sign in and the call to action; signed in, one link to the member home replaces both. The logo links to `/` either way, so a member can still reach the landing page (`2026-12-13`, a live Q&A product sent a signed-in visitor's logo to their rooms and redirected `/`, and its owner could not reach the landing page at all). A default `<Link>` prefetches a dynamic route down to its nearest `loading.js`, which would run member code on every landing view, and a full page load out of the landing page is what its analytics tag needs (`product-analytics`).
 - **A small client component chooses them from `document.cookie`.**
   - A `__client_uat` or `__client_uat_<suffix>` cookie that is neither empty nor `0` reads as signed in.
   - The server renders the signed-out pair, so without JavaScript the links still work.
