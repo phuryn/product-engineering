@@ -47,3 +47,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## The coordinator checks running screens briefly at the end of each stage.
 
 - `2026-11-16`, owner: "The exploratory look at the screens is done by the managing session, not by the session that built it." The full walkthrough, rendered pass, critique and required scored audit moved to the phase's end before its review series.
+
+## A link or button names what the reader gets there, not the kind of page.
+
+- `2026-12-13`, a monitoring product's seven product pages, built from one template, labelled the hero's second button "Read the guide". The owner did not expect a step-by-step setup behind it, and four products had guides their own page never linked. A test reading the guide registry now holds both. The same day, a live Q&A product's pages had "Moderation guide" and "Branding guide" buttons.

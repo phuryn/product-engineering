@@ -23,6 +23,7 @@ description: "Mandatory for any product's screens, a builder's too, and any mock
 **Map the user's jobs before drawing any screen, a builder's included.** Work out what people come to do, with one row per job: the job in the user's words → its screen → the screen's one question → its primary action. Put the map in the proposal artifact and every stage brief adding screens. A screen with no job is cut; a job with no screen is a gap.
 
 - **The product's data rules stay out of the copy.** The brief lists them (how records are split, sampled, versioned or locked), and a screen shows each only as an outcome in plain words: "12 traces wait for your review", never the table or the method's own vocabulary.
+- **A link or button names what the reader gets there, not the kind of page.** "Read the guide" or "Docs" hides whether it leads to setup, reference or a sales page; "Set it up step by step" does not. A page about one product links every guide for it, held by a test that reads the guide list, so a new guide never hides in the index.
 - **Default to the familiar tool's structure when replacing one the owner knows.** Generalize that structure and justify every departure in the kit README.
 - **The example data fills every screen.** Fill every tab too. Show empty states on purpose beside it, so a click-through never meets an empty screen.
 
