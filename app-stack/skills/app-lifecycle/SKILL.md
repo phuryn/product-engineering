@@ -144,7 +144,7 @@ Apply `shipping-artifacts` for architecture, permissions, flows, variables and t
 
 - **Stop at the decision.** A stage that offers options (two design directions, a one-page plan, open questions) stops and lets the owner pick before building on it.
 - **From the first real slice on, the working mode is a flat list.** List what is wrong or missing. Each item says what should happen, rather than how to build it.
-- **Start the flight deck before the first phase of a long build.** Apply the `flight-deck` skill to set up its status, log and owner's page area before background builders or reviews start.
+- **Start the flight deck before the first phase of any delegated build.** Apply the `flight-deck` skill to set up its status, log and owner's page area before background builders or reviews start.
 - **Project the plan's status through `flight-deck` for owner progress reports.** "Where are we" and status decks use its files and the owner's page, never a separate account.
 
 **Name the owner's dashboard steps at the four stages needing them.** The agent cannot make those clicks; each stage says which and why:

@@ -76,3 +76,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## A coordinator that outlives a pack update reloads its skills.
 
 - `2026-12-13`, an e-signature product's coordinator, running since `2026-11-30`, applied this skill as loaded that day: "Start each phase of a long build in a fresh session", replaced on `2026-12-04`. It started a second coordinator for a new feature, and the owner stopped it. The same day this collection's maintaining session invoked the skill afresh and got a copy two days and 24 commits old, from a folder Claude Code keeps beside the installed one. In the coordinator, the owner's `/reload-skills` changed nothing: the skill still loaded from the old folder.
+
+## Archive an initiative's pair when it completes; the next one starts fresh.
+
+- `2026-12-13`, owner: a coordinator that runs for days takes one initiative after another, and nothing said when its status and log end, so both would grow for as long as the session lived. The owner asked that a finished initiative's files be archived, kept in history, and the next one started fresh.

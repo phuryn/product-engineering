@@ -1,6 +1,6 @@
 ---
 name: flight-deck
-description: "'What's the status', 'where were we', a progress report or status deck; long work that must survive compaction: multi-hour runs, background jobs, waiting on a decision."
+description: "'What's the status', 'where were we', a progress report or status deck; long work that must survive compaction: a delegated build and its reviews, multi-hour runs, background jobs, waiting on a decision."
 ---
 
 # Flight Deck — surviving your own context window
@@ -93,6 +93,8 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Keep one pair per area of work, not per repository.** A repository with three unrelated efforts wants three pairs; three repositories serving one effort want one. The area is the unit someone would ask a status question about.
 
+**Archive an initiative's pair when it completes; the next one starts fresh.** Otherwise the DONE list and the log grow with every initiative the coordinator takes on. When its last phase has shipped and nothing waits on the owner, move `STATUS.md` and `LOG.md` into a dated folder under `archive/` beside them. Remove its status from the owner's page and give the next initiative its own on the same page, so the owner keeps one link. The next plan still estimates from the archived log.
+
 **Keep files needed after a restart outside scratchpads and system temp.** Status, logs, scripts, tools and cited evidence belong in the repository or another persistent working folder. Keep sensitive operator files uncommitted and protected there. Cross-link from the log to the status, and from long-lived docs to both, so a fresh reader can resume.
 
 ## Reading them after a compaction
@@ -103,11 +105,11 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Start a fresh builder session for each stage, never a new coordinator.** Every turn re-reads the session's whole context, so a builder thread resumed for days pays for those days on every turn; start each builder as the selected CLI's reference in the `delegation` skill says. The coordinating session runs the whole build and compacts. Rewrite `STATUS.md` when a phase closes; the coordinator reads it first after a compaction.
 
-**A coordinator that outlives a pack update reloads its skills.** A session keeps the skill text it has read through every compaction. Claude Code also keeps serving a session the pack version it started with, and `/reload-skills` rereads that same version (observed `2026-12-13`). Before each phase or new feature starts, and before a phase's closing gate, compare the version a loaded skill's folder names with the one installed. When they differ, read each skill the work runs on from the installed folder (`installPath` in `~/.claude/plugins/installed_plugins.json`) and run its scripts from there. Or ask the owner to restart the session with `claude --resume` in its folder, on its host. Codex keeps each pack in one folder, so a Codex coordinator reads those skills again at that point instead.
+**A coordinator that outlives a pack update reloads its skills.** A session keeps the skill text it has read through every compaction. Claude Code also keeps serving a session the pack version it started with, and `/reload-skills` rereads that same version (observed `2026-12-13`). Before each phase or new feature starts, and before a phase's closing gate, compare the version a loaded skill's folder names with the one installed. When they differ, read each skill the work runs on from the installed folder and run its scripts from there. That folder is the `installPath` in `plugins/installed_plugins.json` under the session's config folder: `~/.claude`, unless `CLAUDE_CONFIG_DIR` names another. Or ask the owner to restart the session with `claude --resume` in its folder, on its host. Codex keeps each pack in one folder, so a Codex coordinator reads those skills again at that point instead.
 
 ## When NOT to use this
 
-**Skip this for short sessions, single-shot tasks and one-context-window work.** The overhead is real and pointless there. Use it when a session will outlive its own memory. You can usually tell at the start from background jobs, queues, or a run measured in hours.
+**Skip this for short sessions, single-shot tasks and one-context-window work.** The overhead is real and pointless there. Use it when a session will outlive its own memory. You can usually tell at the start from background jobs, queues, or a run measured in hours. A coordinator delegating even one phase to builders and reviewers qualifies, since the review rounds alone fill its context.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 
