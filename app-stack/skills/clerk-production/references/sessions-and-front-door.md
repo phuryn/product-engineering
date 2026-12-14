@@ -37,7 +37,7 @@
 
 ## The front door and the member home
 
-**The rule.** `/` and every public page (legal, pricing, anything a stranger may open) render the same for everyone and read no session:
+**The rule.** `/` and every public page (legal, pricing, anything a stranger may open) render the same for everyone, apart from the theme and the member link below, and read no session:
 
 - nothing under them calls `auth()`, `currentUser()`, the session seam or `<Show>`;
 - the root `<ClerkProvider>` takes the `nonce` but never `dynamic`;
@@ -53,14 +53,14 @@
 **Use the App Router shape below for pages that share the app layout.** Apply `product-analytics` § What binds for a standalone static landing document; it follows the same session and redirect boundary.
 
 - **One root layout**, holding `<html>`, the theme cookie and the provider. Several root layouts would reload the page between them.
-- **`app/(public)/layout.tsx`** holds the public header and footer and reads nothing.
+- **`app/(public)/layout.tsx`** holds the public header and footer and reads no session; its only read is the member-link cookie below.
 - **`app/(app)/layout.tsx`** holds `<UserButton />`, plus `<OrganizationSwitcher />` in the organization shape. Every page under it checks for itself.
 - **The public header's member links are plain `<a href>`s.** Signed out it shows Sign in and the call to action; signed in, one link to the member home replaces both. The logo links to `/` either way, so a member can still reach the landing page (`2026-12-13`, a live Q&A product sent a signed-in visitor's logo to their rooms and redirected `/`, and its owner could not reach the landing page at all). A default `<Link>` prefetches a dynamic route down to its nearest `loading.js`, which would run member code on every landing view, and a full page load out of the landing page is what its analytics tag needs (`product-analytics`).
-- **A small client component chooses them from `document.cookie`.**
+- **The server and a small client component choose them by the same cookie test.**
   - A `__client_uat` or `__client_uat_<suffix>` cookie that is neither empty nor `0` reads as signed in.
-  - The server renders the signed-out pair, so without JavaScript the links still work.
+  - The public layout reads the cookie from the request with `cookies()` and renders the matching links, so the first HTML is right and works without JavaScript. A static or CDN-cached page renders the signed-out pair instead.
   - The choice is a guess used for nothing else. A stale cookie says "signed in", and the member home sends the visitor to sign-in at no cost.
-  - **Read the cookie with `useSyncExternalStore`**: a `subscribe` that does nothing, the cookie test as the client snapshot, and `false` as the server snapshot, so hydration starts from the signed-out label. Not `useEffect` plus `setState`, which Next 16's default lint fails (`react-hooks/set-state-in-effect`; `2026-10-31`, an evals product). (`2026-11-07`, a live Q&A product, medians of 20 on a local production build, Next 16 with a Clerk development instance: the cookie was readable at 43 ms, before first paint at 124 ms; Clerk's client had a user at 621 ms. Waiting for Clerk client state swaps the header about half a second after the page appears; production network and instance were not measured.)
+  - **Read the cookie with `useSyncExternalStore`**: a `subscribe` that does nothing, the cookie test as the client snapshot, and the server's answer, passed in as a prop, as the server snapshot (`false` on a static page), so hydration starts from the label the HTML shows. Not `useEffect` plus `setState`, which Next 16's default lint fails (`react-hooks/set-state-in-effect`; `2026-10-31`, an evals product). (`2026-11-07`, a live Q&A product, medians of 20 on a local production build, Next 16 with a Clerk development instance: the cookie was readable at 43 ms, before first paint at 124 ms; Clerk's client had a user at 621 ms. Waiting for Clerk client state swaps the header about half a second after the page appears; production network and instance were not measured. That measured when the cookie was readable, not when the label changed. `2026-12-14`, the same product on a throttled mobile profile, 4x CPU and 150 ms round trips: with `false` as the server snapshot, a signed-in visitor saw Sign in for a median 1.76 s after first paint, 5 loads each on `/` and `/pricing`, because a client component acts only after hydration. With the server reading the cookie, Sign in showed in 0 of 20 loads, and time to first byte was unchanged, 13.4 against 13.5 ms.)
 
 **The App Router landing renders per request.** The nonce CSP and the theme cookie require per-request rendering for every page in that layout. Check every HTML route under the nonce policy in the production build (`csp-and-variables.md § The CSP header`).
 
@@ -79,7 +79,7 @@
 
 - A source guard: nothing under `src/app/(public)/`, `src/app/layout.tsx` or any component the landing composes imports `@clerk/nextjs/server` or the session seam, calls `auth()` or `currentUser()`, or renders `<Show>`, and the root provider has no `dynamic`. When analytics is opted into the shared App Router, apply `product-analytics` § What binds for the additional source guard, regardless of where the component mounts or whether its project id is set.
 - A unit test of the cookie parser: plain and suffixed names, `0`, empty, absent.
-- In the public browser suite, `/` renders the landing with and without Clerk's cookies, and with JavaScript off, with no redirect. The header shows Sign in and the call to action without the cookie, and one link to the member home with it.
+- In the public browser suite, `/` renders the landing with and without Clerk's cookies, and with JavaScript off, with no redirect. The header shows Sign in and the call to action without the cookie, and one link to the member home with it, in the first HTML as well.
 - In the authenticated suite (`authenticated-mile.md`):
   - signing in lands on the member home directly;
   - a signed-in visit to `/` stays on `/`;
@@ -87,7 +87,7 @@
 
 **Reason:** a stranger's first paint must not wait on Clerk or the database to decide what to show, when what it shows is the same for everyone. And a member gets one address that is theirs.
 
-**Reopen:** never for the session read. A static or CDN-cached `/` reopens the nonce CSP and the server-read theme. Taking `/` out of the middleware reopens "the nonce policy comes from Clerk's middleware" (`csp-and-variables.md § The CSP header`). Say which, in the product's declared shape.
+**Reopen:** never for the session read. A static or CDN-cached `/` reopens the nonce CSP, the server-read theme and the server-read member link. Taking `/` out of the middleware reopens "the nonce policy comes from Clerk's middleware" (`csp-and-variables.md § The CSP header`). Say which, in the product's declared shape.
 
 **Receipts.**
 
