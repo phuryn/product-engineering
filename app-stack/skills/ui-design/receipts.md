@@ -14,6 +14,8 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-11-03`, an evals product's artifact imitated its kit, invented borderless buttons and misaligned chips; its builder had read this page but never the method.
 
+- `2026-12-14`, the owner noticed sessions checking their artifacts' renders at several widths and themes, and polishing pages built only to report or ask. A status page only has to be readable; a proposal for a new product or a larger initiative stays polished, since the owner shares those with readers and organizations share them with stakeholders. The Artifacts tool's own guide asks every page to look like a studio's work, which is the push this rule answers.
+
 ## Keep the product's kit in three files and compose every screen from it.
 
 - `2026-11-05`, owner decision.
