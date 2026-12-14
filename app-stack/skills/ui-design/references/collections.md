@@ -383,7 +383,7 @@ Its non-negotiables:
 
 ## `artifact-design` (built into Claude Code): pages published as claude.ai artifacts
 
-**It leads only for a page published as an artifact**, such as a review's specimens or a report for the owner. An artifact that mocks a product screen loads and composes the product's kit and satisfies the method (`SKILL.md § What binds`). A work-status page, a decisions page and a small proposal's page around its screens only have to be readable, so it does not lead there.
+**It leads only for a page published as an artifact**, such as a review's specimens or a report for the owner. An artifact that mocks a product screen loads and composes the product's kit and satisfies the method (`SKILL.md § What binds`). A work-status page, a page collecting the owner's decisions about the work and a small proposal's page around its screens only have to be readable, so it does not lead there.
 
 ## Where they disagree, and the side this skill takes
 
@@ -402,7 +402,7 @@ The pre-ship row gives the full checks. Apply the scope in `SKILL.md` § Complet
 | What a screen says | `references/screens.md § What a screen may claim`, and `frontend-design`'s section on writing | sentences only as true as what the renderer is handed; one function for every summary of a state | — |
 | Before it ships | `references/screens.md § What to verify visually`, then Impeccable | every width, state, theme and role; Pro Max's web checks (`quick-reference.md` §1–3, §8, §9, inside the UI/UX Pro Max skill; without it, its distilled list in `collections.md`) as a quick pass; Impeccable's audit, hardening and polish | Pro Max's native/mobile pre-delivery checklist for web work; Impeccable's commands that write their own design documents, and any redesign through it; ellipsis for text a person typed |
 | The owner judges the look | `references/review.md` | measured claims, before/after specimens in the real tokens, fixes split from the owner's calls | opinions without numbers |
-| A page published as a claude.ai artifact, except a work-status page, a decisions page and a small proposal's page around its screens, which only have to be readable while their screens keep the method's check (`SKILL.md § What binds`) | `artifact-design` (built in) | its page contract and both themes | — |
+| A page published as a claude.ai artifact, except a work-status page, a page collecting the owner's decisions about the work and a small proposal's page around its screens, which only have to be readable while their screens keep the method's check (`SKILL.md § What binds`) | `artifact-design` (built in) | its page contract and both themes | — |
 
 | Question | They say | This skill |
 |---|---|---|
