@@ -228,3 +228,12 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** one product's measured page on 8 December, the owner's other two products, and competitors' pages read the same day. The best-practice sources came from search summaries, not the pages.
 - **Reopen when:** a second product's landing fails a review the stage 8 line should have prevented.
 - **Decided by:** the maintaining session; the owner can overrule.
+
+## Purchase links hidden inside app-store shells
+
+- **2026-12-14 · deferred.**
+- **Request:** a rule that a product's shared header, phone menu and footer declare which links an Android or iOS store shell loading the same web pages may show, so every purchase surface, Pricing included, is hidden there, with a browser test.
+- **Reason:** one product ships store shells. A store's review rejects a build over it loudly, not silently, and the stores' rules on linking out to web purchases have shifted by region in the past two years, so a rule written now would date fast. The product keeps its own rule and test.
+- **Evidence:** that product's footer hides purchase links in its shells with a class today; its header, phone menu and member footer have no rule yet.
+- **Reopen when:** a second product ships a store shell, or a store rejects or removes a build over a purchase link.
+- **Decided by:** the maintaining agent.
