@@ -169,6 +169,6 @@ The product's own invariants are each a sentence a migration can be checked agai
   - Middleware attaches the session and protects nothing by path.
   - A check in a layout alone is not a check: the page checks.
   - On this stack Clerk v7 deprecates `createRouteMatcher`, and `proxy.ts` (Next 16's name for middleware) only attaches the session. (`2026-08-27`, building the first slice with sign-in and data.)
-- **The front door reads no session.** `/` and every public page are the same for everyone. They never branch on who is signed in, and a signed-in visitor is never redirected away. The member home is its own route, which checks for itself.
+- **The front door reads no session.** `/` and every public page are the same for everyone but the header's member link, chosen from a cookie hint. They never branch on who is signed in, and a signed-in visitor is never redirected away. The member home is its own route, which checks for itself.
   - **Reason:** what the front door shows is the same for everyone, so its first paint must not wait on the identity provider or the database.
   - The full rule, its tests and the stack's mechanics: `clerk-production § The front door and the member home`.
