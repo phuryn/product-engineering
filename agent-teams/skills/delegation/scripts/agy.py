@@ -428,6 +428,15 @@ def diagnostic_key(text):
     return " ".join(text.casefold().split())
 
 
+def sandbox_bypass_deny_ignored(stderr):
+    return any(
+        re.search(r"\bunsandboxed\b", line)
+        and re.search(r"\bpermission rules?\b", line)
+        and re.search(r"\b(?:invalid|ignor(?:e[sd]?|ing))\b", line)
+        for line in map(diagnostic_key, stderr.splitlines())
+    )
+
+
 def error_lines(value):
     if isinstance(value, dict):
         lines = []
@@ -476,8 +485,18 @@ def append_cli_diagnostics(problems, warnings, run, failed):
 def judge(run, mode, expected_session=None, git_changed=False, git_observable=True, mcp=False, no_sandbox=False):
     problems, warnings = [], []
     tools = run.tools()
-    if mode == "review" and run.subject_root is None:
-        warnings.append("subject reads unverified: no recorded subject_root")
+    sandboxed = mode == "review" or (mode == "build" and not no_sandbox)
+    if sandboxed and sandbox_bypass_deny_ignored(run.stderr):
+        warnings.append("this CLI ignores the sandbox-bypass deny. Commands the agent runs outside the sandbox "
+                        "run with the user's rights, and the wrapper cannot detect them.")
+    source_changed = mode == "review" and git_changed
+    if mode == "review":
+        if run.subject_root is None:
+            warnings.append("subject reads unverified: no recorded subject_root")
+        if not git_observable:
+            warnings.append("review source checkout could not be checked")
+        if source_changed:
+            problems.append("review changed the source checkout")
     counts = {"commands": 0, "reads": 0, "searches": 0, "tool_errors": 0}
     for step in tools:
         name, state = tool_name(step), step.get("state")
@@ -526,10 +545,10 @@ def judge(run, mode, expected_session=None, git_changed=False, git_observable=Tr
         problems.append("inconsistent output conversation ids")
     if problems:
         append_cli_diagnostics(problems, warnings, run, True)
-        return (3 if not denied and quota_failure(run) else 1), problems, warnings, counts, duration
+        return (3 if not (denied or source_changed) and quota_failure(run) else 1), problems, warnings, counts, duration
     for step in tools:
         name, state = tool_name(step), step.get("state")
-        if name == "run_command" and (mode == "review" or (mode == "build" and not no_sandbox)):
+        if name == "run_command" and sandboxed:
             if parameters(step).get("BypassSandbox"):
                 problems.append(mode + " attempted run_command with BypassSandbox")
         if mode in ("consult", "review") and (name in SUBAGENTS or name == "run_workflow"):
@@ -727,6 +746,15 @@ def git_status(cwd, excluded=()):
         return None
 
 
+def review_source_state(cwd, excluded):
+    status = git_status(cwd, excluded)
+    try:
+        head = git(cwd, "rev-parse", "--verify", "HEAD")
+    except (OSError, subprocess.SubprocessError):
+        return status, None
+    return status, head.stdout.strip() if head.returncode == 0 else None
+
+
 def snapshot_manifest(root):
     manifest = {}
     def walk_error(exc):
@@ -796,7 +824,7 @@ def snapshot(source, revision, keep=False):
         diagnostic("review snapshot: " + str(clone) + "; commit " + commit)
         diagnostic("review sources cannot be disabled (observed 2026-11-14, CLI 1.5.8): workspace AGENTS.md/GEMINI.md and ~/.gemini/ rules load when present, plus five built-in skills")
         baseline = snapshot_manifest(clone)
-        yield clone
+        yield clone, repo
     finally:
         if clone.is_dir():
             changes = git_status(clone)
@@ -1319,7 +1347,7 @@ def run_main(args):
         folder = handoff_dir(cwd)
         mappings = []
         if mode == "review":
-            run_cwd = stack.enter_context(snapshot(cwd, args.rev, args.keep_snapshot and not args.dry_run))
+            run_cwd, source_repo = stack.enter_context(snapshot(cwd, args.rev, args.keep_snapshot and not args.dry_run))
             folder = run_cwd.parent / "handoff"
             mappings = review_path_mappings(cwd, args.cwd, run_cwd)
         warn_user_customizations()
@@ -1366,6 +1394,9 @@ def run_main(args):
         if not session:
             diagnostic("sign-in route: " + route)
         sinks, excluded, metadata_sinks = [], [state_file(cwd), folder], []
+        if mode == "review":
+            # The disposable clone can live inside the source when the user sets TMPDIR there.
+            excluded.append(run_cwd.parent)
         answer_sink = None
         if args.out:
             output = Path(args.out).expanduser().absolute()
@@ -1387,7 +1418,11 @@ def run_main(args):
             metadata.update(subject_root=str(run_cwd), subject_paths=subject_paths)
         for path, offset in metadata_sinks:
             path.write_text(json.dumps(dict(metadata, start_offset=offset)), encoding="utf-8")
-        before = git_status(run_cwd, excluded) if mode == "consult" and listing_data is not None else None
+        check_consult = mode == "consult" and listing_data is not None
+        if mode == "review":
+            before = review_source_state(source_repo, excluded)
+        else:
+            before = git_status(cwd, excluded) if check_consult else None
         run = execute(command, run_cwd, args.timeout, sinks, brief)
         run.non_subject_paths = non_subject
         if mode == "review":
@@ -1401,13 +1436,19 @@ def run_main(args):
                 warning("no output conversation id; this turn cannot be saved for resume")
             else:
                 warning("unexpected conversation id; saved state was not replaced")
-        after = git_status(run_cwd, excluded) if mode == "consult" and listing_data is not None else None
+        if mode == "review":
+            after = review_source_state(source_repo, excluded)
+            git_observable = None not in before and None not in after
+            git_changed = any(old is not None and new is not None and old != new for old, new in zip(before, after))
+        else:
+            after = git_status(cwd, excluded) if check_consult else None
+            git_observable = mode != "consult" or (before is not None and after is not None)
+            git_changed = before != after
+        verdict = judge(run, mode, session, git_changed, git_observable, mcp=args.mcp, no_sandbox=args.no_sandbox)
         metadata.update(process_exit=run.code, stderr=run.stderr, timed_out=run.timed_out,
-                        git_changed=before != after, git_observable=(mode != "consult" or (before is not None and after is not None)))
+                        git_changed=git_changed, git_observable=git_observable, warnings=verdict[2])
         for path, offset in metadata_sinks:
             path.write_text(json.dumps(dict(metadata, start_offset=offset)), encoding="utf-8")
-        verdict = judge(run, mode, session, before != after, before is not None and after is not None,
-                        mcp=args.mcp, no_sandbox=args.no_sandbox)
         pending_advice[0] = DENIAL_ADVICE in verdict[1]
         code = report(verdict, advice=False)
         if code and (run.result or {}).get("response") and (args.out or args.log):

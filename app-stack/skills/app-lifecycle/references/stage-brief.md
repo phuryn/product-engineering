@@ -40,7 +40,8 @@
 ## Builder boundaries
 
 You never deploy, apply migrations, push, change a provider setting or secret, or read production credentials.
-Only one agent runs suites on shared development data at a time; coordinate the test window with the session agent.
+You make no machine-level change outside the worktree (global config or installs, PATH, drive mappings, links, junctions); a test that needs one stops and names it.
+Only one agent runs suites on shared development data at a time; coordinate the test window with the session agent. Heavy suites run one at a time on one machine; say in the handoff whether any runs overlapped.
 Hand new migrations to the session agent to apply to development before running tests that need them.
 Run tests against development with dedicated test accounts. Hand back each suite's command, its counts, each skipped test by name and the path of its full log, from a run started after your last edit. Keep the log outside the checkout, open it at launch with the time, checkout and command as typed (no secret expanded), and end it with the runner's exit code. The coordinator checks that evidence, reruns what it does not cover, and runs the full gate at phase end.
 

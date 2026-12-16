@@ -91,3 +91,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## A check that covers a class names who can reach the state.
 
 - `2026-11-19`, an agent product (an editor extension, a desktop app and a web relay): after one real overflow finding, the coordinator added a check to every scene that nothing spills its box at 260 and 320 pixels wide. It failed 11 of 12 runs on non-defects and cost about a day; 372 of the frames were desktop windows that cannot be made that narrow. The owner: "But who uses such screens?" The product now keeps a table of supported widths.
+
+## Nothing else touches the gate's data while it runs.
+
+- `2026-12-16`, a remote-control product: a builder ran the relay's legacy end-to-end suite while the extension's full unit suite (439 files) ran on the same machine. A mobile replay case timed out waiting for a socket and passed alone; the same day a lifecycle timing test failed in a full run under load and passed alone, 13 of 13. Once builders ran full suites themselves, overlapping runs produced reds that cost a round to explain.

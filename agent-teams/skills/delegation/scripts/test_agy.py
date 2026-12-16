@@ -25,6 +25,7 @@ WINDOWS_DNS_DENIED = (
     "    + CategoryInfo : ResourceUnavailable: (example.com:String) [Resolve-DnsName], Win32Exception\n"
     "    + FullyQualifiedErrorId : 5,Microsoft.DnsClient.Commands.ResolveDnsName"
 )
+INVALID_UNSANDBOXED_RULES = 'warning: Invalid "unsandboxed" permission rules found; they are ignored and grant nothing:'
 
 
 def symlink_or_skip(link, target, *, target_is_directory=False):
@@ -69,6 +70,15 @@ def command(index, text="cat subject.txt", code=0):
 class VerdictTests(unittest.TestCase):
     def code(self, run, mode="consult", **kwargs):
         return agy.judge(run, mode, **kwargs)[0]
+
+    def test_sandbox_bypass_deny_ignored_from_stderr(self):
+        for stderr in (INVALID_UNSANDBOXED_RULES + "\n  unsandboxed(*)",
+                       "[agy] Ignoring the permission rule 'UNSANDBOXED(*)' for this account."):
+            self.assertTrue(agy.sandbox_bypass_deny_ignored(stderr), stderr)
+        for stderr in ("", 'warning: Invalid "command" permission rules found',
+                       'Loaded "unsandboxed" permission rules\nwarning: Ignored a command permission rule',
+                       "Error: Permission denied for unsandboxed(git status)"):
+            self.assertFalse(agy.sandbox_bypass_deny_ignored(stderr), stderr)
 
     def test_sandboxed_runs_reject_command_bypass_in_any_state(self):
         for mode in ("review", "build"):
@@ -174,6 +184,11 @@ class VerdictTests(unittest.TestCase):
         self.assertEqual(verdict[0], 0)
         self.assertIn("unknown tool", " ".join(verdict[2]))
 
+    def test_review_warns_when_source_checkout_could_not_be_checked(self):
+        verdict = agy.judge(stream(read()), "review", git_observable=False)
+        self.assertEqual(verdict[0], 0)
+        self.assertIn("review source checkout could not be checked", verdict[2])
+
     def test_reads_must_succeed_and_review_brief_is_excluded(self):
         self.assertEqual(self.code(stream()), 2)
         self.assertEqual(self.code(stream(tool(1, "read_file", "ERROR", error="No such file"))), 2)
@@ -259,8 +274,9 @@ else:
     record['subject_contents'] = pathlib.Path('notes.txt').read_text() if pathlib.Path('notes.txt').exists() else None
     if config.get('sleep'):
         time.sleep(config['sleep'])
+    mutation_root = pathlib.Path(config.get('mutation_root', '.'))
     if config.get('mutate'):
-        pathlib.Path('changed.txt').write_text('changed')
+        (mutation_root / 'changed.txt').write_text('changed')
     def send(obj):
         print(json.dumps(obj), flush=True)
     send({'event':'init','conversation_id':config.get('init_id'),'init':{'model':'synthetic-model','cwd':os.getcwd()}})
@@ -274,9 +290,9 @@ else:
     if config.get('listing_only'):
         steps = [('read_file','DONE',{'Path':listing_match.group(1)},'generated file list')]
     if config.get('commit_mutation'):
-        pathlib.Path('notes.txt').write_text('committed by reviewer')
-        subprocess.run(['git','add','notes.txt'],check=True)
-        subprocess.run(['git','-c','user.name=Probe','-c','user.email=probe@example.invalid','commit','-m','review mutation'],capture_output=True,check=True)
+        (mutation_root / 'notes.txt').write_text('committed by reviewer')
+        subprocess.run(['git','add','notes.txt'],cwd=mutation_root,check=True)
+        subprocess.run(['git','-c','user.name=Probe','-c','user.email=probe@example.invalid','commit','-m','review mutation'],cwd=mutation_root,capture_output=True,check=True)
     for index, (name,state,params,output) in enumerate(steps):
         send({'event':'step_update','step_update':{'conversation_id':session,'step_index':index,'step_type':'tool','tool_name':name,'state':state,'tool_info':{'parameters':params,'output':output}}})
     if not config.get('no_result'):
@@ -448,6 +464,20 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(settings, {"permissions":{"deny":["write_file(*)","command(*)","unsandboxed(*)","read_url(*)","execute_url(*)","mcp(*)"]}})
         self.assertNotIn("--sandbox", argv)
 
+    def test_ignored_bypass_deny_warns_only_on_sandboxed_runs_and_is_recorded(self):
+        self.configure(stderr=INVALID_UNSANDBOXED_RULES)
+        expected = ("this CLI ignores the sandbox-bypass deny. Commands the agent runs outside the sandbox "
+                    "run with the user's rights, and the wrapper cannot detect them.")
+        for mode, flags, warned in (("review", [], True), ("build", [], True),
+                                    ("consult", [], False), ("build", ["--no-sandbox"], False)):
+            with self.subTest(mode=mode, flags=flags):
+                log = self.root / "ignored-rules.jsonl"
+                result = self.invoke("--new", "--mode", mode, *flags, "--log", str(log), "Read and answer")
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertEqual(result.stderr.count("[agy.py] warning: " + expected), int(warned), result.stderr)
+                metadata = json.loads(Path(str(log) + ".meta.json").read_text())
+                self.assertEqual(expected in metadata["warnings"], warned)
+
     def test_failed_run_keeps_id_and_no_success_answer(self):
         out = self.cwd / "answer.txt"
         self.configure(result={"denied_actions":[{"action":"command"}]})
@@ -520,6 +550,34 @@ class IntegrationTests(unittest.TestCase):
         count = len(self.records(models=True))
         self.assertEqual(self.invoke("--mode", "review", "--rev", "no-such-local-ref", "Review").returncode, 1)
         self.assertEqual(len(self.records(models=True)), count)
+
+    def test_review_checks_source_checkout_and_excludes_its_own_outputs(self):
+        output = self.cwd / "review.txt"
+        log = self.cwd / "review-log.jsonl"
+        args = ("--mode", "review", "--out", str(output), "--log", str(log), "Review")
+        unchanged = self.invoke(*args)
+        self.assertEqual(unchanged.returncode, 0, unchanged.stderr)
+        self.assertIn("Synthetic successful answer.", output.read_text())
+
+        self.configure(mutate=True, mutation_root=str(self.cwd))
+        changed = self.invoke(*args)
+        self.assertEqual(changed.returncode, 1, changed.stderr)
+        self.assertIn("review changed the source checkout", changed.stderr)
+        self.assertEqual(output.read_text(), "")
+
+        replay = self.invoke("--replay", str(log))
+        self.assertEqual(replay.returncode, 1, replay.stderr)
+        self.assertIn("review changed the source checkout", replay.stderr)
+
+    def test_review_fails_if_source_head_changed_with_clean_status(self):
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        head = self.git("rev-parse", "HEAD")
+        self.configure(commit_mutation=True, mutation_root=str(self.cwd))
+        result = self.invoke("--mode", "review", "Review")
+        self.assertEqual(self.git("status", "--porcelain"), "")
+        self.assertNotEqual(self.git("rev-parse", "HEAD"), head)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("review changed the source checkout", result.stderr)
 
     def test_live_review_log_replay_keeps_exact_brief_exclusion(self):
         self.configure(brief_only=True)

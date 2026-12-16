@@ -35,13 +35,13 @@ The detector checks `.agents/`, `.agent/`, `_agents/` and `_agent/` from the wor
 
 ## Three modes
 
-**Set each turn's boundary and judge the events it actually produced.** The wrapper repeats settings on every resume, closes stdin and starts the process in `--cwd`. CLI behavior in this table was observed `2026-11-14`, CLI 1.5.8, macOS.
+**Set each turn's boundary and judge the events it actually produced.** The wrapper repeats settings on every resume, closes stdin and starts the process in `--cwd`. Sandboxed shell reach in this table was observed `2026-11-14`, CLI 1.5.8, macOS.
 
 | Mode | What the wrapper sets | What can still happen | Session |
 |---|---|---|---|
 | `consult` | Deny file writes, commands, unsandboxed scripts, URLs and MCP; provide a repository file list | File reads by path; web search remains available and is counted | Saved id; continued by default |
-| `build` | Sandbox, unless the turn passes `--no-sandbox` (§ Builder); deny URLs and MCP, unless `--mcp` enables MCP; while sandboxed, deny and fail any command that bypasses the sandbox | Sandboxed: shell writes in the workspace, temp, caches and added folders; staging and commits fail. Unsandboxed: whatever the user's own rights allow | Saved id; continued within the stage |
-| `review` | Fresh detached clone without hardlinks; sandbox; deny file-tool writes, URLs, MCP and sandbox bypass, and fail a run that bypassed it; add only copied inputs | Shell writes in the clone, temp, caches and handoff folder; web search causes failure | Always new; never saved or resumed |
+| `build` | Sandbox unless the turn passes `--no-sandbox` (§ Builder). Deny URLs. Deny MCP unless `--mcp` enables it. While sandboxed, send `unsandboxed(*)` and reject any bypass marked in the events | Sandboxed shell writes in the workspace, temp, caches and added folders; staging and commits fail. Commands outside the sandbox, and every command under `--no-sandbox`, run with the user's rights (§ Builder) | Saved id; continued within the stage |
+| `review` | Fresh detached clone without hardlinks. Sandbox. Deny file-tool writes, URLs and MCP. Send `unsandboxed(*)`, reject bypasses marked in the events and fail if the source checkout changes. Add only copied inputs | Sandboxed shell writes in the clone, temp, caches and handoff folder. Commands outside the sandbox run with the user's rights (§ Builder). Web search causes failure | Always new; never saved or resumed |
 
 `manage_task` is a known command-status tool, allowed in build and review; a completed call fails consult. Consult also fails on completed unknown tools; consult and review fail on every subagent or workflow attempt, including tool errors.
 
@@ -82,7 +82,7 @@ Keep the adjacent `.meta.json` file too. Replay uses its brief path, subject roo
 python3 <skill dir>/scripts/agy.py --replay <events.jsonl> --mode review
 ```
 
-Exit 1 means a failed or empty run, missing result, denied permission, missing binary, unsupported flag, or a paid route without `--allow-paid`. Exit 2 means a broken boundary or missing successful read. Exit 3 means documented quota wording, not the CLI's own timeout exit 3. The wrapper maps `finished_reason: print_timeout` to exit 1; `--timeout` defaults to 3,600 seconds, with a later process kill as backup.
+Exit 1 covers a changed review source checkout, a failed or empty run, a missing result and a denied permission. Missing binaries, unsupported flags and a paid route without `--allow-paid` also exit 1. Exit 2 means a broken boundary or missing successful read. Exit 3 means documented quota wording, not the CLI's own timeout exit 3. The wrapper maps `finished_reason: print_timeout` to exit 1. `--timeout` defaults to 3,600 seconds, with a later process kill as backup.
 
 **Use the wrapper for every Gemini turn.** If `<skill dir>/scripts/agy.py` is missing or unusable, stop and report the blocker.
 
@@ -126,13 +126,17 @@ Shell `curl https://example.com` exited 6 and `curl http://1.1.1.1` exited 7 (ob
 
 **Leave sandboxed build changes unstaged for the session agent to commit.** `git add -A && git commit` exited 128 because `.git/index.lock` could not be created (observed `2026-11-14`, CLI 1.5.8, macOS). The standing sentence tells the builder to leave its changes in the working tree. Read the diff before the session agent stages or commits it.
 
-**Inside the sandbox, keep default permissions and never request a bypass.** A failed command invited `BypassSandbox`; requesting permission ended the turn empty (observed `2026-11-14`, CLI 1.5.8, macOS). A file-tool write outside allowed folders also needed permission and ended empty. The standing sentence tells the builder not to ask to leave the sandbox.
+**Inside the sandbox, keep default permissions and never request a bypass.** A failed command invited `BypassSandbox`, and requesting permission ended the turn empty (observed `2026-11-14`, CLI 1.5.8, macOS). An outside file-tool write also needed permission and ended empty. The wrapper rejects a bypass when the event records `BypassSandbox`.
+
+**When the CLI ignores the bypass deny, command reach depends on the brief.** With a personal Google account, the CLI ignored `unsandboxed` rules, granted a requested bypass without approval and omitted `BypassSandbox` from the event (observed `2026-12-16`, CLI 1.5.32, Windows 11). The sandbox itself still refused an outside write and DNS lookups. A riskier bypass did not run: asked to delete a file outside the workspace, the headless turn ended empty and the file stayed. `--mode auto` was accepted, but the run still reported `request-review`. No tested setting kept sandboxed commands available while denying the bypass. `toolPermission: proceed-in-sandbox` still granted the bypass. `toolPermission: strict` denied even file reads, and `permissions.ask: ["command(*)"]` denied every command.
+
+The wrapper warns that commands outside the sandbox run with the user's rights and that it cannot detect them. As with `--no-sandbox`, the build or review relies on its instructions to bound the agent's commands. A review still runs in a disposable clone, with file-tool writes denied and the source checkout checked separately (§ Reviewer).
 
 **A linked worktree's external git directory is outside the sandbox.** Git could not read its history; a self-contained clone worked (observed `2026-11-14`, CLI 1.5.8, macOS). The wrapper warns on a linked worktree.
 
 **Do not substitute CLI permission modes for the wrapper's boundaries.** `--mode auto` was unavailable for the account and continued in default mode (observed `2026-11-14`, CLI 1.5.8, macOS). `accept-edits` allowed edits but auto-denied every command. Plan mode added a prefix, wrote a plan under the user's configuration directory and asked for confirmation; it was no write barrier.
 
-**A test-running build runs without the sandbox, bounded by its brief.** Pass `--no-sandbox` on every turn of a build whose tests need development network access, as Codex builds use `danger-full-access`. This is the author's chosen default; the product owner can choose another boundary and record any resulting test handback. `--no-sandbox` removes the shell's restrictions, so commands and writes run with the user's own rights; the wrapper prints that fact every turn. The brief supplies the boundary: no deploys, applied migrations, pushes, provider-setting or secret changes, or production-credential reads. Only one agent runs suites on shared development data at a time. The wrapper's deny rules still refuse the agent's own URL actions (`read_url`, `execute_url`) in every build. (`2026-12-04`: the owner chose this over offline Gemini builds, after a sandboxed build's suites ran through the session agent.) A user's `--add-dir` remains available in consult and build; each build turn says the shell can write in those added folders. `--mcp` permits configured MCP in build mode; its enforcement has not been established (§ Not established).
+**A test-running build runs without the sandbox, bounded by its brief.** Pass `--no-sandbox` on every turn of a build whose tests need development network access, as Codex builds use `danger-full-access`. This is the author's chosen default; the product owner can choose another boundary and record any resulting test handback. `--no-sandbox` removes the shell's restrictions, so commands and writes run with the user's own rights; the wrapper prints that fact every turn. The brief supplies the boundary: no deploys, applied migrations, pushes, provider-setting or secret changes, or production-credential reads. Nor any machine-level change outside the worktree: global config or installs, PATH, drive mappings, links or junctions; a test needing one stops and names it. Only one agent runs suites on shared development data at a time. The wrapper's deny rules still refuse the agent's own URL actions (`read_url`, `execute_url`) in every build. (`2026-12-04`: the owner chose this over offline Gemini builds, after a sandboxed build's suites ran through the session agent.) A user's `--add-dir` remains available in consult and build; each build turn says the shell can write in those added folders. `--mcp` permits configured MCP in build mode; its enforcement has not been established (§ Not established).
 
 Keep file-only builds sandboxed; the sandbox refuses shell network (above). When the owner keeps a test-running build sandboxed, the session agent runs every network-dependent suite, returns failures to the builder and rechecks the fixes. Budget that loop.
 
@@ -149,6 +153,8 @@ python3 <skill dir>/scripts/agy.py --mode review --cwd <repo> --rev HEAD --read 
 **Attach external review inputs before asking the snapshot to read them.** The wrapper rewrites attachment paths first, then source-repository paths to the snapshot, preserving path boundaries. It validates a quoted span as one filename or a command naming a path, and prints how many path occurrences changed. A named snapshot path that does not exist stops the run before a model starts; attach the file or commit it. Review refuses user `--add-dir` because that would expose another writable folder.
 
 **Review a fresh detached clone and report what changed inside it.** The wrapper clones with `--no-hardlinks`, so rewriting an object inside the clone cannot rewrite a source object through a hardlink. It excludes uncommitted work and warns when any exists. `--rev` selects the snapshot; `--keep-snapshot` keeps both clone and handoff folder. Otherwise their temporary parent is deleted after clone changes are reported.
+
+**Fail the review if the source checkout's Git status or `HEAD` changes.** The wrapper compares both before and after the turn, excluding its own handoff, state and output paths from status. It warns if it cannot complete the comparison.
 
 **Require successful subject reads even when the partner answers confidently.** File-tool writes are denied, while the shell retains the reach documented under Builder (observed `2026-11-14`, CLI 1.5.8, macOS). The gate requires a completed file-tool read inside the snapshot or of a current attachment copy. Shell output does not count, Git included, because a recorded command line proves neither where it ran nor what it read. A review that only ran `git show` fails; the standing brief tells the reviewer to read with the file tool. The `reads=` diagnostic keeps its broader count; subject-read evidence is checked separately. The wrapper also rejects completed file-tool writes, any delegation attempt, any web search and unknown tools. Tool errors can mean a missing file or a permission failure; neither proves a successful read.
 
@@ -176,6 +182,7 @@ Known workspace hook and plugin entries are refused unless `--allow-hooks` is pa
 - How far the CLI walks for customization roots outside a repository.
 - Whether a subagent inherits deny rules, or anything carries between separate conversations.
 - Linux, and on Windows a connection by IP address: there the probe proves only that the sandbox refuses DNS lookups.
+- Sandbox-bypass behavior on Linux and macOS with CLI 1.5.32.
 - The API-key and Cloud routes.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside `SKILL.md`. Read it when a rule's edge is unclear.
