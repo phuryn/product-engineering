@@ -118,8 +118,8 @@ code handoff, not the stage done."
 ## Validation actually run                 <per suite: the command, its exit
                                             code and counts as the runner
                                             printed them, the path of the
-                                            runner's full log and when it
-                                            finished; what was written but
+                                            runner's full log and when the
+                                            run started; what was written but
                                             not run; any attempt that may have
                                             reached a real system>
 ## Commands for you                        <each operational step as one command>

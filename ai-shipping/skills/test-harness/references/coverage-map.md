@@ -4,7 +4,7 @@ The record of what was verified, by which run, and what was not. What the map mu
 
 ## Who writes it
 
-- **Written by whoever ran the gate, and by nobody else.** A builder records only runs it performed, with their limits. The session agent rewrites stage-completion evidence from its own full run, not by editing the builder's numbers. (`2026-09-16` and `2026-09-17`, blocked builder runs were reported in the coordinator's name with invented counts.)
+- **Written by whoever ran the gate, and by nobody else.** A builder records only runs it performed, with their limits and log paths. The session agent keeps a builder's line once it has checked that run's log (`delegation` § When it comes back), and writes the full gate's evidence from its own run, never by editing the builder's numbers. (`2026-09-16` and `2026-09-17`, blocked builder runs were reported in the coordinator's name with invented counts.)
 - **Update the map with its tests, starting in the first data stage.** Under `app-lifecycle`, it lands with stage 5's core docs. (`2026-11-14`, an evals product: core docs arrived two weeks into the build, after the original session was lost.)
 - **Stage-by-stage harness receipts go here, not into the doc that describes the test method.** The method doc holds the harnesses and the rules; what each stage ran belongs in the map. (`2026-10-24`, a monitoring product's test-method doc had grown about 150 lines of per-stage harness tables above its method.)
 - **In a product that keeps the map by hand**, the `derive-tests` skill in `check` mode lists where it is stale and writes nothing; never run the writing mode over it (`release-gate` § Static audits).

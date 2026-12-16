@@ -83,7 +83,7 @@ The `saas-authorization` skill explains what each protects and why invariants li
 - **An inherited report is a claim, not evidence.** Re-run the gate yourself before repeating a count.
 - **Copy a red run's failure artifacts out of the output directory before rerunning.** The runner can erase them on startup.
 - **Every preview and go message names each suite that did not run.** Counts alone can read as full coverage. For example: "Unit and integration passed; `e2e` and `e2e:auth` did not run: browser launch blocked." Include the reason and what unblocks each missing run.
-- **The coverage map is written by whoever ran the gate, and by nobody else.** A builder records only what it actually ran, including blocked or partial suites. Read every line it adds and rewrite completion evidence from your own applicable run, never by editing its numbers. Use `references/coverage-map.md` for the map's format.
+- **The coverage map is written by whoever ran the gate, and by nobody else.** A builder records only what it actually ran, including blocked or partial suites. Read every line it adds. Keep a builder's line once its log passes `delegation` § When it comes back, and write the full gate's evidence from your own run, never by editing its numbers. Use `references/coverage-map.md` for the map's format.
 - **A green run that flakes is not a pass.** Judge a suite on a series. Record both a red run and the green one after it. A flake goes in the backlog on its first appearance; its second makes the fix due (`references/rules-from-bugs.md § Reading a red run`). Never cure one with a sleep, a retry until green or a skip: each hides the cause. A suite that has never been green reports nothing and hides the next real red.
 - **A failure whose duration equals the budget is a hang until shown otherwise.** Read the trace, network, and whole log body before the failure list (`references/rules-from-bugs.md § Reading a red run`).
 
@@ -110,7 +110,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-Your own run covered the tests the piece touches, or the full gate at the phase's end, and you read its exit code. Each new test sits in the harness whose Runs column says where it runs. The coverage map was updated from the full gate's run.
+Your own run, or a builder's run whose log you checked, covered the tests the piece touches; the full gate at the phase's end was your own run; you read each exit code. Each new test sits in the harness whose Runs column says where it runs. The coverage map was updated from the full gate's run.
 
 ## Files
 

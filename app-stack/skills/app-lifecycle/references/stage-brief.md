@@ -42,7 +42,7 @@
 You never deploy, apply migrations, push, change a provider setting or secret, or read production credentials.
 Only one agent runs suites on shared development data at a time; coordinate the test window with the session agent.
 Hand new migrations to the session agent to apply to development before running tests that need them.
-Run tests against development with dedicated test accounts. Hand back each suite's command, its counts and the path of the runner's full log, from a run after your last edit. The coordinator checks that evidence, reruns what it does not cover, and runs the full gate at phase end.
+Run tests against development with dedicated test accounts. Hand back each suite's command, its counts and the path of the runner's full log, from a run started after your last edit. The coordinator checks that evidence, reruns what it does not cover, and runs the full gate at phase end.
 
 ## What stays with the session agent
 
@@ -56,7 +56,7 @@ Run tests against development with dedicated test accounts. Hand back each suite
 
 ## Screens (when the stage adds or changes any)
 
-- The design method: the `ui-design` skill, from `app-stack` installed in the builder (`$app-stack:ui-design` in Codex); its `references/method.md` read before any screen.
+- The design method: the `ui-design` skill, from `app-stack` installed in the builder (`$app-stack:ui-design` in Codex), or its `SKILL.md` path for a builder with no packs installed; its `references/method.md` read before any screen.
 - The jobs map rows this stage serves: the job in the user's words → its screen → that screen's one question → its primary action.
 - The data rules that stay out of the copy, each with the plain-words outcome a screen shows instead.
 - Example data that fills every screen it touches.
