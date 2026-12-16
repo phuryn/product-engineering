@@ -42,7 +42,7 @@
 You never deploy, apply migrations, push, change a provider setting or secret, or read production credentials.
 Only one agent runs suites on shared development data at a time; coordinate the test window with the session agent.
 Hand new migrations to the session agent to apply to development before running tests that need them.
-Run tests against development with dedicated test accounts. Hand back each suite's command, its counts and the path of its full log, from a run started after your last edit. Keep the log outside the checkout, open it at launch with the time, checkout and command as typed (no secret expanded), and end it with the runner's exit code. The coordinator checks that evidence, reruns what it does not cover, and runs the full gate at phase end.
+Run tests against development with dedicated test accounts. Hand back each suite's command, its counts, each skipped test by name and the path of its full log, from a run started after your last edit. Keep the log outside the checkout, open it at launch with the time, checkout and command as typed (no secret expanded), and end it with the runner's exit code. The coordinator checks that evidence, reruns what it does not cover, and runs the full gate at phase end.
 
 ## What stays with the session agent
 

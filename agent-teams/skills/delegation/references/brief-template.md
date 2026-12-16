@@ -117,7 +117,8 @@ code handoff, not the stage done."
                                             when it recurs>
 ## Validation actually run                 <per suite: the command, its exit
                                             code and counts as the runner
-                                            printed them, the path of the
+                                            printed them, each skipped test
+                                            by name, the path of the
                                             full log, kept outside the
                                             checkout, opened at launch with
                                             the time, checkout and command
