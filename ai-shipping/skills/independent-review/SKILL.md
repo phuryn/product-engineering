@@ -23,7 +23,7 @@ A sandbox flag alone is insufficient. The wrapper prints what still loads. For e
 
 Where repository instructions say nothing, use these defaults. Ask when a default needs an owner-only fact, such as the released branch or last release.
 
-**Verify findings yourself, and after every fix rerun the tests it touches yourself.** Check each finding against the code, including its severity and how often its trigger happens (§ Triage). Fix what the bar names and run each fix's regression test and the tests it touches. Get a fresh round on the changed state until the bar holds.
+**Verify findings yourself, and after every fix rerun the tests it touches, or check a builder's run of them.** Check each finding against the code, including its severity and how often its trigger happens (§ Triage). Fix what the bar names and run each fix's regression test and the tests it touches; a builder's run counts when its log passes `delegation` § When it comes back. Get a fresh round on the changed state until the bar holds.
 
 **Treat findings and their severity labels as claims, not results.** Triage below is mandatory; it is the part that most often goes wrong.
 
@@ -179,7 +179,7 @@ When planning work in ingest, queue or concurrency code, open `references/triage
 
 **Number rounds in one sequence per repository.** Cite the number wherever the outcome lands: fix commit, backlog row, merge and release record.
 
-**Verify every finding against code by hand before acting.** Cited line numbers are claims too, and so is the INTRODUCED label: check it against the released text (`git show <release>:<file>`). Rerun the tests the fix touches yourself after every fix; "it says it passes" is a claim, never a result. Record disproved findings as wrong beside confirmed ones, making the next round's hit rate legible.
+**Verify every finding against code by hand before acting.** Cited line numbers are claims too, and so is the INTRODUCED label: check it against the released text (`git show <release>:<file>`). After every fix, rerun the tests it touches yourself or check the runner's own log of a builder's run; "it says it passes" is a claim, never a result. Record disproved findings as wrong beside confirmed ones, making the next round's hit rate legible.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 

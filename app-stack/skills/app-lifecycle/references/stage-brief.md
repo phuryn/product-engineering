@@ -10,14 +10,14 @@
   - **The stage's done-when is the plan's, copied**, so the stage is judged against what the owner agreed to, not against what came back. The coordinator owns deployment, phase preview and the phase's full gate; the builder can run tests against development.
   - **"Done, for this hand-off" is what the builder finishes and runs itself**: the code, its tests written, run and their failures fixed, its doc lines, a short note, and the commands the session agent will run. Where its tool or platform cannot run a suite, name the blocker and who runs it: "Browser launch is blocked here; write it, I run it." Apply the `delegation` skill's Codex reference for Codex's test-running mode.
   - **A test changed to make it pass is named in the hand-off, with why.** A loosened assertion or an added fallback can turn a real failure green; the session agent reads each one in the diff (`test-harness`, a fallback in a test is a bug in disguise).
-  - **Every handoff then says plainly that it is a code handoff, not the stage done**, and lists what it wrote but could not run. The session agent marks the stage done only from its own run against the stage's done-when.
+  - **Every handoff then says plainly that it is a code handoff, not the stage done**, and lists what it wrote but could not run. The session agent marks the stage done only from evidence it checked itself against the stage's done-when.
   - (`2026-10-23`, a monitoring product: once its briefs split the two, every handoff opened "This is a code handoff, not a claim that the stage's live done-when passed" and reported database tests as written but not run. Earlier, on another product, builders whose sandbox reached no database had twice reported gate counts nobody ran, `2026-09-16` and `2026-09-17`.)
 - **Development test access excludes operational changes and production credentials.** It never deploys, applies migrations, pushes, changes a provider setting or secret, or reads production credentials. Only one agent runs suites on shared development data at a time. A new migration goes to the session agent to apply to development before dependent tests run. Deploys, migrations, workers' secrets, settings and drills stay with the session agent; the builder names each as one command. (`2026-11-14`, the owner enabled builder-run tests after a sandboxed build could not launch Chromium or resolve DNS.)
 - **Give builders development-test network access by default.** Apply the selected CLI reference in the `delegation` skill. When the CLI or sandbox blocks access, the session agent runs each suite that needs it. Budget the extra stage time. (`2026-12-03`, an e-signature product's sandboxed Gemini builder left the coordinator to install dependencies, apply migrations, run suites and send failures back at every stage.)
 - **The brief and stage plan budget the tests the sandbox cannot run**, including one integration-fix pass by the session agent: apply the `test-harness` skill's round-trip budget (§ Tests and docs are part of the change).
 - **A stage that adds or changes screens names the `ui-design` skill** (`$app-stack:ui-design` for Codex) and carries its rows of the jobs map. A builder that reads no skill trigger never opens a method it isn't pointed at, and it loads one only from a pack installed in it. (`2026-11-03`, an evals product's builder, Codex with no pack installed, built its screens without the method.)
 - **Without a builder**, the session agent builds the stage itself and the plan's line for the stage is its brief; no separate file is needed.
-- **What a builder reports is a claim.** A delegated diff is unreviewed code. Read it before believing it, re-run the tests the handoff touches yourself, and rewrite the coverage evidence from your own run. Run touched and new tests yourself at stage end. The phase's full gate and review series cover this stage; no round per handoff is required.
+- **What a builder reports is a claim.** A delegated diff is unreviewed code. Read it before believing it, check its test evidence and rerun what that does not cover (`delegation` § When it comes back), and take the coverage evidence from runs you checked. The phase's full gate and review series cover this stage; no round per handoff is required.
 - **When the stage is done, the brief moves unchanged to an archive folder** (`docs/history/briefs/<stage>.md`, say), and the stage's line in the plan points there. **A folder holding no brief means no stage is in flight.**
 
 ## Skeleton — copy from here
@@ -31,7 +31,7 @@
 
 ## Done when
 
-<The plan's done-when for this stage, copied: what a person can check. The session agent judges it, from its own run.>
+<The plan's done-when for this stage, copied: what a person can check. The session agent judges it, from evidence it checked.>
 
 ## Done, for this hand-off
 
@@ -42,7 +42,7 @@
 You never deploy, apply migrations, push, change a provider setting or secret, or read production credentials.
 Only one agent runs suites on shared development data at a time; coordinate the test window with the session agent.
 Hand new migrations to the session agent to apply to development before running tests that need them.
-Run tests against development with dedicated test accounts. The coordinator reruns stage tests itself and runs the full gate at phase end.
+Run tests against development with dedicated test accounts. Hand back each suite's command, its counts and the path of the runner's full log, from a run after your last edit. The coordinator checks that evidence, reruns what it does not cover, and runs the full gate at phase end.
 
 ## What stays with the session agent
 
@@ -68,6 +68,7 @@ Run tests against development with dedicated test accounts. The coordinator reru
 
 ## Tests and docs that land with it
 
+- The test method: the `test-harness` skill, from `ai-shipping` installed in the builder (`$ai-shipping:test-harness` in Codex), or its `SKILL.md` path for a builder with no packs installed; then the product's test docs.
 - <Each journey added or changed → its committed end-to-end spec; its harness and gate command; live/operator steps kept outside the gate. Core docs with the first real slice, then current doc lines; the phase's document-app check runs before its review series.>
 - <Every existing page and function the stage touches, exercised, not only the new ones.>
 - <The real database's measured round-trip latency and integration-test budgets; one session-agent integration-fix pass when the sandbox cannot run them (the `test-harness` skill).>

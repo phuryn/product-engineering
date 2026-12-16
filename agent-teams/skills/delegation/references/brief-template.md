@@ -40,7 +40,10 @@
  worktree's index lives there), you do. For a change with screens: the `ui-design`
  skill by name, from the pack installed in the builder ($app-stack:ui-design in
  Codex), the jobs map rows it serves, and the data rules that stay out of the
- copy.>
+ copy. For a change that writes or runs tests: the `test-harness` skill the
+ same way ($ai-shipping:test-harness in Codex), and the product's test docs
+ and gate command. A builder with no packs installed gets the path of each
+ named skill's SKILL.md to read from disk.>
 
 ## Traps
 <The plausible fixes that would be wrong, and why: "do not fix this in X —
@@ -112,8 +115,11 @@ code handoff, not the stage done."
                                             claimed fix; an unreproduced bug
                                             stays open, with what to capture
                                             when it recurs>
-## Validation actually run                 <commands, exit codes read from the
-                                            log, counts; what was written but
+## Validation actually run                 <per suite: the command, its exit
+                                            code and counts as the runner
+                                            printed them, the path of the
+                                            runner's full log and when it
+                                            finished; what was written but
                                             not run; any attempt that may have
                                             reached a real system>
 ## Commands for you                        <each operational step as one command>

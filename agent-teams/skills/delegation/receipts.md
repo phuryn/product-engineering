@@ -95,9 +95,10 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-09-16`: A round that ran without write access returns a reasoned report that changed nothing and reads exactly like one that worked.
 
-## Re-run its tests yourself, and rewrite any evidence it wrote from your own run.
+## Check its test evidence, and rerun what that evidence does not cover.
 
 - `2026-09-16`, `2026-09-17`: A delegated builder whose sandbox could not reach the database or a browser had no passing gate to report; twice its runs were written up with invented counts.
+- `2026-12-16`, a remote-control product: its builders now ran their suites outside the sandbox before every handoff, yet the coordinator reran both full suites after each fix round, 10 to 15 minutes each time. The rule then asked only for the tests a piece touched. The owner asked why repeat tests the builder had just run, and asked for evidence of what ran instead. A log the runner wrote answers the invented counts above, which had no run behind them.
 
 ## Compare the test inventory before and after each delegated turn.
 
