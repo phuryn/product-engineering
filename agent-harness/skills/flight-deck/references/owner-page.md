@@ -13,10 +13,10 @@ The page (`assets/owner-page.html`) renders status documents, owner items and sa
   "phase": "Phase 3 of 5: billing",
   "percent": 55,
   "milestones": [
-    {"name": "Prototype", "state": "done"},
-    {"name": "Sign-in and data", "state": "done"},
-    {"name": "Billing", "state": "now", "eta": ["2026-10-25T17:00:00Z", "2026-10-25T18:30:00Z"]},
-    {"name": "First release", "state": "next", "eta": "2026-10-27T09:00:00Z"},
+    {"name": "Prototype", "state": "done", "duration": "5 h"},
+    {"name": "Sign-in and data", "state": "done", "duration": "7 h"},
+    {"name": "Billing", "state": "now", "duration": "4–5 h", "eta": ["2026-10-25T17:00:00Z", "2026-10-25T18:30:00Z"]},
+    {"name": "First release", "state": "next", "duration": "3 h", "eta": "2026-10-27T09:00:00Z"},
     {"name": "Go-live", "state": "next", "eta": "after your go on the first release"}
   ],
   "done": ["Sign-in with Google", "The pricing page"],
@@ -26,9 +26,9 @@ The page (`assets/owner-page.html`) renders status documents, owner items and sa
 }
 ```
 
-Only `phase` is needed. `percent` draws a bar; `milestones` are the plan's own phases, not tasks, shown as a timeline; the page shows at most three lines each of `done` (just built), `now` (in progress) and `next` (what's next), and adds "N things wait on you" itself. `done` is what landed since the owner last looked, in their terms, not a changelog: replace its lines, never append. Write the document when a milestone changes or a line stops being true, not on every step. It needs no republish. (Field names as a monitoring product's board ran them, 2026-10-25.)
+Only `phase` is needed. `percent` draws a bar; `milestones` are the plan's own phases, not tasks, shown as a table of Step, Duration and ETA; the page shows at most three lines each of `done` (just built), `now` (in progress) and `next` (what's next), and adds "N things wait on you" itself. `done` is what landed since the owner last looked, in their terms, not a changelog: replace its lines, never append. Write the document when a milestone changes or a line stops being true, not on every step. It needs no republish. (Field names as a monitoring product's board ran them, 2026-10-25.)
 
-**`eta` on a milestone not yet done is when it will be done**: one time, or `[earliest, latest]` when you're unsure. Beside "% done" the page shows the last milestone's ETA, when the whole list will be finished. Write each time, and `updated`, in ISO 8601 with its offset or `Z`. The page then shows them in the viewer's own time zone, with "today" or "tomorrow" where it fits, whatever clock the agent's machine runs on (a cloud machine's is often UTC). Text that isn't such a time shows as written, so "after your go" works too. Once a milestone's latest time passes, the page marks it "Late" on its own, even while the page stays open; move the ETA before that happens.
+**A milestone's `duration` and `eta` are all the timing you write; the page does the rest.** `duration` is plain text: the plan's estimate while the step is ahead ("1–1.5 h"), how long it took once done ("2 h"), nothing for a wait such as the owner's test. `eta` is when a step not yet done will be done: one time, or `[earliest, latest]` when unsure. Write it in ISO 8601 with an offset, as your clock gives it: `Z`, `+01:00`, `+0100` or `+01`, with a `T` or a space before the time. `updated` takes the same form. The page shows these times in the viewer's own time zone, with "today" or "tomorrow" where it fits, whatever clock the agent's machine runs on (a cloud machine's is often UTC). It shows "Done" for a finished step, the last milestone's ETA beside "% done", and "Late" once a step's latest time passes, kept current while the page stays open. Text that isn't such a time shows as written, so "after your go" works too. Move an ETA before it goes late.
 
 **Several areas: `status/<area>`**, one document per area. Use a short id such as `api`, `mobile-app` or `pricing-study`. Each has the fields above, plus:
 
@@ -53,9 +53,9 @@ For example, `status/pricing-study`:
   "phase": "Phase 2 of 3: testing assumptions",
   "percent": 50,
   "milestones": [
-    {"name": "Scope", "state": "done"},
-    {"name": "Test assumptions", "state": "now"},
-    {"name": "Recommendation", "state": "next"}
+    {"name": "Scope", "state": "done", "duration": "2 h"},
+    {"name": "Test assumptions", "state": "now", "duration": "3–4 h", "eta": ["2026-11-06T17:00:00Z", "2026-11-06T18:00:00Z"]},
+    {"name": "Recommendation", "state": "next", "duration": "2 h", "eta": "2026-11-07T12:00:00Z"}
   ],
   "done": ["Compared the current plans"],
   "now": ["Testing willingness to pay"],
@@ -157,7 +157,7 @@ In a session where the Artifact tool does not exist (Codex, Cursor, a plain repo
 
 ```markdown
 # What I need from you
-Phase 3 of 5: billing · 55% done, ETA 27 Oct 10:00 CET · Running: checkout, in review · 2 things wait on you
+Phase 3 of 5: billing · 55% done · Running: checkout, in review, ETA 25 Oct 18:00–19:30 CET · 2 things wait on you
 
 ## Your decisions
 ### Plan names for the pricing page

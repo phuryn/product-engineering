@@ -111,6 +111,7 @@ const fixture = () => ({
     await choice.locator('input[value="wide"]').check();
     await choice.locator("textarea").fill("Keep this draft across tabs");
     await page.getByRole("tab", { name: "Service (2)", exact: true }).click();
+    assert.deepEqual(await page.locator(".steps th").allInnerTexts(), ["Step", "ETA"]); // No durations written: no Duration column.
     assert.equal(await page.locator("#root .board-card").count(), 5);
     assert.equal(await page.locator("#item-choose").count(), 0);
     assert.equal(await page.locator("#item-answered textarea").inputValue(), "Checked");
@@ -152,21 +153,33 @@ const fixture = () => ({
     assert.equal(await page.locator("#item-release .tag").first().innerText(), "No area");
     assert.deepEqual(errors, []);
 
-    // ETAs show in the viewer's time zone (New York here, UTC-5), the phase line carrying the last milestone's.
-    const timed = await open({ status: { current: { phase: "Stage B of 2", percent: 40, updated: "2026-12-17T17:50:00Z", milestones: [
-      { name: "Spike", state: "done", eta: "2026-12-17T10:00:00Z" },
-      { name: "Stage B", state: "now", eta: ["2026-12-17T20:00:00Z", "2026-12-17T20:30:00Z"] },
-      { name: "Checks", state: "next", eta: "2026-12-17T16:00:00Z" },
+    // Milestones are a table of Step, Duration and ETA; times show in the viewer's zone (New York here) and the
+    // phase line carries the last milestone's ETA. Any common ISO 8601 offset form parses.
+    const timed = await open({ status: { current: { phase: "Stage B of 2", percent: 40, updated: "2026-12-17 12:50:00-05:00", milestones: [
+      { name: "Spike", state: "done", duration: "2 h", eta: "2026-12-17T10:00:00Z" },
+      { name: "Window across the clock change", state: "next", eta: ["2026-11-01T05:45:00Z", "2026-11-01T06:15:00Z"] },
+      { name: "Stage B", state: "now", duration: "1–1.5 h", eta: ["2026-12-17T20:00:00Z", "2026-12-17T20:30:00.123456Z"] },
+      { name: "Checks", state: "next", duration: "1 h", eta: "2026-12-17T16:00:00Z" },
       { name: "Docs", state: "next", eta: "after the checks" },
-      { name: "On dev for you to test", state: "next", eta: "2026-12-18T13:00:00Z" },
-    ] } }, items: {}, answers: {} }, { at: "2026-12-17T18:00:00Z", timezoneId: "America/New_York" });
+      { name: "On dev for you to test", state: "next", eta: "2026-12-18T14:00:00+0100" },
+    ] } }, items: { draft: task(undefined, "A task with a draft") }, answers: {} }, { at: "2026-12-17T18:00:00Z", timezoneId: "America/New_York" });
     const plain = (texts) => texts.map((x) => x.replace(/\u202f/g, " "));
-    assert.deepEqual(plain(await timed.page.locator(".step .eta").allInnerTexts()), ["ETA today 03:00 PM–03:30 PM", "Late: ETA was today 11:00 AM", "ETA after the checks", "ETA tomorrow 08:00 AM"]);
-    assert.equal(await timed.page.locator(".step.done .eta").count(), 0);
-    assert.deepEqual(plain([await timed.page.locator(".phase .pct").innerText()]), ["40% done · ETA tomorrow 08:00 AM"]);
-    assert(plain([await timed.page.locator(".waiting").innerText()])[0].endsWith("as of today 12:50 PM"));
-    await timed.page.clock.fastForward("02:31:00"); // Left open past Stage B's latest time.
-    await timed.page.waitForFunction(() => document.querySelectorAll(".step .late").length === 2);
+    const cells = (selector) => timed.page.locator(selector).allInnerTexts().then(plain);
+    assert.deepEqual(await cells(".steps th"), ["Step", "Duration", "ETA"]);
+    assert.deepEqual(await cells(".steps td.duration"), ["2 h", "", "1–1.5 h", "1 h", "", ""]);
+    assert.deepEqual(await cells(".steps td.eta"), ["Done", "Late, was Sun, Nov 1 01:45 AM EDT–01:15 AM EST", "today 03:00 PM–03:30 PM", "Late, was today 11:00 AM", "after the checks", "tomorrow 08:00 AM"]);
+    assert.equal(await timed.page.locator('.step[aria-current="step"] .step-name').innerText(), "Stage B");
+    assert.deepEqual(await cells(".phase .pct"), ["40% done · ETA tomorrow 08:00 AM"]);
+    assert((await cells(".status .waiting"))[0].endsWith("as of today 12:50 PM"));
+    // Left open with a draft in focus: past Stage B's latest time, then past midnight, the times still move.
+    await timed.page.locator("#item-draft textarea").fill("Half-written note");
+    await timed.page.clock.fastForward("02:31:00");
+    await timed.page.waitForFunction(() => document.querySelectorAll(".steps .late").length === 3);
+    await timed.page.clock.fastForward("08:30:00");
+    await timed.page.waitForFunction(() => document.querySelectorAll(".steps td.eta")[5].innerText.startsWith("today"));
+    assert((await cells(".phase .pct"))[0].endsWith("ETA today 08:00 AM"));
+    assert.equal(await timed.page.evaluate(() => document.activeElement === document.querySelector("#item-draft textarea")), true);
+    assert.equal(await timed.page.locator("#item-draft textarea").inputValue(), "Half-written note");
     assert.deepEqual(timed.errors, []);
 
     const single = await open({ status: { current: { phase: "Phase 1", updated: "25 Oct, 14:10", done: ["One", "Two", "Three", "Hidden fourth"] } }, items: { task: task(undefined, "A single ask") }, answers: {} });
@@ -236,7 +249,7 @@ const fixture = () => ({
     const empty = await open({ status: { api: { phase: "Ready" } }, items: {}, answers: {} });
     assert.equal(await empty.page.getByRole("tab", { selected: true }).innerText(), "Overview (0)");
     assert.equal(await empty.page.locator("#root .empty").innerText(), "Nothing needs you right now.");
-    await visual.evaluate(() => testDb.push("status", Object.fromEntries(Object.entries(testDb.data.status).map(([id, area]) => [id, { ...area, name: "Long".repeat(100), where: "Folder".repeat(100), milestones: [{ name: "Milestone".repeat(60), state: "now", eta: "Later".repeat(40) }], board: [{ title: "Work".repeat(100), column: "now", note: "Evidence".repeat(100) }] }]))));
+    await visual.evaluate(() => testDb.push("status", Object.fromEntries(Object.entries(testDb.data.status).map(([id, area]) => [id, { ...area, name: "Long".repeat(100), where: "Folder".repeat(100), milestones: [{ name: "Milestone".repeat(60), state: "now", duration: "Hours".repeat(30), eta: "Later".repeat(40) }], board: [{ title: "Work".repeat(100), column: "now", note: "Evidence".repeat(100) }] }]))));
     for (const tab of ["Overview", "Long"]) {
       await visual.getByRole("tab", { name: new RegExp("^" + tab) }).first().click();
       assert(await visual.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth));

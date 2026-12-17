@@ -44,16 +44,21 @@ h1 { font-size: var(--t-4); line-height: 1.2; font-weight: 650; margin: 0; lette
 .bar { height: 6px; border-radius: var(--r-pill); background: var(--sunk); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--accent); }
 .lines-label { font-size: var(--t-1); font-weight: 600; color: var(--ink-3); margin: 0; }
-.steps { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--t-1); min-width: 0; overflow-wrap: anywhere; }
-.step { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-3); padding: 3px 10px; border-radius: var(--r-1); color: var(--ink-3); }
-.step-name { min-width: 0; }
+.steps { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: var(--t-1); color: var(--ink-3); overflow-wrap: break-word; }
+.steps th { text-align: start; font-weight: 600; padding: 0 8px 4px; }
+.steps td { padding: 4px 8px; vertical-align: top; font-variant-numeric: tabular-nums; }
+.steps th.duration { width: 6.5em; }
+.steps th.eta { width: 38%; }
 .step-name::before { content: "○"; display: inline-block; width: 1.4em; }
-.step.done { color: var(--ink-2); }
+.step.done td { color: var(--ink-2); }
 .step.done .step-name::before { content: "✓"; color: var(--done); }
-.step.now { background: var(--accent-wash); color: var(--accent-text); font-weight: 600; }
+.step.now td { background: var(--accent-wash); color: var(--accent-text); font-weight: 600; }
+.step.now td:first-child { border-radius: var(--r-1) 0 0 var(--r-1); }
+.step.now td:last-child { border-radius: 0 var(--r-1) var(--r-1) 0; }
 .step.now .step-name::before { content: "●"; }
-.eta { font-variant-numeric: tabular-nums; min-width: 0; }
 .late { color: var(--gate); font-weight: 600; }
+.inline-duration { display: none; font-weight: 400; color: var(--ink-3); padding-left: 1.4em; }
+@media (max-width: 480px) { .steps .duration { display: none; } .inline-duration { display: block; } }   /* phones: duration under the step */
 .lines { margin: 0; padding-left: 1.2em; color: var(--ink-2); display: grid; gap: 2px; }
 .waiting { font-size: var(--t-1); color: var(--ink-3); margin: 0; }
 
@@ -179,16 +184,22 @@ const waitingText = (n) => n === 1 ? "1 thing waits on you" : `${n} things wait 
 const areaName = (area) => String(area.name || area.id);
 const areaItems = (area) => state.items.filter((i) => i.area === area.id);
 const byOrder = (x, y) => (x.order ?? 99) - (y.order ?? 99);
-// A time written in ISO 8601 with its offset or Z shows in the viewer's own time zone; any other text, as written.
-const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
-const instant = (v) => { if (typeof v !== "string" || !ISO.test(v)) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
-const clock = (d) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+// A time in ISO 8601 with an offset shows in the viewer's own time zone; any other text, as written.
+const ISO = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?\d*)?)(Z|[+-]\d{2}(?::?\d{2})?)$/i;
+function instant(v) {
+  const m = typeof v === "string" && ISO.exec(v.trim());
+  if (!m) return null;
+  const zone = m[3].toUpperCase() === "Z" ? "Z" : m[3].slice(0, 3) + ":" + (m[3].replace(":", "").slice(3) || "00");
+  const d = new Date(m[1] + "T" + m[2].replace(/(\.\d{1,3})\d*/, "$1") + zone);
+  return Number.isNaN(d.getTime()) ? null : d;
+}
+const clock = (d, zoned) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...(zoned ? { timeZoneName: "short" } : {}) });
 function day(d) {
   const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
   const n = Math.round((start(d) - start(new Date())) / 864e5);
   return n === 0 ? "today" : n === 1 ? "tomorrow" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
 }
-const stamp = (d) => day(d) + " " + clock(d);
+const stamp = (d, zoned) => day(d) + " " + clock(d, zoned);
 // A milestone's eta: one time, or [earliest, latest]. Late once its latest time has passed.
 function eta(value) {
   const parts = (Array.isArray(value) ? value.slice(0, 2) : [value]).filter((v) => typeof v === "string" && v.trim());
@@ -196,10 +207,18 @@ function eta(value) {
   const times = parts.map(instant);
   if (times.some((t) => !t)) return { text: parts.join(" – "), late: false };
   const [from, to] = [times[0], times[times.length - 1]];
-  const text = from.getTime() === to.getTime() ? stamp(from) : day(from) === day(to) ? stamp(from) + "–" + clock(to) : stamp(from) + " – " + stamp(to);
+  const zoned = from.getTimezoneOffset() !== to.getTimezoneOffset();   // a range across a clock change names its zones
+  const text = from.getTime() === to.getTime() ? stamp(from) : day(from) === day(to) ? stamp(from, zoned) + "–" + clock(to, zoned) : stamp(from, zoned) + " – " + stamp(to, zoned);
   return { text, late: Math.max(...times.map((t) => t.getTime())) < Date.now() };
 }
-const etaNode = (e) => e.late ? el("span", { class: "late", text: "Late: ETA was " + e.text }) : "ETA " + e.text;
+// Nodes whose words depend on the clock ("today", "Late") hold their value and are painted again in place.
+function paint(node) {
+  if (node.dataset.stamp !== undefined) { node.textContent = stamp(instant(node.dataset.stamp)); return node; }
+  const e = eta(JSON.parse(node.dataset.eta));
+  node.replaceChildren(!e ? "" : e.late ? el("span", { class: "late", text: "Late, was " + e.text }) : (node.dataset.prefix || "") + e.text);
+  return node;
+}
+const etaNode = (tag, value, attrs = {}) => paint(el(tag, { ...attrs, "data-eta": JSON.stringify(value ?? null) }));
 const milestonesOf = (s) => (s && Array.isArray(s.milestones) ? s.milestones : []).filter((m) => m && typeof m === "object");
 const touchedText = (value) => {
   if (!value) return "Not recorded";
@@ -212,23 +231,30 @@ function statusBlock(s, items = state.items, brief = false) {
   const pct = s && Number.isFinite(s.percent) ? Math.max(0, Math.min(100, Math.round(s.percent))) : null;
   const milestones = milestonesOf(s);
   const last = milestones[milestones.length - 1];
-  const end = last && last.state !== "done" ? eta(last.eta) : null;   // when the whole list is done
+  const end = last && last.state !== "done" && eta(last.eta) ? last.eta : null;   // when the whole list is done
   if (s && s.phase) kids.push(el("div", { class: "phase" }, el("span", { text: s.phase }),
-    pct !== null || end ? el("span", { class: "pct" }, pct !== null ? pct + "% done" : null, pct !== null && end ? " · " : null, end ? etaNode(end) : null) : null));
+    pct !== null || end ? el("span", { class: "pct" }, pct !== null ? pct + "% done" : null, pct !== null && end ? " · " : null, end ? etaNode("span", end, { "data-prefix": "ETA " }) : null) : null));
   if (pct !== null) { const bar = el("div", { class: "bar", role: "img", "aria-label": pct + "% done" }, el("span")); bar.firstChild.style.width = pct + "%"; kids.push(bar); }
   if (!brief && milestones.length) {   // the Overview leaves milestones to the area's tab
-    kids.push(el("ol", { class: "steps", "aria-label": "Milestones" }, milestones.map((m) => {
-      const state = m.state === "done" || m.state === "now" ? m.state : "";
-      const e = state === "done" ? null : eta(m.eta);
-      return el("li", { class: "step " + state }, el("span", { class: "step-name", text: String(m.name ?? "") }), e ? el("span", { class: "eta" }, etaNode(e)) : null);
-    })));
+    const text = (v) => typeof v === "string" ? v : "";
+    const hasDuration = milestones.some((m) => text(m.duration).trim());
+    const hasEta = milestones.some((m) => m.state !== "done" && eta(m.eta));
+    kids.push(el("table", { class: "steps", "aria-label": "Milestones" },
+      el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Step" }), hasDuration ? el("th", { scope: "col", class: "duration", text: "Duration" }) : null, hasEta ? el("th", { scope: "col", class: "eta", text: "ETA" }) : null)),
+      el("tbody", {}, milestones.map((m) => {
+        const state = m.state === "done" || m.state === "now" ? m.state : "";
+        return el("tr", { class: "step " + state, "aria-current": state === "now" ? "step" : null },
+          el("td", { class: "step-name" }, String(m.name ?? ""), text(m.duration).trim() ? el("span", { class: "inline-duration", text: text(m.duration) }) : null),
+          hasDuration ? el("td", { class: "duration", text: text(m.duration) }) : null,
+          hasEta ? (state === "done" ? el("td", { class: "eta", text: "Done" }) : etaNode("td", m.eta, { class: "eta" })) : null);
+      }))));
   }
   for (const [key, label] of [["done", s && s.kind === "other" ? "Just done" : "Just built"], ["now", "In progress"], ["next", "What's next"]]) {
     const lines = s && Array.isArray(s[key]) ? s[key].slice(0, 3) : [];
     if (lines.length) kids.push(el("p", { class: "lines-label", text: label }), el("ul", { class: "lines" }, lines.map((x) => rich(x, "li"))));
   }
-  const updated = s && s.updated ? (instant(s.updated) ? stamp(instant(s.updated)) : s.updated) : "";
-  kids.push(el("p", { class: "waiting", text: waitingText(waitingCount(items)) + (updated ? ` · as of ${updated}` : "") }));
+  const updated = s && s.updated ? (instant(s.updated) ? paint(el("span", { "data-stamp": s.updated })) : s.updated) : null;
+  kids.push(el("p", { class: "waiting" }, waitingText(waitingCount(items)), updated ? " · as of " : null, updated));
   return el("div", { class: "status", "aria-label": "Where we are" }, kids);
 }
 
@@ -412,13 +438,11 @@ function render(force) {
   }
   if (state.failures.status) statusEl.replaceChildren(statusBlock({ phase: "The status couldn't load. Reload the page." }));
   if (state.failures.items || state.failures.answers) root.replaceChildren(el("p", { class: "notice", text: "The list couldn't load. Reload the page." }));
-  drawn = clockState();
 }
 root.addEventListener("focusout", () => setTimeout(() => { if (state.pending) render(); }, 0));
-// While the page stays open, an ETA passes or the day turns: draw again so "Late", "today" and "tomorrow" stay true.
-let drawn = null;
-const clockState = () => new Date().toDateString() + state.statuses.map((s) => milestonesOf(s).map((m) => m.state !== "done" && (eta(m.eta) || {}).late ? 1 : 0).join("")).join("|");
-setInterval(() => { if (drawn !== null && clockState() !== drawn) render(); }, 30000);
+// While the page stays open, an ETA passes, the day turns or the time zone changes: repaint the times in place,
+// so "Late", "today" and "tomorrow" stay true without redrawing a form the owner is typing in.
+setInterval(() => document.querySelectorAll("[data-eta], [data-stamp]").forEach(paint), 30000);
 
 statusEl.replaceChildren(statusBlock(null));
 (async () => {

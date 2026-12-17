@@ -44,7 +44,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 **Project a short status from `STATUS.md`, rather than every detail.** A status block nobody reads to the end is no status.
 
 - **Put the phase and milestones first, marking the current milestone.** For example, "3 of 5". Follow with at most three lines each of what was just built, what's in progress and what's next. Include how many things wait on the owner.
-- **Give each milestone not yet done an ETA, and move it when it slips.** The owner plans when to look from it. Work it out from the plan's estimate and the hours earlier phases took in `LOG.md`, as a range when unsure.
+- **Give each milestone its duration and, until it is done, an ETA.** The owner plans when to look from them. The duration is the plan's estimate, then how long the step took. Work the ETA out from the estimate and the hours earlier phases took in `LOG.md`, as a range when unsure, and move it when it slips.
 - **Several areas share one page with Overview and an area tab each.** Give each area a board of 5 to 10 key work items, separate from the owner's asks. See `references/owner-page.md` for the data and migration.
 - **Ask only for a decision, a go or an owner-only task.** A go is for a one-way door. Never put status, receipts, finished work, or anything you could do yourself among the asks.
 - **Ask in chat only what the next step cannot proceed without.** Everything else goes on the page, with the default the work uses until it is answered, so nothing waits on a follow-up.
