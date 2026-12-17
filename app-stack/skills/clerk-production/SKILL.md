@@ -152,5 +152,5 @@ A new user signs up on a phone against production and lands where they should, i
 ## When something is learned
 
 - **Keep general Clerk lessons here with their receipts.** Include the date, what happened, the product named by kind.
-- **Date what Clerk did or required.** Use "observed" and the month, because the dashboard and its labels change without notice. When one changes, correct the line; never leave the old one beside the new.
+- **Date what Clerk did or required.** Put the date in this skill's `receipts.md`, under the rule, because the dashboard and its labels change without notice. When one changes, correct the line; never leave the old one beside the new.
 - **Keep product-specific facts in its own integration notes.** This includes its instances, roles, slugs, confirmations and re-reads.

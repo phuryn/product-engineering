@@ -45,7 +45,7 @@ description: "Mandatory for any product's screens, a builder's too, and any mock
 
 ## The owner's standing preferences
 
-**Record your preferences in the kit README or user-level agent instructions.** For one product, use the kit README with a pointer from the product's entry file. For every product, use your user-level agent instructions. Use your own words and the date of each choice; edits to the installed pack vanish at its next update. The entries below are the author's worked examples: a taste call with its receipt and scope. Until you write your own, treat them as one owner's taste, not rules.
+**Record your preferences in the kit README or user-level agent instructions.** For one product, use the kit README with a pointer from the product's entry file. For every product, use your user-level agent instructions. Use your own words and the date of each choice; edits to the installed pack vanish at its next update. The entries below are the author's worked examples: a taste call and its scope, with the author's words and dates in `receipts.md`. Until you write your own, treat them as one owner's taste, not rules.
 
 - **Weight doesn't mark state.** Color already says it, and saying the same thing twice is unnecessary.
   - Don't propose bold, size or weight as a second signal for what colour, shape and word already carry.

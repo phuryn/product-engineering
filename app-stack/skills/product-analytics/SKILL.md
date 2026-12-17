@@ -7,7 +7,7 @@ description: "Adding analytics, session recordings, heatmaps, 'what did users do
 
 **Start the next round from what people did after release.** Look at clicks, stopping points and things people never found. Set up analytics without analytics cookies, keeping only essential cookies, and let the agent read the data without asking for screenshots.
 
-Every vendor fact carries the date it was read.
+Every vendor fact has the date it was read in `receipts.md`.
 
 ## The default, and the option
 

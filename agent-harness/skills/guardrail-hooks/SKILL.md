@@ -94,7 +94,7 @@ Install for Claude Code:
 
 ## Re-verify
 
-**Recheck vendor facts before relying on them, or every few months.** Every vendor fact here is dated; hooks change monthly.
+**Recheck vendor facts before relying on them, or every few months.** Every vendor fact here has its date in `receipts.md`; hooks change monthly.
 
 1. **Read Claude Code's current hook contract and correct its recorded dates.** Run `claude --version`, then read `https://code.claude.com/docs/en/hooks.md` (append `.md` for the raw page). Check exit codes, `permissionDecision` values, `onFailure` and Windows notes. Correct `references/hook-contract.md` and its dates.
 2. **Check whether Codex now supports `ask` before keeping its block advice.** Read `https://developers.openai.com/codex/hooks`; if supported, the guard's `block` advice for Codex can go.

@@ -7,7 +7,7 @@ description: "A coding agent on Windows: Git Bash path rewriting, PowerShell quo
 
 **When something works here and breaks there, suspect the environment you did not measure.** A Windows coding agent runs through Git Bash, PowerShell or cmd. Each splits arguments, expands characters, converts paths and decodes text differently. A command right in one can pass with a different meaning in another.
 
-**Hold the invocation constant before attributing a change to configuration.** The shell, CLI version, path spelling and line endings are part of the invocation. Every version-specific line carries its version and observation date. Retest the specific behavior before relying on it (§ Re-verify).
+**Hold the invocation constant before attributing a change to configuration.** The shell, CLI version, path spelling and line endings are part of the invocation. Each fact was observed on particular versions, recorded with its date in `receipts.md` under its rule. Retest the specific behavior before relying on it (§ Re-verify).
 
 ## First, know which shell runs the command
 
@@ -85,7 +85,7 @@ Never `-m` with backticks · never text that came through PowerShell 5.1's `Get-
 
 ## Re-verify
 
-**Retest each version-specific fact and replace any line whose behaviour changed.** Correct its date and remove workarounds whose cause is gone. Open `references/troubleshooting.md` for the retest matrix.
+**Retest each version-specific fact and replace any line whose behaviour changed.** Correct its entry in `receipts.md` and remove workarounds whose cause is gone. Open `references/troubleshooting.md` for the retest matrix.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 
