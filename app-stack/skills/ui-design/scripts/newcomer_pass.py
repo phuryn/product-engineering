@@ -158,23 +158,33 @@ def windows_sandbox():
 
 
 def parse_windows_sandbox(text, config="config.toml"):
-    """Find [windows] sandbox, or a root windows.sandbox, as elevated or unelevated."""
-    # Drop multiline strings and comments first, so an example inside an
-    # instruction string can't open a section.
-    text = re.sub(r'''"""(?:\\.|(?!""").)*"""|\'\'\'.*?\'\'\'|\#[^\n]*''', "", text, flags=re.DOTALL)
-    section, modes = None, []
+    """Find [windows] sandbox as elevated or unelevated, or None.
+
+    Python 3.11+ parses the file with tomllib. Python 3.9 and 3.10 scan its
+    lines for the plain spellings; pass --windows-sandbox when that misses.
+    """
+    try:
+        import tomllib
+    except ImportError:
+        tomllib = None
+    if tomllib is not None:
+        try:
+            windows = tomllib.loads(text).get("windows")
+        except tomllib.TOMLDecodeError as error:
+            raise ValueError(f"{config} is not valid TOML ({error}); pass --windows-sandbox.") from error
+        mode = windows.get("sandbox") if isinstance(windows, dict) else None
+        return mode if mode in ("elevated", "unelevated") else None
+    section, mode = None, None
     for line in text.splitlines():
-        header = re.fullmatch(r"\s*\[([^\]]+)\]\s*", line)
+        header = re.fullmatch(r"\s*\[([^\]]+)\]\s*(?:#.*)?", line)
         if header:
             section = header.group(1).strip()
             continue
         key = {"windows": "sandbox", None: r"windows\.sandbox"}.get(section)
-        match = key and re.fullmatch(rf"\s*{key}\s*=\s*(['\"])(elevated|unelevated)\1\s*", line)
+        match = key and re.fullmatch(rf"\s*{key}\s*=\s*['\"](elevated|unelevated)['\"]\s*(?:#.*)?", line)
         if match:
-            modes.append(match.group(2))
-    if len(set(modes)) > 1:
-        raise ValueError(f"{config} sets the Windows sandbox more than once; keep one.")
-    return modes[0] if modes else None
+            mode = match.group(1)
+    return mode
 
 
 def codex_command(binary, model, effort, directory, images, answer, thread, sandbox=None):
@@ -255,7 +265,7 @@ def run_turn(args, binary, reader, images, prompt, answer, session, invoke):
     env.pop("CLAUDE_CODE_EFFORT_LEVEL", None)  # it would override --effort
     if args.agent == "codex":
         command = codex_command(binary, args.model, args.effort, reader, images, answer, session,
-                                windows_sandbox())
+                                getattr(args, "windows_sandbox", None) or windows_sandbox())
     else:
         command = [binary, "-p", *CLAUDE_ISOLATION, "--model", args.model,
                    "--effort", args.effort, "--output-format", "json"]
@@ -382,6 +392,8 @@ def main(argv: Optional[list[str]] = None):
     parser.add_argument("--agent", required=True, choices=("codex", "claude"))
     parser.add_argument("--model", required=True)
     parser.add_argument("--effort", default="medium")
+    parser.add_argument("--windows-sandbox", choices=("elevated", "unelevated"),
+                        help="Codex's Windows sandbox, if the one in config.toml isn't found")
     args = parser.parse_args(argv)
     try:
         binary = find_binary(args.agent)

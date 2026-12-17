@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 
@@ -189,14 +190,28 @@ class NewcomerPassTest(unittest.TestCase):
             driver.run_pass(self.options("claude"), "claude", refused)
         self.assertFalse((self.out / "turn-01.md").exists())
 
-    def test_windows_sandbox_reads_table_or_dotted_key_and_skips_strings(self):
-        self.assertEqual(driver.parse_windows_sandbox('[windows]\nsandbox = "elevated"  # set by setup\n'), "elevated")
-        self.assertEqual(driver.parse_windows_sandbox('windows.sandbox = "unelevated"\n[other]\nx = 1\n'), "unelevated")
+    @unittest.skipUnless(importlib.util.find_spec("tomllib"), "tomllib needs Python 3.11")
+    def test_windows_sandbox_parses_toml(self):
+        parse = driver.parse_windows_sandbox
+        self.assertEqual(parse('[windows]\nsandbox = "elevated"  # set by setup\n'), "elevated")
+        self.assertEqual(parse('windows . sandbox = "unelevated"\n[other]\nx = 1\n'), "unelevated")
         example = 'instructions = """\n[windows]\nsandbox = "unelevated"\n"""\n[windows]\nsandbox = "elevated"\n'
-        self.assertEqual(driver.parse_windows_sandbox(example), "elevated")
-        self.assertIsNone(driver.parse_windows_sandbox('[tools]\nsandbox = "elevated"\n'))
-        with self.assertRaisesRegex(ValueError, "more than once"):
-            driver.parse_windows_sandbox('windows.sandbox = "elevated"\n[windows]\nsandbox = "unelevated"\n')
+        self.assertEqual(parse(example), "elevated")
+        quotes = 'note = \'Use """ for docstrings.\'\n' + "".join(
+            f"[projects.'C:\\\\Users\\\\dev\\\\src\\\\p{n}']\ntrust_level = \"trusted\"\n" for n in range(5))
+        started = time.monotonic()
+        self.assertIsNone(parse(quotes))
+        self.assertLess(time.monotonic() - started, 1)
+        self.assertIsNone(parse('[tools]\nsandbox = "elevated"\n'))
+        with self.assertRaisesRegex(ValueError, "not valid TOML"):
+            parse('windows.sandbox = "elevated"\n[windows]\nsandbox = "unelevated"\n')
+
+    def test_windows_sandbox_flag_wins(self):
+        self.write_journey(1)
+        options = self.options()
+        options.windows_sandbox = "unelevated"
+        driver.run_pass(options, "codex", self.fake_codex)
+        self.assertIn('windows.sandbox="unelevated"', self.calls[0][0])
 
     def test_terms_are_required(self):
         self.write_journey(1)
