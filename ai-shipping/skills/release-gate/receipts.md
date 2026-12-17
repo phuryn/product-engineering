@@ -77,6 +77,7 @@ The rules come from two kinds of product, named here only by kind. The web-app h
 
 ## Offer the owner a look as soon as a phase's screens run and its tests pass.
 
+- `2026-12-17`, an evals product's five-step practice went through two of the owner's test rounds without a newcomer pass. The owner caught an idiom ("jot down") and a "you" that could mean the example or the reader's own product. A group step never named the group, and explanations came after the options. One pass over 11 screens with two personas took about five minutes.
 - `2026-12-17`, an evals product: newcomer passes shaped a rebuilt teaching flow, and the owner judged it better. A screens-only preview, built without reviews, surfaced seven problems missed by the newcomer passes, reviews and visual checks. Two options looked like the same choice. A button gave no destination. An example's name clashed with its story. Faint bold made the Formatted/Raw switch seem ineffective, and spacing beneath it was off. One of two compared labels was a badge and the other plain text. The practice skipped the method's first step. The owner said a person catches what reviews and visual passes miss, and brings experience and taste.
 
 ## Send the owner a preview after phase checks and any closing deploy.

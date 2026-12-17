@@ -35,7 +35,7 @@ description: "Mandatory for any product's screens, a builder's too, and any mock
 
 **Run the screenshot critique and scored audit for new or materially changed journeys and kit changes.** Run the rendered pass as part of those checks. Repeat the full visual checks before releasing those changes and whenever the owner asks. Fix P0 and P1 findings. Open `references/review.md` when the full checks are due.
 
-**Run the newcomer pass as its own phase-close step for new or materially changed journeys.** Follow `references/review.md` § The newcomer pass after the visual checks. Fix findings above Low before the review series. Run it again whenever the owner asks.
+**Run the newcomer pass as its own phase-close step for new or materially changed journeys.** Follow `references/review.md` § The newcomer pass after the visual checks. Also run it before offering the owner a preview of any stage that adds or rewrites first-run or teaching copy, even with reviews and tests deferred. Fix findings above Low before the review series. Run it again whenever the owner asks.
 
 **Offer the owner a look as soon as a phase's screens run and its tests pass.** Apply `release-gate` § The owner's preview and keep building while the owner decides whether to look.
 

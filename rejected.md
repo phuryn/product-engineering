@@ -237,3 +237,12 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** that product's footer hides purchase links in its shells with a class today; its header, phone menu and member footer have no rule yet.
 - **Reopen when:** a second product ships a store shell, or a store rejects or removes a build over a purchase link.
 - **Decided by:** the maintaining agent.
+
+## A blind reader that drives a live browser
+
+- **2026-12-17 · deferred.**
+- **Request:** an evals product's session proposed letting the persona choose each click in a live browser instead of reading screenshots of a scripted path. Keep what the persona types. The estimate of 2 to 3 builder hours is an assumption.
+- **Reason:** the scripted pass asks which control the reader would press next on each screen. The scorer now flags each choice that differs from the journey, so wrong turns show up without a live browser. The capture step now enters what a user would type.
+- **Evidence:** in that product's run, all 20 scripted turns matched the reader's own next choice. The only confusion blamed on scripting came from notes left empty for the study.
+- **Reopen when:** a live browser run finds a problem the scripted pass missed.
+- **Decided by:** the maintaining agent.

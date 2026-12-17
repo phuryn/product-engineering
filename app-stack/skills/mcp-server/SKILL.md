@@ -81,7 +81,7 @@ A real client connects to the deployed server, signs in, lists the tools and cal
 ## When something is learned
 
 - **This skill is general and will be published.** Write the rule and why it holds. A product appears only as an example, named by kind ("a live Q&A product"), never by its commits, release codes, file paths, listing or plugin ids, pull-request numbers or account names.
-- **Date what a platform or directory did or required.** Put the date in this skill's `receipts.md`, under the rule, because they change without notice. When one changes, correct the line; do not leave the old one beside the new.
+- **Date what a platform or directory did or required.** They change without notice. For a fact in `SKILL.md`, put the date under its rule in `receipts.md`. Under `references/`, keep the date inline. When a fact changes, correct the line and do not leave the old one beside the new.
 - **What is true of one product goes in that product's repository.** This includes its listings and their states, versions, verified clients, open reviews and receipts, in its distribution record, API contract or backlog.
 - **A rule a test can hold gets the test.** Say what the test asserts, not where one product keeps it.
 

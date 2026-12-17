@@ -113,6 +113,22 @@ class NewcomerPassTest(unittest.TestCase):
         self.assertIn("## Screen 30 of 30\n\nYou opened screen 30.\n\nAnswer 30", transcript)
         self.assertIn("Answer 31", transcript)
 
+    def test_screen_questions_and_predictions(self):
+        self.write_journey(2)
+        driver.run_pass(self.options(), "codex", self.fake_codex)
+        first, second, closing = (prompt for _, _, prompt in self.calls)
+        for prompt in (first, second):
+            text = " ".join(prompt.split())
+            self.assertIn('Do "you", "your" or "the team" refer to the product\'s example or your own work?', text)
+            self.assertIn("Quote any sentence where you can't tell.", text)
+            self.assertIn("ledger of terms learned so far and the screen that taught each", text)
+            self.assertIn("word or number this screen assumes you know but no earlier screen explained", text)
+            self.assertIn("anything it assumes you did earlier but didn't", text)
+            self.assertTrue(text.endswith("After you press the control you named in 2, what do you expect "
+                                          "the next screen to show and ask of you?"))
+        self.assertIn("From screen 2 on, did this screen match what you predicted last turn?", second)
+        self.assertEqual(closing, f"{driver.CLOSING_QUESTIONS}\n\n{driver.TERMS_QUESTION}\nReservation\nWaitlist")
+
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow is not installed")
     def test_tiles_keep_width_and_overlap_in_order(self):
         from PIL import Image

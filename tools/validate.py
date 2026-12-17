@@ -249,7 +249,7 @@ def check_skill(skill_md):
     check_receipts(rel, text, skill_md.parent / "receipts.md")
 
 
-DATED = re.compile(r"\b(?:19|20)\d\d-(?:0[1-9]|1[0-2])\b")   # a date or a month: 2026-11-07, 2026-10
+DATED = re.compile(r"(?<![\dA-Za-z])(?:19|20)\d\d[-/](?:0[1-9]|1[0-2])(?!\d)")   # a date or a month: 2026-11-07, 2026-10
 WORKED = "\n## How you can tell it worked\n"
 
 
@@ -410,7 +410,7 @@ def check_copies():
 
 def check_review_tests():
     """The wrappers' regression tests run wherever the validator does, the hosted run included."""
-    for test in ("tools/test_review.py", "tools/test_codex.py",
+    for test in ("tools/test_review.py", "tools/test_codex.py", "tools/test_validate.py",
                  "app-stack/skills/ui-design/scripts/test_newcomer_pass.py",
                  "agent-teams/skills/delegation/scripts/test_claude_agent.py"):
         run = subprocess.run([sys.executable, "-B", str(ROOT / test)],
