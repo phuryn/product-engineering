@@ -154,16 +154,27 @@ def windows_sandbox():
         text = config.read_text(encoding="utf-8")
     except (OSError, UnicodeError):
         return None
-    section = None
+    return parse_windows_sandbox(text, config)
+
+
+def parse_windows_sandbox(text, config="config.toml"):
+    """Find [windows] sandbox, or a root windows.sandbox, as elevated or unelevated."""
+    # Drop multiline strings and comments first, so an example inside an
+    # instruction string can't open a section.
+    text = re.sub(r'''"""(?:\\.|(?!""").)*"""|\'\'\'.*?\'\'\'|\#[^\n]*''', "", text, flags=re.DOTALL)
+    section, modes = None, []
     for line in text.splitlines():
-        header = re.fullmatch(r"\s*\[([^\]]+)\]\s*(?:#.*)?", line)
+        header = re.fullmatch(r"\s*\[([^\]]+)\]\s*", line)
         if header:
             section = header.group(1).strip()
             continue
-        match = re.fullmatch(r"\s*sandbox\s*=\s*['\"](elevated|unelevated)['\"]\s*(?:#.*)?", line)
-        if section == "windows" and match:
-            return match.group(1)
-    return None
+        key = {"windows": "sandbox", None: r"windows\.sandbox"}.get(section)
+        match = key and re.fullmatch(rf"\s*{key}\s*=\s*(['\"])(elevated|unelevated)\1\s*", line)
+        if match:
+            modes.append(match.group(2))
+    if len(set(modes)) > 1:
+        raise ValueError(f"{config} sets the Windows sandbox more than once; keep one.")
+    return modes[0] if modes else None
 
 
 def codex_command(binary, model, effort, directory, images, answer, thread, sandbox=None):

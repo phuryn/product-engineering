@@ -189,6 +189,15 @@ class NewcomerPassTest(unittest.TestCase):
             driver.run_pass(self.options("claude"), "claude", refused)
         self.assertFalse((self.out / "turn-01.md").exists())
 
+    def test_windows_sandbox_reads_table_or_dotted_key_and_skips_strings(self):
+        self.assertEqual(driver.parse_windows_sandbox('[windows]\nsandbox = "elevated"  # set by setup\n'), "elevated")
+        self.assertEqual(driver.parse_windows_sandbox('windows.sandbox = "unelevated"\n[other]\nx = 1\n'), "unelevated")
+        example = 'instructions = """\n[windows]\nsandbox = "unelevated"\n"""\n[windows]\nsandbox = "elevated"\n'
+        self.assertEqual(driver.parse_windows_sandbox(example), "elevated")
+        self.assertIsNone(driver.parse_windows_sandbox('[tools]\nsandbox = "elevated"\n'))
+        with self.assertRaisesRegex(ValueError, "more than once"):
+            driver.parse_windows_sandbox('windows.sandbox = "elevated"\n[windows]\nsandbox = "unelevated"\n')
+
     def test_terms_are_required(self):
         self.write_journey(1)
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
