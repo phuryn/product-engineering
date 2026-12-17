@@ -15,18 +15,20 @@ The page (`assets/owner-page.html`) renders status documents, owner items and sa
   "milestones": [
     {"name": "Prototype", "state": "done"},
     {"name": "Sign-in and data", "state": "done"},
-    {"name": "Billing", "state": "now"},
-    {"name": "First release", "state": "next"},
-    {"name": "Go-live", "state": "next"}
+    {"name": "Billing", "state": "now", "eta": ["2026-10-25T17:00:00Z", "2026-10-25T18:30:00Z"]},
+    {"name": "First release", "state": "next", "eta": "2026-10-27T09:00:00Z"},
+    {"name": "Go-live", "state": "next", "eta": "after your go on the first release"}
   ],
   "done": ["Sign-in with Google", "The pricing page"],
   "now": ["The checkout stage, in review"],
   "next": ["The first release to production, once you give the go", "Custom domains"],
-  "updated": "25 Oct, 14:10"
+  "updated": "2026-10-25T14:10:00Z"
 }
 ```
 
-Only `phase` is needed. `percent` draws a bar; `milestones` are the plan's own phases, not tasks; the page shows at most three lines each of `done` (just built), `now` (in progress) and `next` (what's next), and adds "N things wait on you" itself. `done` is what landed since the owner last looked, in their terms, not a changelog: replace its lines, never append. Write the document when a milestone changes or a line stops being true, not on every step. It needs no republish. (Field names as a monitoring product's board ran them, 2026-10-25.)
+Only `phase` is needed. `percent` draws a bar; `milestones` are the plan's own phases, not tasks, shown as a timeline; the page shows at most three lines each of `done` (just built), `now` (in progress) and `next` (what's next), and adds "N things wait on you" itself. `done` is what landed since the owner last looked, in their terms, not a changelog: replace its lines, never append. Write the document when a milestone changes or a line stops being true, not on every step. It needs no republish. (Field names as a monitoring product's board ran them, 2026-10-25.)
+
+**`eta` on a milestone not yet done is when it will be done**: one time, or `[earliest, latest]` when you're unsure. Beside "% done" the page shows the last milestone's ETA, when the whole list will be finished. Write each time, and `updated`, in ISO 8601 with its offset or `Z`. The page then shows them in the viewer's own time zone, with "today" or "tomorrow" where it fits, whatever clock the agent's machine runs on (a cloud machine's is often UTC). Text that isn't such a time shows as written, so "after your go" works too. Once a milestone's latest time passes, the page marks it "Late" on its own, even while the page stays open; move the ETA before that happens.
 
 **Several areas: `status/<area>`**, one document per area. Use a short id such as `api`, `mobile-app` or `pricing-study`. Each has the fields above, plus:
 
@@ -155,7 +157,7 @@ In a session where the Artifact tool does not exist (Codex, Cursor, a plain repo
 
 ```markdown
 # What I need from you
-Phase 3 of 5: billing · Running: checkout, in review · 2 things wait on you
+Phase 3 of 5: billing · 55% done, ETA 27 Oct 10:00 CET · Running: checkout, in review · 2 things wait on you
 
 ## Your decisions
 ### Plan names for the pricing page
@@ -164,4 +166,4 @@ Options: A. Starter / Pro (recommended) · B. Free / Builder
 Your answer:
 ```
 
-For several areas, keep one section per area with its name, location, kind, phase, done/now/next, waiting count, last touch, board and asks. The owner writes under "Your answer:" and saves; you read it at the same fixed points, and the same consume rule applies, to your own area's section only: record it, delete the ask's section, act, confirm in chat (a run with no chat records and deletes only). Answered asks never stay in the file, except a gate's: it stays until the go is typed in chat, and you clear only its answer.
+A file has no viewer's clock, so write each ETA in the owner's time zone and name the zone. For several areas, keep one section per area with its name, location, kind, phase, done/now/next, waiting count, last touch, board and asks. The owner writes under "Your answer:" and saves; you read it at the same fixed points, and the same consume rule applies, to your own area's section only: record it, delete the ask's section, act, confirm in chat (a run with no chat records and deletes only). Answered asks never stay in the file, except a gate's: it stays until the go is typed in chat, and you clear only its answer.

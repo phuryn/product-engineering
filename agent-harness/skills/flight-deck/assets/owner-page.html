@@ -44,11 +44,16 @@ h1 { font-size: var(--t-4); line-height: 1.2; font-weight: 650; margin: 0; lette
 .bar { height: 6px; border-radius: var(--r-pill); background: var(--sunk); overflow: hidden; }
 .bar > span { display: block; height: 100%; background: var(--accent); }
 .lines-label { font-size: var(--t-1); font-weight: 600; color: var(--ink-3); margin: 0; }
-.steps { display: flex; flex-wrap: wrap; gap: var(--s-2); margin: 0; padding: 0; list-style: none; }
-.step { font-size: var(--t-1); padding: 2px 10px; border-radius: var(--r-pill); background: var(--sunk); color: var(--ink-3); }
-.step.done { background: var(--wash-done); color: var(--ink); }
-.step.done::before { content: "✓ "; color: var(--done); }
+.steps { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; font-size: var(--t-1); min-width: 0; overflow-wrap: anywhere; }
+.step { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 var(--s-3); padding: 3px 10px; border-radius: var(--r-1); color: var(--ink-3); }
+.step-name { min-width: 0; }
+.step-name::before { content: "○"; display: inline-block; width: 1.4em; }
+.step.done { color: var(--ink-2); }
+.step.done .step-name::before { content: "✓"; color: var(--done); }
 .step.now { background: var(--accent-wash); color: var(--accent-text); font-weight: 600; }
+.step.now .step-name::before { content: "●"; }
+.eta { font-variant-numeric: tabular-nums; min-width: 0; }
+.late { color: var(--gate); font-weight: 600; }
 .lines { margin: 0; padding-left: 1.2em; color: var(--ink-2); display: grid; gap: 2px; }
 .waiting { font-size: var(--t-1); color: var(--ink-3); margin: 0; }
 
@@ -174,6 +179,28 @@ const waitingText = (n) => n === 1 ? "1 thing waits on you" : `${n} things wait 
 const areaName = (area) => String(area.name || area.id);
 const areaItems = (area) => state.items.filter((i) => i.area === area.id);
 const byOrder = (x, y) => (x.order ?? 99) - (y.order ?? 99);
+// A time written in ISO 8601 with its offset or Z shows in the viewer's own time zone; any other text, as written.
+const ISO = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/;
+const instant = (v) => { if (typeof v !== "string" || !ISO.test(v)) return null; const d = new Date(v); return Number.isNaN(d.getTime()) ? null : d; };
+const clock = (d) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit" });
+function day(d) {
+  const start = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const n = Math.round((start(d) - start(new Date())) / 864e5);
+  return n === 0 ? "today" : n === 1 ? "tomorrow" : d.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short" });
+}
+const stamp = (d) => day(d) + " " + clock(d);
+// A milestone's eta: one time, or [earliest, latest]. Late once its latest time has passed.
+function eta(value) {
+  const parts = (Array.isArray(value) ? value.slice(0, 2) : [value]).filter((v) => typeof v === "string" && v.trim());
+  if (!parts.length) return null;
+  const times = parts.map(instant);
+  if (times.some((t) => !t)) return { text: parts.join(" – "), late: false };
+  const [from, to] = [times[0], times[times.length - 1]];
+  const text = from.getTime() === to.getTime() ? stamp(from) : day(from) === day(to) ? stamp(from) + "–" + clock(to) : stamp(from) + " – " + stamp(to);
+  return { text, late: Math.max(...times.map((t) => t.getTime())) < Date.now() };
+}
+const etaNode = (e) => e.late ? el("span", { class: "late", text: "Late: ETA was " + e.text }) : "ETA " + e.text;
+const milestonesOf = (s) => (s && Array.isArray(s.milestones) ? s.milestones : []).filter((m) => m && typeof m === "object");
 const touchedText = (value) => {
   if (!value) return "Not recorded";
   const date = new Date(value);
@@ -183,17 +210,25 @@ const touchedText = (value) => {
 function statusBlock(s, items = state.items, brief = false) {
   const kids = [];
   const pct = s && Number.isFinite(s.percent) ? Math.max(0, Math.min(100, Math.round(s.percent))) : null;
-  if (s && s.phase) kids.push(el("div", { class: "phase" }, el("span", { text: s.phase }), pct !== null ? el("span", { class: "pct", text: pct + "% done" }) : null));
+  const milestones = milestonesOf(s);
+  const last = milestones[milestones.length - 1];
+  const end = last && last.state !== "done" ? eta(last.eta) : null;   // when the whole list is done
+  if (s && s.phase) kids.push(el("div", { class: "phase" }, el("span", { text: s.phase }),
+    pct !== null || end ? el("span", { class: "pct" }, pct !== null ? pct + "% done" : null, pct !== null && end ? " · " : null, end ? etaNode(end) : null) : null));
   if (pct !== null) { const bar = el("div", { class: "bar", role: "img", "aria-label": pct + "% done" }, el("span")); bar.firstChild.style.width = pct + "%"; kids.push(bar); }
-  if (!brief && s && Array.isArray(s.milestones) && s.milestones.length) {   // the Overview leaves milestones to the area's tab
-    kids.push(el("ol", { class: "steps", "aria-label": "Milestones" },
-      s.milestones.map((m) => el("li", { class: "step " + (m.state === "done" || m.state === "now" ? m.state : ""), text: m.name }))));
+  if (!brief && milestones.length) {   // the Overview leaves milestones to the area's tab
+    kids.push(el("ol", { class: "steps", "aria-label": "Milestones" }, milestones.map((m) => {
+      const state = m.state === "done" || m.state === "now" ? m.state : "";
+      const e = state === "done" ? null : eta(m.eta);
+      return el("li", { class: "step " + state }, el("span", { class: "step-name", text: String(m.name ?? "") }), e ? el("span", { class: "eta" }, etaNode(e)) : null);
+    })));
   }
   for (const [key, label] of [["done", s && s.kind === "other" ? "Just done" : "Just built"], ["now", "In progress"], ["next", "What's next"]]) {
     const lines = s && Array.isArray(s[key]) ? s[key].slice(0, 3) : [];
     if (lines.length) kids.push(el("p", { class: "lines-label", text: label }), el("ul", { class: "lines" }, lines.map((x) => rich(x, "li"))));
   }
-  kids.push(el("p", { class: "waiting", text: waitingText(waitingCount(items)) + (s && s.updated ? ` · as of ${s.updated}` : "") }));
+  const updated = s && s.updated ? (instant(s.updated) ? stamp(instant(s.updated)) : s.updated) : "";
+  kids.push(el("p", { class: "waiting", text: waitingText(waitingCount(items)) + (updated ? ` · as of ${updated}` : "") }));
   return el("div", { class: "status", "aria-label": "Where we are" }, kids);
 }
 
@@ -377,8 +412,13 @@ function render(force) {
   }
   if (state.failures.status) statusEl.replaceChildren(statusBlock({ phase: "The status couldn't load. Reload the page." }));
   if (state.failures.items || state.failures.answers) root.replaceChildren(el("p", { class: "notice", text: "The list couldn't load. Reload the page." }));
+  drawn = clockState();
 }
 root.addEventListener("focusout", () => setTimeout(() => { if (state.pending) render(); }, 0));
+// While the page stays open, an ETA passes or the day turns: draw again so "Late", "today" and "tomorrow" stay true.
+let drawn = null;
+const clockState = () => new Date().toDateString() + state.statuses.map((s) => milestonesOf(s).map((m) => m.state !== "done" && (eta(m.eta) || {}).late ? 1 : 0).join("")).join("|");
+setInterval(() => { if (drawn !== null && clockState() !== drawn) render(); }, 30000);
 
 statusEl.replaceChildren(statusBlock(null));
 (async () => {

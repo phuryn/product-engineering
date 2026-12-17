@@ -1,5 +1,5 @@
 // flight-deck's owner page (agent-harness/skills/flight-deck/assets/owner-page.html) in a real browser:
-// both modes, answers, drafts, tabs, boards, failures and both themes, against an injected database.
+// both modes, answers, drafts, tabs, boards, milestone ETAs, failures and both themes, against an injected database.
 // Requires Playwright (`playwright` or `playwright-core`, installed or on NODE_PATH) and a Chromium.
 // Run: node tools/test_owner_page.cjs
 // Optional: CHROMIUM_EXECUTABLE_PATH (an installed Chrome); CAPTURE_DIR for screenshots of both themes.
@@ -52,6 +52,7 @@ const fixture = () => ({
   status: {
     api: { name: "Service", where: "Repository: service, branch: integration", kind: "code", phase: "Phase 2 of 4: integration", percent: 40, order: 1,
       touched: "2026-11-06T14:10:00Z", done: ["The request handler"], now: ["Testing the integration"], next: ["The first release"],
+      milestones: [{ name: "Prototype", state: "done" }, { name: "Integration", state: "now", eta: ["2099-01-01T10:00:00Z", "2099-01-01T12:00:00Z"] }, { name: "First release", state: "next", eta: "2099-01-02T10:00:00Z" }],
       board: [
         { title: "Release checks", column: "next" },
         { title: "Integration tests", column: "now" },
@@ -78,12 +79,13 @@ const fixture = () => ({
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
   const contexts = [];
   async function open(data = fixture(), extra = {}) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: "light" });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: "light", ...(extra.timezoneId ? { timezoneId: extra.timezoneId, locale: "en-US" } : {}) });
     contexts.push(context);
     const errors = [];
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(e));
     await page.route("https://flight-deck.test/**", (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: html }));
+    if (extra.at) await page.clock.install({ time: extra.at });
     await page.addInitScript(inject, { data, ...extra });
     await page.goto("https://flight-deck.test/");
     await page.waitForFunction(() => document.querySelector(".item, .empty, .notice"));
@@ -150,7 +152,25 @@ const fixture = () => ({
     assert.equal(await page.locator("#item-release .tag").first().innerText(), "No area");
     assert.deepEqual(errors, []);
 
-    const single = await open({ status: { current: { phase: "Phase 1", done: ["One", "Two", "Three", "Hidden fourth"] } }, items: { task: task(undefined, "A single ask") }, answers: {} });
+    // ETAs show in the viewer's time zone (New York here, UTC-5), the phase line carrying the last milestone's.
+    const timed = await open({ status: { current: { phase: "Stage B of 2", percent: 40, updated: "2026-12-17T17:50:00Z", milestones: [
+      { name: "Spike", state: "done", eta: "2026-12-17T10:00:00Z" },
+      { name: "Stage B", state: "now", eta: ["2026-12-17T20:00:00Z", "2026-12-17T20:30:00Z"] },
+      { name: "Checks", state: "next", eta: "2026-12-17T16:00:00Z" },
+      { name: "Docs", state: "next", eta: "after the checks" },
+      { name: "On dev for you to test", state: "next", eta: "2026-12-18T13:00:00Z" },
+    ] } }, items: {}, answers: {} }, { at: "2026-12-17T18:00:00Z", timezoneId: "America/New_York" });
+    const plain = (texts) => texts.map((x) => x.replace(/\u202f/g, " "));
+    assert.deepEqual(plain(await timed.page.locator(".step .eta").allInnerTexts()), ["ETA today 03:00 PM–03:30 PM", "Late: ETA was today 11:00 AM", "ETA after the checks", "ETA tomorrow 08:00 AM"]);
+    assert.equal(await timed.page.locator(".step.done .eta").count(), 0);
+    assert.deepEqual(plain([await timed.page.locator(".phase .pct").innerText()]), ["40% done · ETA tomorrow 08:00 AM"]);
+    assert(plain([await timed.page.locator(".waiting").innerText()])[0].endsWith("as of today 12:50 PM"));
+    await timed.page.clock.fastForward("02:31:00"); // Left open past Stage B's latest time.
+    await timed.page.waitForFunction(() => document.querySelectorAll(".step .late").length === 2);
+    assert.deepEqual(timed.errors, []);
+
+    const single = await open({ status: { current: { phase: "Phase 1", updated: "25 Oct, 14:10", done: ["One", "Two", "Three", "Hidden fourth"] } }, items: { task: task(undefined, "A single ask") }, answers: {} });
+    assert((await single.page.locator(".waiting").innerText()).endsWith("as of 25 Oct, 14:10")); // Not a time with its offset: shown as written.
     assert.equal(await single.page.getByRole("tab").count(), 0);
     assert.equal(await single.page.getByRole("tabpanel").count(), 0);
     assert.equal(await single.page.locator(".board").count(), 0);
@@ -216,12 +236,12 @@ const fixture = () => ({
     const empty = await open({ status: { api: { phase: "Ready" } }, items: {}, answers: {} });
     assert.equal(await empty.page.getByRole("tab", { selected: true }).innerText(), "Overview (0)");
     assert.equal(await empty.page.locator("#root .empty").innerText(), "Nothing needs you right now.");
-    await visual.evaluate(() => testDb.push("status", Object.fromEntries(Object.entries(testDb.data.status).map(([id, area]) => [id, { ...area, name: "Long".repeat(100), where: "Folder".repeat(100), board: [{ title: "Work".repeat(100), column: "now", note: "Evidence".repeat(100) }] }]))));
+    await visual.evaluate(() => testDb.push("status", Object.fromEntries(Object.entries(testDb.data.status).map(([id, area]) => [id, { ...area, name: "Long".repeat(100), where: "Folder".repeat(100), milestones: [{ name: "Milestone".repeat(60), state: "now", eta: "Later".repeat(40) }], board: [{ title: "Work".repeat(100), column: "now", note: "Evidence".repeat(100) }] }]))));
     for (const tab of ["Overview", "Long"]) {
       await visual.getByRole("tab", { name: new RegExp("^" + tab) }).first().click();
       assert(await visual.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth));
     }
-    console.log("ok: owner page modes, answers, drafts, tabs, boards, failures and both themes at 1440/768/390/360/320");
+    console.log("ok: owner page modes, answers, drafts, tabs, boards, milestone ETAs, failures and both themes at 1440/768/390/360/320");
   } finally {
     for (const context of contexts) await context.close();
     await browser.close();
