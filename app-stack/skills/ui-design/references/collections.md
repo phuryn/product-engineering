@@ -389,7 +389,7 @@ Its non-negotiables:
 
 ### Which collection leads, stage by stage
 
-The pre-ship row gives the full checks. Apply the scope in `SKILL.md` § Complete phase visual checks before its review series and owner preview for routine edits.
+The pre-ship row gives the full visual checks. Apply the scope in `SKILL.md` § Complete phase visual checks for routine edits.
 
 | Stage | Leads | Take | Keep out |
 |---|---|---|---|

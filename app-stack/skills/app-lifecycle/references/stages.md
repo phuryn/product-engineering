@@ -71,7 +71,7 @@ On the stack these were learned on, *the identity provider* is Clerk, *the datab
 
 **Produces:** the approved design as a running app — the first screens, with realistic content and their empty states — built from the kit, with sample data behind the seams the real system will use. The member's main screen sits at its own route, the **member home**, never at `/`. No database, no sign-in.
 
-**Done when:** the newcomer walkthrough, rendered-screen pass, app-screen screenshot critique at 1440/768/390 (three rounds at most), and scored Impeccable-style audit passed with P0 and P1 fixed (the `ui-design` skill; its local checklists work without the collections), then the owner approved the look and clicked through every screen state at phone and desktop width and what they asked for is in; the kit tests pass; nothing anywhere asks anyone to sign in.
+**Done when:** the rendered-screen pass, app-screen screenshot critique at 1440/768/390 (three rounds at most), and scored Impeccable-style audit passed with P0 and P1 fixed (the `ui-design` skill; its local checklists work without the collections). The newcomer pass followed with findings above Low fixed. The owner then approved the look, clicked through every screen state at phone and desktop width, and what they asked for is in. The kit tests pass, and nothing anywhere asks anyone to sign in.
 
 **Doing it well**
 
@@ -82,8 +82,8 @@ On the stack these were learned on, *the identity provider* is Clerk, *the datab
 - **Scaffold the app with Cache Components off.** `create-next-app` 16.4.3 turns `cacheComponents` and `partialPrefetching` on by default (read `2026-11-02` in the package), and the rules on this stack assume both off: the nonce CSP, `force-dynamic` on every live read, the server-read theme. Pass `--no-cache-components`, check that `next.config` has neither line, and pin it with a source guard (`test-harness`) until those rules have a Cache Components version. (`2026-10-31`, an evals product's fresh app had both on.)
 - Compose every screen from the kit; extend a primitive rather than invent one. Public screens are phone-first.
 - **A phone is a phone-sized viewport, not a resized window** — the `test-harness` skill says why.
-- **Complete phase checks before previewing the first screens to the owner.** Plan briefly, build, commit and run it. Follow the plan's phase boundary, here by default. Apply `release-gate` § Stage and phase close for the full checks, including the `ui-design` walkthrough, rendered pass, critique and audit for the new journeys. Send the URL and actions for the look review and record the pending preview. The next phase can start as `SKILL.md` § Find the stage you are in says.
-- **Invite owner adjustments while sample screens are cheapest to change.** Use a flat list of what should happen. Keep the preview open if the owner is away; feedback becomes stages of the phase in flight.
+- **Offer an early look at the first screens once they run and their tests pass.** Plan briefly, build, commit and run it. Follow the plan's phase boundary, here by default. Apply `release-gate` § Stage and phase close for the rendered pass, critique, audit and newcomer pass. Send the closing preview with its URL and actions for the look review and record whether the owner tried it. The next phase can start as `SKILL.md` § Find the stage you are in says.
+- **Invite owner adjustments while sample screens are cheapest to change.** Use a flat list of what should happen. Keep the preview open if the owner is away. Feedback before review joins the phase before the series. Later feedback becomes stages of the phase in flight.
 
 **How:** the `ui-design` skill; the `test-harness` skill for the kit tests and viewports.
 

@@ -34,20 +34,23 @@ When setting up the release records or matching their names and scripts to your 
 
 **Close stages with coordinator checks, reserving the full process for phases.** The coordinator runs touched and new tests, or checks a builder's evidence of them (`delegation` § When it comes back), and confirms changed journeys' end-to-end specs. Tests and corrected docs land with the change. Read the diff and run the router rows it matches (apply `agent-instructions` for those checks). An edited test, gate script or instruction file needs its reason, so a change cannot loosen the check that judges it. For screens, the coordinator takes a quick look at the running result, at phone and desktop widths and both themes when two exist. The builder never substitutes for that look. A stage owes no mandatory full gate, fresh review or `document-app` check. Mark its plan line done when its done-when holds from the coordinator's evidence, or write what keeps it open.
 
-**Finish phase checks in order before its closing push and preview.**
+**A change confined to wording, labels or links may skip the round, with the owner's agreement.** Propose it for a phase or deploying push only when logic, data, permissions and contracts stay the same. Claims about the product, thresholds, citations and legal text keep their round. Apply `independent-review` for the author's checks of the copy pins, lint or typecheck, and rendered text in both themes. The full applicable gate and production promotion review still run.
+
+**Finish phase checks in order before closing with a push and preview.**
 
 1. The coordinator runs the full applicable gate on the finished phase.
-2. The coordinator explores the phase's added or changed journeys and screens. Apply `ui-design` § Complete phase visual checks before its review series and owner preview. Do a rendered check of affected screens. For a new or materially changed journey, a kit change or an owner request, also do the newcomer walkthrough, screenshot critique and scored audit. Fix visual defects before starting the review series.
-3. Apply `document-app` in check mode. It reports disagreements without rewriting docs.
-4. Apply `independent-review` to the whole phase and run fresh rounds until the bar holds. List Lows for the owner. If a fix followed the last full gate, rerun the full gate on the cleared state. A resulting fix needs another fresh round. Earlier phase series never replace the first release's whole-product review.
-5. Where the branch deploys, push the cleared state to close the series. Before hosting, keep the state local or push a branch that does not deploy. From the first deploying push onward, keep stage commits local or on a branch that does not deploy until the phase's closing push. An advisory stage round can overlap the next build for migration, authorization or money risks and clears nothing.
-6. Offer the owner a development preview (§ The owner's preview). Record whether the owner tried each visible phase separately from its completion.
+2. The coordinator explores added or changed journeys and checks affected screens as rendered. Apply `ui-design` § Complete phase visual checks. For a new or materially changed journey, a kit change or an owner request, also run the screenshot critique and scored audit. Fix visual defects before the review series.
+3. For each new or materially changed journey, apply `ui-design` § The newcomer pass (`references/review.md`). Fix findings above Low before the review series and list the Lows.
+4. Apply `document-app` in check mode. It reports disagreements without rewriting docs.
+5. Apply `independent-review` to the whole phase and run fresh rounds until the bar holds, subject to the wording exception above. List Lows for the owner. If a fix followed the last full gate, rerun the full gate on the cleared state. A resulting fix needs another fresh round. Earlier phase series never replace the first release's whole-product review.
+6. Where the branch deploys, push the cleared state to close any series. Before hosting, keep the state local or push a branch that does not deploy. From the first deploying push onward, keep stage commits local or on a branch that does not deploy until the phase's closing push. An advisory stage round can overlap the next build for migration, authorization or money risks and clears nothing.
+7. Offer the owner a closing development preview (§ The owner's preview). Name the state it shows and how that state cleared the gate. Record whether the owner tried each visible phase separately from its completion.
 
 ## Deploying pushes and production promotions
 
 | Moment | What it owes |
 |---|---|
-| A push to a branch that deploys | The full applicable gate and a clean independent review round covering everything the push adds; **the push closes that round**. Before go-live the product branch is that branch: its URL is shared with nobody, so the production preconditions are not yet owed — but the gate and the round are, and pending migrations are applied to development first. **"Just push it" is a go for the push it names**: name back, in one line, any of these still open rather than pushing past it. |
+| A push to a branch that deploys | The full applicable gate and a clean independent review round covering everything the push adds, subject to the wording exception in § Stage and phase close. **The push closes that round.** Before go-live the product branch is that branch: its URL is shared with nobody, so the production preconditions are not yet owed — but the gate and the round are, and pending migrations are applied to development first. **"Just push it" is a go for the push it names**: name back, in one line, any of these still open rather than pushing past it. |
 | **A promotion to production** | Every precondition (`references/checklist.md`), then the go/no-go, the promote and the verify. **Going live is the first promotion** (`references/go-live.md`). |
 
 ## What counts as evidence
@@ -62,7 +65,7 @@ When setting up the release records or matching their names and scripts to your 
 
 ## The independent review — mandatory at every release
 
-**Review before every deploying push and again before production promotion.** Apply this however small the change and however green the gate. Before every round, apply `independent-review` § Reviewer selection and isolation and § Running it for its wrapper, selection, fallbacks and failed-round evidence.
+**Review before every deploying push and again before production promotion.** Apply this however small the change and however green the gate; only the wording exception in § Stage and phase close skips a deploying push's round. Before every round, apply `independent-review` § Reviewer selection and isolation and § Running it for its wrapper, selection, fallbacks and failed-round evidence.
 
 **Use fresh Codex when no reviewer is named.** Prefer a qualifying product-named reviewer or recorded fallback. Otherwise use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when other families cannot. Record the reviewer, why it ran and anything left enabled.
 
@@ -88,16 +91,16 @@ Before a deploying push or promotion for a product with database migrations, ope
 
 ## The owner's preview
 
-**Send the owner a preview after phase checks and any closing deploy.** Ready means the phase checks passed and its review series is clean (§ Stage and phase close). Give a link and a short list of what to try, including the look review. Ten minutes using the product finds what reading code does not.
+**Offer the owner a look as soon as a phase's screens run and its tests pass.** A person catches unclear destinations, look-alike choices, matters of taste and gaps in how the product frames what it teaches. Fixes made before the series save a round. Offer it in one line, such as "If you look at it now, it could speed things up," with flows to try as actions and expected results. Keep working while the owner decides whether to look. Apply `references/preview.md` when offering the look or when the owner asks for it.
 
-When the owner asks for an early preview, open `references/preview.md` before sharing it.
+**Send the owner a preview after phase checks and any closing deploy.** Name the reviewed state it shows, or the state cleared under the wording exception. Give a link and a short list of what to try, including the look review. Ten minutes using the product catches what reading code misses.
 
 - **List changed flows as actions with their expected results.** For example: "Upload a 6 MB photo as the logo: the page shows it sharp." Then state missing or unverified work and unbuilt features, naming the stage that brings each. This keeps the owner's review focused on what exists.
 - **Every preview and go message names each suite that did not run.** Counts alone can imply the running app and real sign-in were tested. For example: "Unit and integration passed; `e2e:auth` did not run: development test mode is not configured." Name the reason and what brings each run back, even when the coverage map already records the gap.
 - **Link deployed development or use a temporary development tunnel.** Prefer the deployed development URL when hosting exists and contains the change. When the change lacks a deployed development URL, open `references/preview.md`.
   Before the owner's phone preview on hosted development, open `references/preview.md` § Hosted development check.
-- **Keep owner feedback in the phase currently in flight.** Add stages for it and review fixes like any other change. A pending owner preview does not block the next phase. Track whether each visible phase was tried. Stage 3's explicit sample-data click-through remains its done-when; one link and list fulfil that request.
-- **Offer owner previews after phase checks without blocking the next phase.** Design direction, artboards, options, legal text and release go remain owner decisions. The release go message names every visible phase the owner has not tried.
+- **Keep owner feedback in the phase currently in flight.** Fold feedback that arrives before the series into the phase before review starts. Make later feedback stages of the phase in flight and review fixes like any other change. Keep building while a preview is pending. Track whether each visible phase was tried. Stage 3's explicit sample-data click-through remains its done-when; one link and list fulfil that request.
+- **Keep building while the owner decides whether to try a preview.** Design direction, artboards, options, legal text and release go remain owner decisions. The release go message names every visible phase the owner has not tried.
 - **"Ready to test" means installed on every surface the owner holds, with nothing for the owner to do first.** When the change reaches an installed app, an extension or a phone the owner uses, open `references/preview.md` § Promotion and installed surfaces before sending the link.
 - **Explore changed screens and affected shared surfaces at promotion.** For a go-live or broad UI change, or a preview on an installed app, extension or phone, open `references/preview.md`.
 

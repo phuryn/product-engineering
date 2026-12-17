@@ -410,6 +410,7 @@ def check_copies():
 def check_review_tests():
     """The wrappers' regression tests run wherever the validator does, the hosted run included."""
     for test in ("tools/test_review.py", "tools/test_codex.py",
+                 "app-stack/skills/ui-design/scripts/test_newcomer_pass.py",
                  "agent-teams/skills/delegation/scripts/test_claude_agent.py"):
         run = subprocess.run([sys.executable, "-B", str(ROOT / test)],
                              capture_output=True, text=True, cwd=ROOT)

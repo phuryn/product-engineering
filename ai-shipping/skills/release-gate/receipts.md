@@ -15,7 +15,7 @@ The rules come from two kinds of product, named here only by kind. The web-app h
 - `2026-11-17`, the Claude Code team's account of how it verifies changes (Addy Osmani, "How the Claude Code team thinks about verification", claude.dev, 2026-11-16, read `2026-11-17`): each of 39 reliability checks has a trigger readable from a diff, the check, and the incidents behind it; a change runs only those it matches, usually 3 to 10. And: "If a change can modify the check that judges it, the check is broken." With the fresh review moved from each stage to each phase, the stage-end read is where a product's own checks run.
 - `2026-11-16`, owner: "The exploratory look at the screens is done by the managing session, not by the session that built it."
 
-## Offer owner previews after phase checks without blocking the next phase.
+## Keep building while the owner decides whether to try a preview.
 
 - `2026-11-16`, owner: "Once you’ve reviewed everything and the phase is complete, I may look at the software and provide feedback … most of the time I’m not here, and that shouldn’t block coding agents."
 
@@ -74,6 +74,10 @@ The rules come from two kinds of product, named here only by kind. The web-app h
 ## Reach production through its connection string only.
 
 - `2026-10-23`, a monitoring product: a review round observed `db push --linked --project-ref <production ref>` write to the linked project. On CLI 2.122.0, read 2026-10-25, a probe with dummy refs saw the typed ref used for the first request, so the precedence of that pair is not something to rely on across versions; a connection string names one database on every version.
+
+## Offer the owner a look as soon as a phase's screens run and its tests pass.
+
+- `2026-12-17`, an evals product: newcomer passes shaped a rebuilt teaching flow, and the owner judged it better. A screens-only preview, built without reviews, surfaced seven problems missed by the newcomer passes, reviews and visual checks. Two options looked like the same choice. A button gave no destination. An example's name clashed with its story. Faint bold made the Formatted/Raw switch seem ineffective, and spacing beneath it was off. One of two compared labels was a badge and the other plain text. The practice skipped the method's first step. The owner said a person catches what reviews and visual passes miss, and brings experience and taste.
 
 ## Send the owner a preview after phase checks and any closing deploy.
 

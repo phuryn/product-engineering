@@ -59,7 +59,7 @@ Updated <YYYY-MM-DD>. Status: <draft | reviewed by the owner on <date> | accepte
 
 ## Key screens
 
-<One high-fidelity screen per key job, with matching job number and realistic sample data labelled, the screen carrying an agent's button included. Static or clickable as agreed.>
+<One high-fidelity screen per key job, with matching job number and realistic sample data labelled, the screen carrying an agent's button included. Show two or three key journeys in interactive HTML, one screen at a time, advancing through the screen's own controls. Embed them here or link their HTML page beside this one, as `SKILL.md` § 6 describes.>
 
 **The owner's preview:** <each key screen and what to inspect on it, before any plan>.
 
@@ -83,7 +83,7 @@ Updated <YYYY-MM-DD>. Status: <draft | reviewed by the owner on <date> | accepte
 
 ## The plan
 
-<For a complex change that alters what people see or leaves choices open: the key assumptions first, then high-fidelity screens of the flows that change, then the open choices, picked as `SKILL.md` § 7 says.>
+<For a complex change that alters what people see or leaves choices open: the key assumptions first, then high-fidelity clickable prototypes of key journeys that change, then the open choices, picked as `SKILL.md` § 7 says.>
 
 <The builder's plan stays in the repository: phases, files per phase, tests and acceptance criteria. Tests touching production, its users or its data need the owner's go.>
 ```

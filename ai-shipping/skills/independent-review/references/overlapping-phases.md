@@ -4,7 +4,7 @@ When the next phase builds during review, separate the checkouts. For a serial r
 
 **Run the closing series beside the next phase in its own checkout.** An optional advisory stage round uses the same isolation and clears nothing. Their safe overlap depends on the checkout, not the commit.
 
-**Commit means "reviewed from here". Push means "this round is closed".** Local history is working state; a deploying branch receives only the state a closing series cleared. Advisory stage rounds clear nothing; before hosting, a phase can remain local. A production push remains a release and requires the owner's go.
+**Commit means "reviewed from here". Push means "this round is closed".** Local history is working state. A deploying branch receives only the state a closing series or the wording exception in `SKILL.md` cleared. Advisory stage rounds clear nothing. Before hosting, a phase can remain local. A production push remains a release and requires the owner's go.
 
     # 1. tests green on your own run, then freeze the subject
     git add -A && git commit -F -          # the snapshot the round reviews

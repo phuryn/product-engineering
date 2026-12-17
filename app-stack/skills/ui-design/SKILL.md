@@ -23,17 +23,21 @@ description: "Mandatory for any product's screens, a builder's too, and any mock
 **Map the user's jobs before drawing any screen, a builder's included.** Work out what people come to do, with one row per job: the job in the user's words → its screen → the screen's one question → its primary action. Put the map in the proposal artifact and every stage brief adding screens. A screen with no job is cut; a job with no screen is a gap.
 
 - **The product's data rules stay out of the copy.** The brief lists them (how records are split, sampled, versioned or locked), and a screen shows each only as an outcome in plain words: "12 traces wait for your review", never the table or the method's own vocabulary.
-- **A link or button names what the reader gets there, not the kind of page.** "Read the guide" or "Docs" hides whether it leads to setup, reference or a sales page; "Set it up step by step" does not. A page for one product or job serves customers setting it up as well as visitors deciding. So it links every guide for the jobs it presents, held by a test reading the guide list. The main landing page leaves guides to the header and footer, so it never turns into a list of links. A utility guide, such as resetting a password, stays in the index and the flow that needs it.
+- **A control names what pressing it does, and appears only when it can change something now.** "Check my answer" names the action that "Show saved review" hides. A "?" opening the account menu, a static example list styled as clickable, and a "Show as sent" switch with no effect all break the rule. "Read the guide" or "Docs" hides whether it leads to setup, reference or a sales page. "Set it up step by step" names the destination. A page for one product or job serves customers setting it up as well as visitors deciding. So it links every guide for the jobs it presents, held by a test reading the guide list. The main landing page leaves guides to the header and footer, so it never turns into a list of links. A utility guide, such as resetting a password, stays in the index and the flow that needs it.
 - **Default to the familiar tool's structure when replacing one the owner knows.** Generalize that structure and justify every departure in the kit README.
 - **The example data fills every screen.** Fill every tab too. Show empty states on purpose beside it, so a click-through never meets an empty screen.
 
-## Complete phase visual checks before its review series and owner preview
+## Complete phase visual checks
 
 **The coordinator checks running screens briefly at the end of each stage.** Look at phone and desktop widths and both themes when two exist. The builder never substitutes for this exploratory look.
 
-**Finish phase visual checks before its independent review series and owner preview.** The coordinator explores changed journeys and their affected shared surfaces. For routine edits, check the rendered screens at phone and desktop widths and in both themes when they exist. Check affected roles and states, accessibility, and any claims about data or payment against `references/screens.md`.
+**Finish phase visual checks before its independent review series and closing preview.** The coordinator explores changed journeys and their affected shared surfaces. For routine edits, check the rendered screens at phone and desktop widths and in both themes when they exist. Check affected roles and states, accessibility, and any claims about data or payment against `references/screens.md`.
 
-**Run the walkthrough, screenshot critique and scored audit for new or materially changed journeys and kit changes.** Run the rendered pass as part of that review. Repeat the full checks before releasing those changes and whenever the owner asks. Fix P0 and P1 findings. Open `references/review.md` when the full checks are due. The owner judges the look at the phase preview, which does not hold the next phase.
+**Run the screenshot critique and scored audit for new or materially changed journeys and kit changes.** Run the rendered pass as part of those checks. Repeat the full visual checks before releasing those changes and whenever the owner asks. Fix P0 and P1 findings. Open `references/review.md` when the full checks are due.
+
+**Run the newcomer pass as its own phase-close step for new or materially changed journeys.** Follow `references/review.md` § The newcomer pass after the visual checks. Fix findings above Low before the review series.
+
+**Offer the owner a look as soon as a phase's screens run and its tests pass.** Apply `release-gate` § The owner's preview and keep building while the owner decides whether to look.
 
 ## Which collection leads, stage by stage
 
@@ -57,7 +61,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-Every screen answers a mapped job. Changed screens passed the rendered check. New or materially changed journeys and kit changes passed the walkthrough and critique, and their scored audit has no open P0 or P1. The owner approved the look at phone and desktop width, and every raw style value comes from the tokens.
+Screens answer mapped jobs, use token values, pass their rendered checks and have the owner's approval at phone and desktop widths. New or materially changed journeys have no open newcomer findings above Low, and their visual checks and kit changes' checks have no open P0 or P1.
 
 ## When something is learned
 
@@ -85,5 +89,6 @@ Every screen answers a mapped job. Changed screens passed the rendered check. Ne
 | `references/method.md` | the rules every kit and screen satisfies | writing or changing a kit; building any screen |
 | `references/collections.md` | each design skill collection: what to take, what to keep out, how to install it, its checklist distilled | choosing or running a collection, or working without one |
 | `references/screens.md` | what a screen may claim; what to verify visually | changing what a screen says; before a release |
-| `references/review.md` | reviewing a built product's look with its owner | the owner judges the look; a release's visual pass |
+| `references/review.md` | phase visual checks, the newcomer pass and the owner's look review | changed journeys, a release's visual checks or the owner judging the look |
+| `scripts/newcomer_pass.py` | runs a blind reader through ordered screenshots | the newcomer pass |
 | `scripts/color.py` | OKLCH lightness, chroma and hue, and WCAG contrast (standard library only) | any question about a colour: measure it, don't describe it |

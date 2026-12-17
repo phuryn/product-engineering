@@ -90,14 +90,14 @@ $product:start-here we have a bug in sign-in      Codex, plugin installed
 
 ### 2. Proposal
 
-**Review informed hypotheses, research and key screens in one artifact.** The agent reads what you shared and researches what's missing: alternatives, the market and what people say. The artifact contains that research with sources, high-fidelity key screens, and open decisions, each with a recommendation. It asks only what evidence can't decide. Accepted intent and use cases go in the brief. Apply the `propose` skill; for a SaaS, use the `app-lifecycle` skill's brief.
+**Review informed hypotheses, research and key journeys in one artifact.** The agent reads what you shared and researches what's missing: alternatives, the market and what people say. The artifact contains that research with sources, high-fidelity key screens, clickable journeys and open decisions with recommendations. It asks only what evidence can't decide. Accepted intent and use cases go in the brief. Apply the `propose` skill and use the `app-lifecycle` skill's brief for a SaaS.
 
 ### 3. Plan, for a complex change only
 
 **Ask for a plan every time a change is complex.** The agent writes it; you review it without going deep. Use this prompt:
 
 ```
-<the change, in your words>. Create a plan. Open with your key assumptions: what my ask means in this product, where a number or a word I gave is wrong, what I need to decide. Then what to implement, each part with a rough size in builder hours, and the total, marking each requirement seen in use, asked for or assumed; the phases, when the full checks and reviews run, and the earliest point I can use it for real; how to test it (a test that would touch production, its users or its data runs only with my go); acceptance criteria.
+<the change, in your words>. Create a plan. Open with your key assumptions: what my ask means in this product, where a number or a word I gave is wrong, what I need to decide. Then what to implement, each part with a rough size in builder hours, and the total, marking each requirement seen in use, asked for or assumed; where a part adds a mechanism (a scheduler, timer, state machine, throttle, webhook or new role), the assumptions it protects, the evidence for each, and one or two simpler versions that still test them, each with its size; the phases, when the full checks and reviews run, and the earliest point I can use it for real; how to test it (a test that would touch production, its users or its data runs only with my go); acceptance criteria.
 ```
 
 **Review the plan's key assumptions first.** Models plan well when asked; the ask gets skipped. Review what your ask means in this product, where a number or word you gave is wrong, and what needs a person to decide. The prompt moves what needs a person to decide up from the end, where the model plan has it (`app-lifecycle`, `references/capabilities.md` § What a proposal looks like).
@@ -106,7 +106,7 @@ $product:start-here we have a bug in sign-in      Codex, plugin installed
 
 **Keep the builders' part in the repository for the next session.** The rest of the plan is for agents building it (§ Sessions). The prompt names the least it holds, not all it may. Include phases and releases, the files and modules each phase changes, and whatever the build needs. The agent may ask questions first.
 
-**Use a review artifact when the change alters what people see or leaves choices open.** Use the proposal's artifact, or a new one in the same form (`propose` § 8). Put key assumptions first, then high-fidelity screens of changed flows, then open choices picked as `propose` § 7 says. Otherwise, the agent may show the plan as a page (in Claude, an artifact), which is easier to review than terminal text.
+**Use a review artifact when the change alters what people see or leaves choices open.** Use the proposal's artifact, or a new one in the same form. Put key assumptions first, then high-fidelity clickable prototypes of key journeys that change, then open choices. Apply `propose` §§ 6–8 for the prototypes, choice of options and page. Otherwise, the agent may show the plan as a page (in Claude, an artifact), which is easier to review than terminal text.
 
 **A test touching production, its users or its data runs only with your go.** Testing belongs to the agents, with this limit. The plan names such a test, and the agent asks before running it.
 
@@ -127,21 +127,21 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 
 ### 5. Review
 
-**A fresh reviewer checks each finished phase and every push that deploys.** It never saw the build, so nothing the builder assumed carries over. Its rounds run after the phase's full gate and the coordinator's visual checks, before your click-through, and again after each fix to what a round found. They stop when one finds nothing introduced above Low after `independent-review` § Triage, and nothing High or Critical of any age. You don't read the code line by line; the Lows it lists come to you. Apply `independent-review` and `release-gate` § Stage and phase close.
+**A fresh reviewer checks each finished phase and every push that deploys.** It never saw the build, so nothing the builder assumed carries over. Apply `independent-review` and `release-gate` § Stage and phase close for the check order and the wording exception that needs your agreement. Reviews follow the full gate, applicable visual and newcomer checks, and docs check. An early look can come first. Review again after each fix to what a round found. Stop when a round finds nothing introduced above Low after `independent-review` § Triage, and nothing High or Critical of any age. The Lows come to you without a line-by-line code read.
 
 ### 6. Click-through
 
-**Try visible phases after their checks; owner absence does not block coding.** Finish the phase checks and any closing deployment before its normal preview (`release-gate` § Stage and phase close). Apply `ui-design` for the rendered check and for the walkthrough, critique and audit when a journey is new or materially changed or the kit changes.
+**Try visible phases after their checks; owner absence does not block coding.** The closing preview names the state shown after the phase checks and any closing deployment. Apply `ui-design` for the rendered check, with critique and audit for new or materially changed journeys or kit changes. For those journeys, run the newcomer pass as its own step before review. Apply `release-gate` § Stage and phase close for the order.
 
-**The agent gives you a link and flows to try with expected results.** Each flow is an action and what should happen. Spend fifteen to twenty minutes for a mid-size app, every time. Feedback becomes stages of the phase in flight and is reviewed like any other change. The agent may start the next phase while your preview waits. Apply `release-gate` § The owner's preview.
+**The agent gives you a link and flows to try with expected results.** Each flow is an action and what should happen. Spend fifteen to twenty minutes for a mid-size app, every time. Feedback before review joins the phase before the series. Later feedback becomes stages of the phase in flight and is reviewed like any other change. The agent may start the next phase while your preview waits. Apply `release-gate` § The owner's preview.
 
 **The agent recommends stopping to use the product once it does its key job.** It says what the remaining phases cost and which questions real use would settle, and you may decline in a word (`app-lifecycle`).
 
-**Ask for an early preview for taste, whether it's the right thing, or whenever you want one.** The agent uses a development tunnel or a named push and says which phase review has not run. Every deploying push still needs review first. Skip the click-through when only code behind a screen changed. Agents taking screenshots miss what moves and what is visible only for a moment.
+**The agent offers you a look as soon as a phase's screens run and its tests pass.** You can also ask to see it early, for taste or whether it's the right thing. The agent uses a development tunnel or a push that does not deploy, names the pending phase review and keeps working. A click-through catches matters of taste, movement and states visible only for a moment. Skip it when only code behind a screen changed.
 
 ### 7. Release
 
-**Release where the plan put a release, not after every phase.** The plan names its phases and releases (§ 3). Between releases, each phase ends with § 5's review, and a visible one is offered for § 6's click-through.
+**Release where the plan put a release, not after every phase.** The plan names its phases and releases (§ 3). Between releases, close each phase under § 5's review rules and offer visible phases for § 6's click-through.
 
 **Before release, the agent proposes optional checks for you to choose.** The release checks cover:
 

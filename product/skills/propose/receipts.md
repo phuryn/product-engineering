@@ -48,9 +48,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-10-16` to `2026-10-21`, a monitoring product. Competitor and market research over three days led to a first-version spec the owner reviewed (`2026-10-18`), then a prototype of every screen on simulated data, then the build. A pre-order test was dropped for a narrower first version that works. No tickets anywhere: the reviewed artifact was the unit of work.
 
-## Agree on static or clickable screens and build no separate prototype.
+## Show each key journey as a clickable prototype that the screen's own controls advance.
 
 - `2026-11-07`, the author dropped the separate prototype: "building an app like the first version that works is like what? A few hours." Screens "perhaps with some dynamic elements, perhaps clickable" in one artifact with the research and the decisions are enough, and the plan for a complex change grows the same page.
+
+- `2026-12-17`, an evals product's plan showed journeys as 11 step-by-step pictures in a document. The owner wrote "I'm still not sure what will happen step by step". The owner then said "we cannot simulate interface in the app when planning by default. That's not the right approach. That's what prototype artifacts are for", and "I would rather have a person to click and click to switch screens, not select another option in the menu or in the drop down".
 
 ## Show rough builder-hour size and lasting obligations beside every option.
 
@@ -63,6 +65,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Mark every requirement by its evidence: seen in use, asked for by a named person, or assumed.
 
 - `2026-11-19`, an agent product (an editor extension, a desktop app and a web relay): a release approval was specified to end up right after every restart, deletion and failed load of its conversation, for a feature nobody outside the build had used. One sentence would have served a first version: restarting a release chat asks for the approval again. The owner, on another new product that validated every automated judge against human labels before real use: "did we really need validated evaluators at this point?"
+
+## Before a plan builds a mechanism, offer the owner a simpler version that rests on fewer assumptions.
+
+- `2026-12-17`, a live Q&A product planned to let people follow a question they asked and get the host's later answers by email. Demand was unproven, and no question had ever been marked answered after its room closed. The owner's rule sent only answers given after closing, with the first email an hour after the first such answer. The plan grew from 20–26 to 26–36 builder hours to capture room state, track a clock per follower, throttle sends and schedule a sender with a lock. Neither planner nor coordinator questioned the mechanism. The owner replaced it with one admin button: "maybe we can simplify the assumptions, and instead of measuring when the room was closed, just give an admin option to send pending answers". The owner continued: "building a complex mechanism that we do not even know works correctly, and if the assumptions are right, maybe it's just easier to give a button for this" and "And let me know if there is anything else we could simplify." That question found six more cuts the owner accepted. The planner had applied `transactional-email` and missed this skill.
 
 ## A product charges its first real users unless the owner makes it free.
 

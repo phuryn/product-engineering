@@ -1,0 +1,171 @@
+"""Offline regression tests for the newcomer reader driver."""
+
+import argparse
+from contextlib import redirect_stderr
+import importlib.util
+import io
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+from unittest.mock import patch
+
+import newcomer_pass as driver
+
+
+class NewcomerPassTest(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.journey = self.root / "journey.json"
+        self.persona = self.root / "persona.txt"
+        self.persona.write_text("You are a new member who wants to reserve a seat.", encoding="utf-8")
+        self.terms = self.root / "terms.txt"
+        self.terms.write_text("Reservation\nWaitlist", encoding="utf-8")
+        (self.root / "screen.png").write_bytes(b"stub image")
+        (self.root / "detail.png").write_bytes(b"stub detail")
+        self.out = self.root / "output"
+        self.calls = []
+
+    def write_journey(self, count):
+        screens = [{"action": f"You opened screen {number}.", "screenshots": "screen.png", "tiled": True}
+                   for number in range(1, count + 1)]
+        self.journey.write_text(json.dumps(screens), encoding="utf-8")
+
+    def options(self, agent="codex"):
+        return argparse.Namespace(journey=self.journey, persona=self.persona, terms=self.terms,
+                                  out=self.out, agent=agent, model="test-model", effort="medium")
+
+    def fake_codex(self, command, *, cwd, input, **kwargs):
+        images = [Path(command[index + 1]) for index, flag in enumerate(command) if flag == "-i"]
+        self.assertTrue(all(image.is_file() for image in images))
+        self.assertEqual(list(cwd.iterdir()), [])
+        self.assertFalse(any((parent / ".git").exists() for parent in cwd.parents))
+        self.calls.append((command, cwd, input))
+        answer = Path(command[command.index("-o") + 1])
+        answer.write_text(f"Answer {len(self.calls)}", encoding="utf-8")
+        stdout = json.dumps({"type": "thread.started", "thread_id": "fake-thread"}) if len(self.calls) == 1 else ""
+        return subprocess.CompletedProcess(command, 0, stdout, "")
+
+    def metadata(self):
+        return json.loads((self.out / "run.json").read_text(encoding="utf-8"))
+
+    def test_journey_parses_path_or_ordered_paths_relative_to_manifest(self):
+        self.journey.write_text(json.dumps([
+            {"action": " You opened a page. ", "screenshots": "screen.png"},
+            {"action": "You opened settings.", "screenshots": ["detail.png", "screen.png"], "tiled": True},
+        ]), encoding="utf-8")
+        first, second = driver.load_journey(self.journey)
+        self.assertEqual(first, driver.Screen("You opened a page.", [self.root / "screen.png"], False))
+        self.assertEqual(second.screenshots, [self.root / "detail.png", self.root / "screen.png"])
+        self.assertTrue(second.tiled)
+
+    def test_invalid_journey_gives_screen_number(self):
+        self.journey.write_text('[{"action": "Opened the list.", "screenshots": []}]', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Screen 1 requires a screenshot"):
+            driver.load_journey(self.journey)
+
+    def test_codex_cap_first_turn_resumes_and_closing_prompt(self):
+        self.write_journey(32)
+        driver.run_pass(self.options(), "codex", self.fake_codex)
+        self.assertEqual(len(self.calls), 31)
+        first, reader, first_prompt = self.calls[0]
+        self.assertEqual(first[:7], ["codex", "exec", "-s", "read-only", "-C", str(reader), "--skip-git-repo-check"])
+        self.assertIn("test-model", first)
+        self.assertIn("model_reasoning_effort=medium", first)
+        self.assertIn("--json", first)
+        self.assertIn("-i", first)
+        self.assertIn("wants to reserve a seat", first_prompt)
+        self.assertIn("control | what pressing it does | confidence 0-100 | can it be undone", first_prompt)
+        self.assertNotIn("Waitlist", first_prompt)
+        for command, cwd, prompt in self.calls[1:]:
+            self.assertEqual(command[:5], ["codex", "exec", "resume", "-c", 'sandbox_mode="read-only"'])
+            self.assertEqual(command[command.index("-m") + 1], "test-model")
+            self.assertIn("model_reasoning_effort=medium", command)
+            self.assertIn("--json", command)
+            self.assertNotIn("-s", command)
+            self.assertEqual(command[-3:], ["--", "fake-thread", "-"])
+            self.assertEqual(cwd, reader)
+        self.assertIn("You opened screen 30.", self.calls[-2][2])
+        self.assertIn("Reservation\nWaitlist", self.calls[-1][2])
+        self.assertNotIn("-i", self.calls[-1][0])
+        self.assertEqual(self.metadata()["session_id"], "fake-thread")
+        self.assertEqual(len(self.metadata()["seconds_per_turn"]), 31)
+        self.assertEqual(self.metadata()["screens_not_walked"], [
+            {"screen": 31, "action": "You opened screen 31."},
+            {"screen": 32, "action": "You opened screen 32."},
+        ])
+        transcript = (self.out / "transcript.md").read_text(encoding="utf-8")
+        self.assertIn("## Screen 30 of 30\n\nYou opened screen 30.\n\nAnswer 30", transcript)
+        self.assertIn("Answer 31", transcript)
+
+    @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow is not installed")
+    def test_tiles_keep_width_and_overlap_in_order(self):
+        from PIL import Image
+
+        image = Image.new("RGB", (1280, 2500))
+        image.paste((50, 0, 0), (0, 1120, 1280, 1200))
+        image.paste((0, 50, 0), (0, 2240, 1280, 2320))
+        source = self.root / "capture.png"
+        image.save(source)
+        files = driver.tile_image(source, self.root, "capture-tile")
+        self.assertEqual([path.name for path in files], [
+            "capture-tile-01.png", "capture-tile-02.png", "capture-tile-03.png",
+        ])
+        with Image.open(files[0]) as first, Image.open(files[1]) as second, Image.open(files[2]) as third:
+            self.assertEqual([tile.size for tile in (first, second, third)], [(1280, 1200), (1280, 1200), (1280, 260)])
+            self.assertEqual(first.getpixel((0, 1120)), second.getpixel((0, 0)))
+            self.assertEqual(second.getpixel((0, 1120)), third.getpixel((0, 0)))
+
+    def test_failed_turn_exits_and_keeps_completed_turns(self):
+        self.write_journey(3)
+
+        def fail_on_resume(command, **kwargs):
+            if "resume" in command:
+                return subprocess.CompletedProcess(command, 2, "", "reader unavailable")
+            return self.fake_codex(command, **kwargs)
+
+        argv = ["--agent", "codex", "--model", "test-model", "--journey", str(self.journey),
+                "--persona", str(self.persona), "--out", str(self.out)]
+        stderr = io.StringIO()
+        with patch.object(driver, "find_binary", return_value="codex"), \
+             patch.object(driver.subprocess, "run", side_effect=fail_on_resume), redirect_stderr(stderr):
+            self.assertEqual(driver.main(argv), 1)
+        self.assertIn("reader unavailable", stderr.getvalue())
+        self.assertEqual(self.metadata()["failed_turn"], 2)
+        self.assertEqual(self.metadata()["session_id"], "fake-thread")
+        self.assertEqual(len(self.metadata()["seconds_per_turn"]), 2)
+        self.assertTrue((self.out / "turn-01.md").is_file())
+        self.assertFalse((self.out / "turn-03.md").exists())
+        transcript = (self.out / "transcript.md").read_text(encoding="utf-8")
+        self.assertIn("Answer 1", transcript)
+        self.assertIn("Turn failed", transcript)
+
+    def test_claude_resumes_with_current_tiles_only_and_read_tool(self):
+        self.write_journey(2)
+
+        def fake_claude(command, *, cwd, input, **kwargs):
+            self.calls.append((command, cwd, input))
+            children = list(cwd.rglob("*.png"))
+            if len(self.calls) == 3:
+                self.assertEqual(children, [])
+            else:
+                self.assertEqual(len(children), 1)
+                self.assertIn(str(children[0]), input)
+            self.assertIn("--safe-mode", command)
+            self.assertIn("--restricted", command)
+            self.assertIn("--strict-mcp-config", command)
+            self.assertEqual(command[command.index("--tools") + 1], "Read")
+            stdout = json.dumps({"session_id": "fake-session", "result": "Answer", "is_error": False})
+            return subprocess.CompletedProcess(command, 0, stdout, "")
+
+        driver.run_pass(self.options("claude"), "claude", fake_claude)
+        self.assertNotIn("--resume", self.calls[0][0])
+        self.assertEqual(self.calls[1][0][-2:], ["--resume", "fake-session"])
+        self.assertEqual(self.metadata()["session_id"], "fake-session")
+
+
+if __name__ == "__main__":
+    unittest.main()

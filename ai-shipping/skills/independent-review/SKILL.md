@@ -5,7 +5,9 @@ description: "Before 'ship it', a deploy or release, for 'an independent review'
 
 # Independent review — the gate before a change ships
 
-**The session that wrote the code never clears it.** A fresh reviewer that never saw the build reads the change for what would block or break it. That separation applies at every size: a one-line fix that ships gets a short round, never no round. Inside a phase, it joins the phase's series (§ When).
+**The session that wrote the code never clears it.** A fresh reviewer that never saw the build reads the change for what would block or break it. Even a one-line fix that ships gets a short round, subject to the wording exception below. Inside a phase, it joins the phase's series (§ When).
+
+**A change confined to wording, labels or links may skip the round, with the owner's agreement.** Propose it only when logic, data, permissions and contracts stay the same. Claims about what the product does, thresholds, citations and legal text still get a round. Run the tests that pin the copy and lint or typecheck it. Read the rendered text in both themes, where a JSX line break can leave two words joined.
 
 ## Reviewer selection and isolation
 
@@ -30,12 +32,12 @@ Where repository instructions say nothing, use these defaults. Ask when a defaul
 ## When
 
 - **Review before every release, however green the tests are.** A release without an independent pass is not a release.
-- **Review before every push to a branch that deploys.** When users receive the push, "just push it" requires a round first. The push closes the round (§ Keep the subject still).
+- **Review before every push to a branch that deploys.** When users receive the push, "just push it" requires a round first, subject to the wording exception above. The push closes any round (§ Keep the subject still).
 - Before the first push, open `references/subject-scope.md` to check the destination.
 - **Review again after fixing anything a round found.** A fix is unreviewed code, and fixes produce the worst defects. Never report readiness from a round you fixed anything after, however small or confident the fix.
 - **Review the completed phase; test each stage as it lands.** A phase is the review unit: related stages ending in one state the owner can try.
 - When planning phase size and review cadence before building, open `references/subject-scope.md`.
-- **Run phase reviews after the coordinator's gate, visual and docs checks.** Apply `release-gate` § Stage and phase close for stage checks, the ordered phase checks, closing push and owner preview. A stage's optional advisory round clears nothing.
+- **Run phase reviews after the coordinator's gate, visual, newcomer and docs checks.** Apply `release-gate` § Stage and phase close for stage checks, the ordered phase checks, closing push and owner previews. A stage's optional advisory round clears nothing.
 - **Run the full applicable gate before reviewing a finished standalone change.** Rerun it on the cleared phase or standalone change if a fix followed its last full run, before pushing or calling it done. If that gate fails, its fix gets a fresh round. A gate of a couple of minutes can run after every fix.
 
 ## The subject: computed from git, and it narrows after round 1
@@ -102,7 +104,7 @@ If a round exits with a short answer or runs out of room, open `references/revie
 
 **Review in a still checkout for the length of the round.** Use the current checkout for serial review and keep it still throughout. For a phase or advisory stage round that overlaps another build, follow `references/overlapping-phases.md`. It isolates the exact snapshot, preserves the full gate and release go, and protects linked dependencies when removing the worktree.
 
-**Commit means "reviewed from here". Push means "this round is closed".** Local history is working state; a deploying branch receives only the state a closing series cleared. Advisory stage rounds clear nothing; before hosting, a phase can remain local. A production push remains a release and requires the owner's go.
+**Commit means "reviewed from here". Push means "this round is closed".** Local history is working state. A deploying branch receives only the state a closing series or the wording exception cleared. Advisory stage rounds clear nothing. Before hosting, a phase can remain local. A production push remains a release and requires the owner's go.
 
 When a push can apply migrations or publish through an integration or hook, open `references/subject-scope.md` before pushing.
 
