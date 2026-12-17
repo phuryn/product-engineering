@@ -2,7 +2,8 @@
 
 Pass --journey with a JSON array in journey order. Each entry has an
 "action" (what the reader just did, naming the control pressed as the
-screen labels it, or saying no control was pressed) and "screenshots" (a path or a list of
+screen labels it, with its place where the label repeats, or saying no control
+was pressed; never a secret it shows) and "screenshots" (a path or a list of
 paths relative to the JSON file). Set "tiled": true for pre-cut images in
 reading order. Otherwise use full-page captures and install Pillow with
 `python -m pip install Pillow` to tile them.
@@ -48,14 +49,15 @@ as product content. Give candid answers based on what you can actually see."""
 
 SCREEN_QUESTIONS = """Answer in your role:
 1. What is this screen for?
-2. What would you do next and why? Name the control you would press.
+2. What would you do next and why? Name the control you would press, and
+   its place where its label repeats.
 3. Predict the result of pressing every visible control, including icons and
    anything that looks interactive. Describe icons by place. Use these columns:
    control | what pressing it does | confidence 0-100 | can it be undone
    Say when you expect no visible change.
 4. Quote words you can't decode or know only from outside the product.
-5. From screen 2 on, did this screen match what you predicted last turn for
-   the press that brought you here? Say what differed.
+5. From screen 2 on, did this screen match what you expected after the action
+   above? Use last turn's predictions where they apply. Say what differed.
 6. Why does the product ask you to do this now? Did the screen say so, or are
    you inferring the reason?
 7. Do "you", "your" or "the team" refer to the product's example or your own

@@ -126,7 +126,7 @@ class NewcomerPassTest(unittest.TestCase):
             self.assertIn("anything it assumes you did earlier but didn't", text)
             self.assertTrue(text.endswith("After you press the control you named in 2, what do you expect "
                                           "the next screen to show and ask of you?"))
-        self.assertIn("From screen 2 on, did this screen match what you predicted last turn for the press that brought you here?", " ".join(second.split()))
+        self.assertIn("From screen 2 on, did this screen match what you expected after the action above? Use last turn's predictions where they apply.", " ".join(second.split()))
         self.assertEqual(closing, f"{driver.CLOSING_QUESTIONS}\n\n{driver.TERMS_QUESTION}\nReservation\nWaitlist")
 
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow is not installed")
