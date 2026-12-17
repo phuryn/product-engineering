@@ -249,7 +249,7 @@ def check_skill(skill_md):
     check_receipts(rel, text, skill_md.parent / "receipts.md")
 
 
-DATED = re.compile(r"(?<![\dA-Za-z])(?:19|20)\d\d[-/](?:0[1-9]|1[0-2])(?!\d)")   # a date or a month: 2026-11-07, 2026-10
+DATED = re.compile(r"(?<![\dA-Za-z])(?:19|20)\d\d[-/](?:0[1-9]|1[0-2])(?![\dA-Za-z])")   # a date or a month: 2026-11-07, 2026-10
 WORKED = "\n## How you can tell it worked\n"
 
 
