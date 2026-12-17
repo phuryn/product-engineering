@@ -15,6 +15,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-11-03`, an evals product's artifact imitated its kit, invented borderless buttons and misaligned chips; its builder had read this page but never the method.
 
 - `2026-12-14`, the owner noticed sessions checking their artifacts' renders at several widths and themes, and polishing pages built only to report or ask. A page reporting the work's status, never a product's own status page, only has to be readable; a proposal for a new product or a larger initiative stays polished, since the owner shares those with readers and organizations share them with stakeholders. The Artifacts tool's own guide asks every page to look like a studio's work, which is the push this rule answers.
+- `2026-12-14`, read in the Artifacts tool's guide: it asks for a designed page.
 
 ## Keep the product's kit in three files and compose every screen from it.
 
@@ -59,3 +60,12 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-12-13`, a monitoring product's seven product pages, built from one template, labelled the hero's second button "Read the guide". The owner did not expect a step-by-step setup behind it: the agents page showed the capability and a start button, nothing on configuring it, though existing customers land there too. Four products had guides their own page never linked. A test reading the guide registry now holds both. The owner kept the main landing page out of the rule: its guides are reached through the header and footer. The same day, a live Q&A product's pages had "Moderation guide" and "Branding guide" buttons.
 
 - `2026-12-17`, an evals product's newcomer reader mispredicted "Show saved review", a "?" that opened the account menu, an example list that looked interactive, and a "Show as sent" switch that changed nothing.
+
+## Weight doesn't mark state.
+
+- `2026-10-22`, author preference, rejecting "bold only on problems": "Colors already say this. Two things saying the same it unnecessary in my opinion."
+- `2026-10-22`, author preference, asked whether a down badge's word and a failed value should lose their bold: "Same weight for every state".
+
+## Use 8 px corners on an app's buttons.
+
+- `2026-10-22`, author preference, a monitoring product shown its pill buttons beside 8 px ones: "8 px corners in the app".

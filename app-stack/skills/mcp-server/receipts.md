@@ -17,10 +17,13 @@ Each rule heading quotes `SKILL.md` or a reference, with the case that taught it
 ## Every argument has a description and every tool an `outputSchema`, and a test holds both against the real handlers.
 
 - `2026-10`, a server without them scored 0 on both.
+- `2026-10`, observed: Smithery scored each out of 10.
 
 ## Every tool carries a `title` and the hints a directory requires.
 
 - `Undated`: OpenAI's listing check flagged a tool that closed something while declaring itself not destructive.
+- `2026-10`, observed: Claude's directory flagged tools lacking a title and `readOnlyHint` or `destructiveHint`.
+- `2026-10-26`, read in OpenAI's guidelines: an action stays destructive even when another tool can undo it.
 
 ## `tools/list` has a size budget.
 

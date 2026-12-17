@@ -81,11 +81,11 @@ For a contract shared by sessions in separate repositories, apply the `release-g
 
 | Delegate | Strong at | Watch for |
 |---|---|---|
-| **A Claude subagent** (the Agent tool) | Work that needs this repository's context: it loads the project instructions automatically | Fresh context: none of your conversation or tool results. It loads project instructions and your settings and inherits your framing, so it never reviews your work. A review starts from the repository and brief alone (`independent-review`). A subagent may have no Agent tool of its own (observed `2026-06-10`). |
+| **A Claude subagent** (the Agent tool) | Work that needs this repository's context: it loads the project instructions automatically | Fresh context: none of your conversation or tool results. It loads project instructions and your settings and inherits your framing, so it never reviews your work. A review starts from the repository and brief alone (`independent-review`). A subagent may have no Agent tool of its own. |
 | **The Codex CLI** (`references/codex.md`) | Build a stage to a brief, debate decisions across turns, or review by default (`independent-review`) | A new session is read-only unless told otherwise. A build that changed nothing can sound successful; check the disk. |
 | **The Grok CLI** (`references/grok.md`) | A peer, builder or reviewer from a different model family | A round that could not read exits 0 after a sentence; length is the tell. |
-| **Headless Claude Code** (`references/claude.md`) | A session with none of your conversation: a builder or peer for a non-Claude agent, or a reviewer | Plain `-p` loads project and user instructions and auto-memory; only a restricted review starts from the repository alone. Resume keeps the model but drops effort, permission mode and tools unless re-sent (observed `2026-10-24`). |
-| **The Antigravity CLI** (`references/gemini.md`) | A peer, builder or second opinion from another model family | Its review shell can still write, so a release never rests on its round. Headless commands and writes ran unasked, and a refused permission ended the turn with exit 0 (observed `2026-11-14`, CLI 1.5.8, macOS). |
+| **Headless Claude Code** (`references/claude.md`) | A session with none of your conversation: a builder or peer for a non-Claude agent, or a reviewer | Plain `-p` loads project and user instructions and auto-memory; only a restricted review starts from the repository alone. Resume keeps the model but drops effort, permission mode and tools unless re-sent. |
+| **The Antigravity CLI** (`references/gemini.md`) | A peer, builder or second opinion from another model family | Its review shell can still write, so a release never rests on its round. Headless commands and writes ran unasked, and a refused permission ended the turn with exit 0. |
 
 Before selecting a phase builder, use `references/brief-template.md` to check development test access and remaining quota.
 
@@ -98,7 +98,7 @@ Before selecting a phase builder, use `references/brief-template.md` to check de
 - **Use the top tier adversarially.** For example, ask "refute this audit" to test your own conclusions against the reviewer's reasoning.
 - **Consult up.** A cheaper parent running a plan spawns one top-tier child for the judgement-heavy step. Pack its brief with the full context, the why and the specific decision, then treat its answer as the ruling on that step.
 - **Pull down, decide up.** For data work, the child pulls and reduces to a table; the parent decides what it means.
-- **Check the effort each spawn actually used.** Each subagent transcript records it: `grep -o '"effort":"[a-z]*"' <transcript> | sort | uniq -c`. Agent-tool spawns inherited parent effort at every tier (measured `2026-08-22`). Claude Code 2.1.310 adds an Agent-tool `effort` field (read `2026-10-24`). Workflow agent options and agent-definition frontmatter can also set it.
+- **Check the effort each spawn actually used.** Each subagent transcript records it: `grep -o '"effort":"[a-z]*"' <transcript> | sort | uniq -c`. Agent-tool spawns inherit parent effort at every tier. Claude Code 2.1.310 adds an Agent-tool `effort` field. Workflow agent options and agent-definition frontmatter can also set it.
 - **A child that finds the task needs more reasoning than its tier gives returns to the parent.** The parent reruns that step a tier up, rather than letting the child burn tokens.
 
 ## Several agents at once

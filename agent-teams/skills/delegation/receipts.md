@@ -312,3 +312,20 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## A coordinator starts the flight deck before a build's first builder.
 
 - `2026-12-13`, owner: coordinators that were not asked for a status board often built without one, and the owner never saw the owner's page. The trigger had been "a long build", which left it to the agent's judgement.
+
+## A Claude subagent
+
+- `2026-06-10`, observed: a subagent had no Agent tool of its own.
+
+## Headless Claude Code
+
+- `2026-10-24`, observed: a resumed headless session kept its model and dropped effort, permission mode and tools unless they were sent again.
+
+## The Antigravity CLI
+
+- `2026-11-14`, observed on CLI 1.5.8, macOS: headless commands and writes ran unasked, and a refused permission ended the turn with exit 0.
+
+## Check the effort each spawn actually used.
+
+- `2026-08-22`, measured: Agent-tool spawns inherited parent effort at every tier.
+- `2026-10-24`, read in Claude Code's changelog: 2.1.310 added an Agent-tool `effort` field.

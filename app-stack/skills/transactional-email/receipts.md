@@ -41,3 +41,15 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Run production's own drill before customers rely on it.
 
 - `2026-10-24`, the same product listed "production's alert path never drilled" as a top risk: the first real incident would otherwise be the first test of delivery.
+
+## Where the provider takes an idempotency key, send one.
+
+- `2026-10-25`, read in Resend's docs: an `Idempotency-Key` is kept for 24 hours, and a retry with the same key and body returns the first answer.
+
+## Without idempotency keys, search the provider before sending again.
+
+- `2026-10-25`, read in Postmark's support article: Postmark has no idempotency key.
+
+## A new provider account may be restricted.
+
+- `2026-10-22`, observed: Postmark refused mail to other domains with error 412 until the account was approved.

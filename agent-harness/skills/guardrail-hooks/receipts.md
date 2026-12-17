@@ -12,6 +12,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-09-07`: a ledger committed as 0 bytes while resolving a conflict, 209 rows gone, and the nightly job crashed on it.
 - `2026-08-05`: a shallow clone deepened before any ancestry check, after three sessions burned time on bogus "unrelated histories".
 - `2026-07-30`: a warning when the session started on a machine-named branch, three days of work stranded on one.
+- `2026-10-24`, read in Claude Code's docs: a permission rule is checked against every subcommand, inside `$()` and loop bodies too, and still prompts in auto mode.
 
 ## Gate only what the owner would actually want to click for.
 
@@ -24,6 +25,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## The go for a one-way door is typed in the conversation, never on a side page.
 
 - `2026-10-24`, a monitoring product: a go for a production push given on the owner's decisions page did not clear the permission check; it had to be typed in the chat.
+- `2026-10-25`, read in Claude Code's permission-modes docs: the auto-mode classifier sees user messages and agent tool calls, with tool results stripped; a message clears a block only when it names the action and its specifics.
 
 ## Never block the way out.
 
@@ -48,3 +50,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Start a new blocking hook in observe mode when what it stops can be undone.
 
 - `2026-11-17`, the Claude Code team's account of how it verifies changes (Addy Osmani, "How the Claude Code team thinks about verification", claude.dev, 2026-11-16, read `2026-11-17`): a commit gate has off, observe and enforce modes, and observe logs what would have been blocked, to find false positives before anyone is affected. The one-way-door exception is this collection's: there a miss is the incident itself.
+
+## Use block mode and trust each Codex hook after every edit.
+
+- `2026-10-24`, read in Codex's docs: Codex parsed `ask` without supporting it, marked the run failed and let the call through.
+
+## Without Git Bash, shell-form hooks run in PowerShell.
+
+- `2026-10-24`, read in Claude Code's changelog: fixes for hooks run in PowerShell that failed open, in 2.1.299, 2.1.309 and 2.1.310.

@@ -50,3 +50,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Name a code row's moment as a diff shows it.
 
 - `2026-11-17`, the Claude Code team's account of how it verifies changes (Addy Osmani, "How the Claude Code team thinks about verification", claude.dev, 2026-11-16, read `2026-11-17`): a change runs only the reliability checks whose trigger its diff matches, usually 3 to 10 of 39, and each check names the incidents behind it.
+
+## Keep no `CLAUDE.md`, or make its first line `@AGENTS.md`.
+
+- `2026-10-10`, observed on Claude Code 2.1.292: a `CLAUDE.md` or `CLAUDE.local.md` without `@AGENTS.md` stopped `AGENTS.md` loading.
+
+## Frameworks write into these files.
+
+- `2026-08-27`, observed: Next.js 16's `next dev` appended to `AGENTS.md` and wrote a `CLAUDE.md`.

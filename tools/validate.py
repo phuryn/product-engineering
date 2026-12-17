@@ -249,21 +249,22 @@ def check_skill(skill_md):
     check_receipts(rel, text, skill_md.parent / "receipts.md")
 
 
-STORY = re.compile(r"\((?:(?:the )?owner,\s*)?`?20\d\d-\d\d(?:-\d\d)?\b|^- `20\d\d-\d\d(?:-\d\d)?`", re.I | re.M)
+DATED = re.compile(r"\b(?:19|20)\d\d-(?:0[1-9]|1[0-2])\b")   # a date or a month: 2026-11-07, 2026-10
 WORKED = "\n## How you can tell it worked\n"
 
 
 def check_receipts(rel, text, receipts):
-    """AGENTS.md rule 2. No story stays in a SKILL.md, whether or not a receipts.md sits beside it: a story
-    opens its parenthetical, or a receipts entry its line, with its date ("(`2026-09-16`, a review round
-    found ...)", "(owner, `2026-11-05`: ...)", "- `2026-11-20`, ..."); a platform fact kept under rule 3
-    names its verb first ("observed `2026-11-07`", "`grok-4.7` on `2026-11-02`") and passes. Where a
+    """AGENTS.md rules 2 and 3. A SKILL.md carries no date or month at all: a story ("(`2026-09-16`, a review
+    round found ...)"), an owner's preference ("(author preference, `2026-10-22`, ...)") and the evidence for a
+    platform fact ("observed `2026-11-07`", "read on `2026-10-29`", "Known on `2026-12-07`:") all belong in
+    the skill's receipts.md, under the rule they support. Files under references/ keep theirs inline. Where a
     receipts.md exists, every heading there is a rule the skill states in bold, in SKILL.md or in a file under
     its references, and the last line before '## How you can tell it worked' names the file."""
-    for m in STORY.finditer(text):
+    for m in DATED.finditer(text):
         line = text.count("\n", 0, m.start()) + 1
-        errors.append(f"{rel}:{line}: {text[m.start():m.start() + 60]!r} opens with its date, the form a story "
-                      "takes; it belongs in receipts.md (AGENTS.md, rule 2)")
+        start = max(0, m.start() - 30)
+        errors.append(f"{rel}:{line}: {text[start:m.end() + 10]!r} carries a date; it belongs in the skill's "
+                      "receipts.md, under the rule it supports (AGENTS.md, rules 2 and 3)")
     if not receipts.exists():
         return
     # A rule moved from SKILL.md into the skill's own references keeps its story here, so a heading may name either.

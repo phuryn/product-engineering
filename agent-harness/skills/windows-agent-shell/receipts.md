@@ -22,6 +22,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Forward slashes, always, in anything a bash shell will read.
 
 - `2026-06-22`, the installer of burnstop, an open-source Claude Code plugin: a hook command written `C:\Python313\python.exe` ran as `C:Python313python.exe: command not found`, and every hook errored.
+- `2026-08-16`, observed: backslashes fed Claude Code's Windows command analyser and caused permission prompts.
 
 ## Uppercase the drive letter for any tool that takes its root from the working directory.
 
@@ -43,14 +44,17 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## PowerShell splits a bare `-c.foo=bar` token in two.
 
 - `2026-08-24`: A release build passed `-c.extraMetadata.name=value` to a desktop app's packager; on the Windows leg, PowerShell 7 delivered `-c` and `.extraMetadata.name=value`, the packager read `-c` as its config-file flag and died on a missing file, while macOS passed the token intact. Two lessons beyond the fix: a matrix can half-break and look finished (the release, the tag and both stores were green; the `.exe` simply wasn't attached; check the assets, not the run), and a flag that has never been passed before has never been tested.
+- `2026-10-24`, reproduced on Windows PowerShell 5.1.26100: `["-c", ".a.b=c"]` bare, `["-c.a.b=c"]` quoted.
 
 ## Judge native PowerShell calls by `$LASTEXITCODE`, with stderr non-fatal around them.
 
 - `2026-08-17`: An install script aborted on its own success path because the packager printed a warning, and a script that installs into every editor stopped after the first.
+- `2026-10-24`, reproduced on Windows PowerShell 5.1.26100: an exit-0 program writing one warning, called with `2>&1`, ended the script with `NativeCommandError`.
 
 ## In PowerShell, an environment variable set to an empty string is deleted.
 
 - `2026-10-23`: a delegated builder's "database-free" test run hit the configured database settings, and it could not say afterwards whether that attempt reached the database.
+- `2026-10-25`, reproduced on Windows PowerShell 5.1.26100: an empty `$env:` assignment removed the variable, while Bash's `VAR= cmd` passed an empty value.
 
 ## Long PowerShell scripts: launch them from the Bash tool.
 
@@ -63,6 +67,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Configure Python's piped text as UTF-8 explicitly on Windows.
 
 - `2026-10-24`: A hook's `§` reached Claude Code's transcript as `�` the same day.
+- `2026-10-24`, observed on Python 3.13.1: pipes used the locale's `cp1250` or `cp1252`, and `PYTHONUTF8=1` switched them to `utf-8`.
 
 ## A tool or a delegate can rewrite line endings behind a clean diff.
 
@@ -80,3 +85,28 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## The dev box's tools are part of what a review can see.
 
 - `2026-09-25`: An installer snippet passed locally and in review and failed on Linux CI: GNU coreutils 9.2 and later exit 1 when `mv -n` declines to overwrite, while Git Bash's `mv` exits 0. The reviewer had run it on the same Windows machine and inherited the old behaviour.
+
+## Claude Code's Bash tool on Windows uses Git Bash when installed.
+
+- `2026-10-24`, read in Claude Code's changelog: PowerShell without Git for Windows since 2.1.120; PowerShell primary with the PowerShell tool enabled since 2.1.126.
+
+## Prevent Git Bash from rewriting leading-slash arguments passed to native programs.
+
+- `2026-10-24`, verified on Git 2.49.0 and gh 2.100.0: `gh api /repos/owner/name` failed with an invalid endpoint under `C:/Program Files/Git/`, and `--flag=/etc/x` arrived rewritten.
+
+## Convert Git Bash's `/c/x` paths before Windows programs open them.
+
+- `2026-10-24`, read in Claude Code's hooks docs: hook-input file paths arrive with backslashes, even under Git Bash.
+
+## Use directory flags for commands resolving configuration from their working directory.
+
+- `2026-08-16`, observed: a standalone `cd` leaving the session's project root was bounced on the next call with `Shell cwd was reset to ...`.
+
+## Read auto-mode settings and denial reasons from their effective sources.
+
+- `2026-08-16`, observed: the auto-mode facts this section lists held outside Windows too.
+
+## Use a quoted heredoc for other text where your version accepts it.
+
+- `2026-08-16`, observed in native Windows auto mode on Claude Code 2.1.232 and 2.1.233: heredocs read as “expansion obfuscation” and prompted.
+- `2026-10-24`, observed on Claude Code 2.1.310: heredocs ran without stopping.

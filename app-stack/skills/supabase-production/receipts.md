@@ -25,6 +25,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-09-16`, three migrations were absent from production through a handoff that called the release verified.
 
 - `2026-10-24`, a monitoring product found the integration attached to production with branching on; its five promotions that day found nothing pending, because each had applied by hand first.
+- `2026-10-25`, read in Supabase's docs: with *Deploy to production* on, a push or merge to the branch production tracks applies new migrations.
 
 ## Keep new schema compatible with every build still serving.
 
@@ -39,6 +40,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Assert scheduled jobs through the catalog suite's available route.
 
 - `2026-11-07`, a live Q&A product whose catalog suite reads through the data API. The scheduler's role was read in its database.
+- `2026-11-07`, observed through the data API: the service role saw neither the jobs nor `cron`.
 
 ## Give it an outside witness.
 
@@ -55,3 +57,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## The CLI is never linked, and needs no token.
 
 - `2026-10-31`, an evals product's owner, asked for a token so the CLI could be linked: "what for?". Every command its build needed took `--db-url`.
+
+## Make scheduled SQL safe on every database its migration reaches.
+
+- `2026-11-07`, read: a pg_cron job runs as its scheduler (`cron.job.username`).
+
+## Install and vendor the skills instead of relying on API memory.
+
+- `2026-08`, observed: the Supabase dashboard's *Connect → MCP* page offered `npx skills add supabase/agent-skills`.

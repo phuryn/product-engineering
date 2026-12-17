@@ -35,6 +35,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Charts follow `dataviz`'s rules in any agent.
 
 - `2026-11-07`, a static discovery page: a scatter was unreadable; a labelled 3×3 grid with a legend read clearly.
+- `2026-11-07`, read: Claude Code has a built-in `dataviz` skill.
 
 ## Fresh eyes before the owner: a fresh session reads the page first.
 
@@ -43,6 +44,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Ask these questions only here and keep decisions with the owner.
 
 - `2026-09`, a live Q&A product: the agent asked "what if there is a single user and no moderator?", and the answer, moderated by default with a switch to turn it off, went into the build prompt.
+- `2026-11-07`, the author's preference: "a person talking to Claude".
 
 ## Build one self-contained HTML page with research, decisions and key screens.
 
@@ -73,3 +75,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## A product charges its first real users unless the owner makes it free.
 
 - `2026-11-19`, owner, asked when first users can upgrade: "Plus real billing from the beginning. 100% free products are an exception". Until then `app-lifecycle` let billing wait until the product was worth it, with no price on a public page, so a first version learned whether people stayed and never whether they paid.
+
+## Support both saved page picks and choices copied into chat.
+
+- `2026-11-07`, read: claude.ai artifacts can save viewer picks.
+
+## Publish from the HTML file and republish it each iteration.
+
+- `2026-11-07`, observed: Claude published the page as a claude.ai artifact.

@@ -77,12 +77,12 @@ Those decisions are here.
 
 **Apply every setup step on the development instance first.**
 
-1. **Create the application.** The dashboard offers a long "Add authentication" prompt: don't paste it. In a repository it does not recognise, it scaffolds an app of its own in a subfolder (observed 2026-08). The page you want is *Configure → API keys*. Choose the sign-in methods: email, and Google if you want one-click sign-in.
+1. **Create the application.** The dashboard offers a long "Add authentication" prompt: don't paste it. In a repository it does not recognise, it scaffolds an app of its own in a subfolder. The page you want is *Configure → API keys*. Choose the sign-in methods: email, and Google if you want one-click sign-in.
 2. **Set the workspace model before the first migration and billing.**
    - In the organization shape, turn *Organizations* on and set *Membership required* (the switch Clerk calls *Force organization selection*). Do it now, before the first migration and before billing.
-   - **Require first and last names when creating the first organization automatically.** Only the dashboard changes this sign-up requirement (observed `2026-12-03`).
+   - **Require first and last names when creating the first organization automatically.** Only the dashboard changes this sign-up requirement.
    - In the individual shape, leave *Organizations* off.
-   - **Turn off Clerk's own deletion paths.** Keep them off until the product can delete what a workspace owns. This covers admin organization deletion and account self-deletion (`delete_self`, dashboard only, observed `2026-12-03`). → `references/organizations-and-billing.md § Webhooks and personal data`
+   - **Turn off Clerk's own deletion paths.** Keep them off until the product can delete what a workspace owns. This covers admin organization deletion and account self-deletion (`delete_self`, dashboard only). → `references/organizations-and-billing.md § Webhooks and personal data`
 3. **Configure a second role only when the organization-shaped product has one.**
    - In *Configure → Organizations → Roles*, edit the default Member role and rename it, name and key, to the product's second role (for example `org:moderator`). A product whose second role is a plain member keeps `org:member`.
    - Leave Admin (`org:admin`) alone: Clerk gives it to whoever creates an organization, and an instance cannot be without it.
@@ -91,12 +91,12 @@ Those decisions are here.
    - Change the default verification code: it is the password to every test account on the instance.
    - Create one user with a `+clerk_test` address by hand, the fastest proof that Test mode is really on. → `references/authenticated-mile.md`
 
-**The agent can make four setup changes through the Backend API.** For steps 2–4, use development's secret key and get read-backs the dashboard does not give. The first three follow Clerk's `2026-08-20` spec (read `2026-11-02`).
+**The agent can make four setup changes through the Backend API.** For steps 2–4, use development's secret key and get read-backs the dashboard does not give. The first three follow Clerk's Backend API spec.
 
 - the admin's deletion path: `PATCH /v1/instance/organization_settings` with `admin_delete_enabled: false`, read back with `GET` on the same path;
 - the second role: `PATCH /v1/organization_roles/{id}` with its new `name` and `key` (the key starts with `org:`, and a new key carries over to the organization settings where the role is the creator's or the default), read back with `GET /v1/organization_roles`;
 - test mode: `PATCH /v1/instance` with `test_mode: true`. No `GET` returns it, so the `+clerk_test` user above is its proof.
-- `organization_creation_defaults` on `PATCH /v1/instance/organization_settings` sets automatic first organization creation, the name template and email-domain detection (observed `2026-12-03`).
+- `organization_creation_defaults` on `PATCH /v1/instance/organization_settings` sets automatic first organization creation, the name template and email-domain detection.
 
 The rest stays the owner's, in the dashboard.
 
@@ -107,9 +107,9 @@ The rest stays the owner's, in the dashboard.
    - its own keys, which work only on the domains the instance is configured for, and its DNS records;
    - its own OAuth client for each social sign-in (development borrows Clerk's shared ones), and Google's review of the home page and privacy policy for its client;
    - legal consent on;
-   - sign-up protection and a second factor, read back (§ Keep a record). Under *Protect → Protections*, keep the three Clerk turns on for new instances (challenge suspicious sign-ups, require Device Intelligence checks, require a minimum ClerkJS version) and turn on the two it leaves off (block disposable email addresses and email subaddresses); `rules_enabled` reads `true`, or they only score. The subaddress block refuses only variations of an address already registered. Under multi-factor, turn on an authenticator app with backup codes, offered and not required, and no SMS. Throwaway and plus-addressed accounts farm a free allowance, bots sign up, and SMS codes fall to SIM swaps. Backup codes let a member who lost their phone back in; without them an admin removes the factor (`DELETE /v1/users/{id}/mfa`). Read on `2026-12-08`: multi-factor needs Clerk's Pro plan in production, and the protections are free up to 10,000 checks a month, then metered. **A real browser sign-up on production proves the protections let people in**: where Device Intelligence can't run, under a CSP or an old ClerkJS, every browser sign-up without a testing token is refused;
+   - sign-up protection and a second factor, read back (§ Keep a record). Under *Protect → Protections*, keep the three Clerk turns on for new instances (challenge suspicious sign-ups, require Device Intelligence checks, require a minimum ClerkJS version) and turn on the two it leaves off (block disposable email addresses and email subaddresses); `rules_enabled` reads `true`, or they only score. The subaddress block refuses only variations of an address already registered. Under multi-factor, turn on an authenticator app with backup codes, offered and not required, and no SMS. Throwaway and plus-addressed accounts farm a free allowance, bots sign up, and SMS codes fall to SIM swaps. Backup codes let a member who lost their phone back in; without them an admin removes the factor (`DELETE /v1/users/{id}/mfa`). Multi-factor needs Clerk's Pro plan in production, and the protections are free up to 10,000 checks a month, then metered. **A real browser sign-up on production proves the protections let people in**: where Device Intelligence can't run, under a CSP or an old ClerkJS, every browser sign-up without a testing token is refused;
    - a real Stripe account connected to Clerk Billing, and the billing file applied with the same two commands plus `--instance prod`, the dry run read first, when the product bills;
-   - every dashboard setting above applied again and read back. An instance cloned from development drops the settings only the API sets (observed `2026-10-24`);
+   - every dashboard setting above applied again and read back. An instance cloned from development drops the settings only the API sets;
    - generated secrets generated afresh, never copied from development.
 
    → `references/csp-and-variables.md § The production instance`; the release around it is `release-gate`.
@@ -122,11 +122,11 @@ The rest stays the owner's, in the dashboard.
 - the organization settings, `GET /v1/instance/organization_settings` with that instance's secret key: *Membership required*, automatic first organization, admin deletion off;
 - the resulting organization and its name, from a fresh sign-up when automatic creation is enabled;
 - for a member-authenticated MCP server, the OAuth settings, `GET /v1/instance/oauth_application_settings` (§ MCP OAuth);
-- sign-in methods, legal consent, self-deletion, social providers, the email restrictions, the second factors and the Device Intelligence loader, from the instance's public settings, `GET https://<frontend API host>/v1/environment`, which needs no key (`user_settings.restrictions.block_disposable_email_domains.enabled` and `user_settings.restrictions.block_email_subaddresses.enabled`, `user_settings.sign_up.captcha_enabled`, `user_settings.attributes`, `protect_config`). Read the second factors from `auth_config.second_factors`, since `user_settings.attributes.totp` reads `null` with the authenticator app on (observed `2026-12-12`);
-- whether Protect blocks at all, `GET /v1/instance/protect` with that instance's secret key: `rules_enabled: false` is shadow mode, which scores sign-ups and never blocks (Clerk's `2026-08-20` spec, read `2026-12-08`), and `true` does not mean a challenge is on (observed `2026-12-12`);
+- sign-in methods, legal consent, self-deletion, social providers, the email restrictions, the second factors and the Device Intelligence loader, from the instance's public settings, `GET https://<frontend API host>/v1/environment`, which needs no key (`user_settings.restrictions.block_disposable_email_domains.enabled` and `user_settings.restrictions.block_email_subaddresses.enabled`, `user_settings.sign_up.captcha_enabled`, `user_settings.attributes`, `protect_config`). Read the second factors from `auth_config.second_factors`, since `user_settings.attributes.totp` reads `null` with the authenticator app on;
+- whether Protect blocks at all, `GET /v1/instance/protect` with that instance's secret key: `rules_enabled: false` is shadow mode, which scores sign-ups and never blocks, and `true` does not mean a challenge is on;
 - a screenshot for the rest: *Protect*'s challenge, Device Intelligence requirement and minimum ClerkJS version, which no read shows (`sign_up.captcha_enabled` is the flag of the legacy challenge, *Bot sign-up protection*, and reads `false` with the new one on), *Roles* (each role's name and key, and who holds *Manage billing*), *Test mode* on (development only), *Webhooks* (the endpoint and its events, once the personal-data trigger fires).
 
-`npx clerk config pull --instance <dev|prod>` prints an instance's configuration as JSON as well (Clerk CLI 4.0.0, read `2026-10-25`). `clerk security audit --app <id> --instance prod --json` grades most of these settings as met or unmet (Clerk CLI 4.6.0, observed `2026-12-12`). Its bot-protection row reads only the legacy flag, so an instance with only the newer challenge shows an unmet critical; settle that row from *Protect → Protections*. **Never run its fix commands.** They turn on the legacy challenge beside the newer one and require MFA at sign-up, which is the product's choice. **A screenshot records intended configuration, not the live value.** Read the live value back before relying on it, where a read exists.
+`npx clerk config pull --instance <dev|prod>` prints an instance's configuration as JSON as well. `clerk security audit --app <id> --instance prod --json` grades most of these settings as met or unmet. Its bot-protection row reads only the legacy flag, so an instance with only the newer challenge shows an unmet critical; settle that row from *Protect → Protections*. **Never run its fix commands.** They turn on the legacy challenge beside the newer one and require MFA at sign-up, which is the product's choice. **A screenshot records intended configuration, not the live value.** Read the live value back before relying on it, where a read exists.
 
 ## MCP OAuth
 
@@ -152,5 +152,5 @@ A new user signs up on a phone against production and lands where they should, i
 ## When something is learned
 
 - **Keep general Clerk lessons here with their receipts.** Include the date, what happened, the product named by kind.
-- **Date what Clerk did or required.** Use "observed 2026-10", because the dashboard and its labels change without notice. When one changes, correct the line; never leave the old one beside the new.
+- **Date what Clerk did or required.** Use "observed" and the month, because the dashboard and its labels change without notice. When one changes, correct the line; never leave the old one beside the new.
 - **Keep product-specific facts in its own integration notes.** This includes its instances, roles, slugs, confirmations and re-reads.

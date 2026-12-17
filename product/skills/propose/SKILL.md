@@ -93,7 +93,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 - **Map jobs before drawing one high-fidelity screen per key job.** Number each job in the user's words, naming its screen, the question that screen answers and its primary action. Each screen shows its job's number and realistic sample data labelled as such. When replacing a familiar tool, start from its structure and justify departures. Where an agent waits for a click, the screen carrying that button is a key screen.
 - **Apply the `ui-design` skill.** Read the method first, with `app-stack` installed, or use the jobs map, `frontend-design` direction, token values and a checked screenshot without it. Embed and compose an existing kit's CSS inside the HTML. Polish the whole page for a new product or a larger initiative, since it gets shared with readers and stakeholders; a small proposal, such as a choice between two navigation designs, gets this on its screens, and the page around them only has to be readable. For new products, choose one subject-grounded direction and keep values in tokens. Where the method is present, check screenshots against it before the owner sees them.
 - **Show each key journey as a clickable prototype that the screen's own controls advance.** Separate pictures show fragments. Clicking through one screen at a time shows the owner what will happen. Make interactive HTML for two or three key journeys, focusing on the ones a change alters. The control the user would press takes the owner to the next screen. Leave out screen pickers such as menus, tab strips or dropdowns, and canvases of side-by-side static screens. Put the prototype in the proposal page, or link its own HTML page beside the proposal when large. Keep prototyping inside that HTML. The first working version takes hours and tests the full flow. The owner can choose a screens-only build inside the app, for example for a long journey through existing screens.
-- **Charts follow `dataviz`'s rules in any agent.** In Claude Code, apply the built-in `dataviz` skill (read `2026-11-07`). In any other agent, follow its rules:
+- **Charts follow `dataviz`'s rules in any agent.** In Claude Code, apply the built-in `dataviz` skill. In any other agent, follow its rules:
   - The form first: sometimes a number, not a chart.
   - One axis, and a legend for two or more series.
   - Colour follows the entity; status colours only for status.
@@ -109,17 +109,17 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 **Keep questions in the artifact and record every answer durably.** Ask only the few questions evidence cannot decide, about the owner's values, segment or scope. Put each in open decisions with options, a recommendation and its reason. Each option shows its rough builder-hour estimate and what it adds to run (§ 5).
 
-**Support both saved page picks and choices copied into chat.** Where the host saves viewer picks, let the person pick on the page and read those picks next iteration. Claude.ai artifacts can save picks (read `2026-11-07`). For local files and other hosts without saved picks, provide a button copying choices as text for chat; direct chat answers also work. The same file supports both paths.
+**Support both saved page picks and choices copied into chat.** Where the host saves viewer picks, let the person pick on the page and read those picks next iteration. Claude.ai artifacts can save picks. For local files and other hosts without saved picks, provide a button copying choices as text for chat; direct chat answers also work. The same file supports both paths.
 
 **Write each pick into HTML and the decision log immediately.** Do this in the same turn whichever way it arrives, then republish. Host-only page storage loses choices to the next session and other agents.
 
-**Ask these questions only here and keep decisions with the owner.** If work has an owner's page, apply `flight-deck` and link from that page to the questions. (The author's preference, as an example to replace with your own: "a person talking to Claude", `2026-11-07`.) The owner may share the page like any other; the decisions remain theirs.
+**Ask these questions only here and keep decisions with the owner.** If work has an owner's page, apply `flight-deck` and link from that page to the questions. (The author's preference, as an example to replace with your own: "a person talking to Claude".) The owner may share the page like any other; the decisions remain theirs.
 
 ### 8. Write the record
 
 **Keep the HTML file as the one durable proposal record.** Use the repository's existing location, else `docs/product/proposal.html`, and read `references/proposal.md` for its sections. Keep key screens in the record and link any large journey prototype beside it. Create no Markdown duplicate, since restating the record elsewhere loses decisions.
 
-**Publish from the HTML file and republish it each iteration.** Where the host publishes pages, keep the published page aligned with this file; in Claude, publish a claude.ai artifact (observed `2026-11-07`).
+**Publish from the HTML file and republish it each iteration.** Where the host publishes pages, keep the published page aligned with this file; in Claude, publish a claude.ai artifact.
 
 | Record | Holds |
 |---|---|

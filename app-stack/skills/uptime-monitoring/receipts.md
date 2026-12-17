@@ -19,3 +19,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## A monitor running on what it monitors can't vouch for it.
 
 - `2026-10-27`, a monitoring product: its own status page ran on itself; its support page said so, and an independent witness was not yet set up.
+
+## A heartbeat that has never been pinged may never alert.
+
+- `2026-10-27`, read in a monitoring service's docs: heartbeat deadlines start at the first ping.
