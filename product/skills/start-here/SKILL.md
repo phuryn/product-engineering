@@ -137,7 +137,7 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 
 **The agent recommends stopping to use the product once it does its key job.** It says what the remaining phases cost and which questions real use would settle, and you may decline in a word (`app-lifecycle`).
 
-**The agent offers you a look as soon as a phase's screens run and its tests pass.** You can also ask to see it early, for taste or whether it's the right thing. The agent uses a development tunnel or a push that does not deploy, names the pending phase review and keeps working. A click-through catches matters of taste, movement and states visible only for a moment. Skip it when only code behind a screen changed.
+**The agent offers you a look as soon as a phase's screens run and its tests pass.** You can also ask to see it early, for taste or whether it's the right thing. Once you say yes, the agent opens a development tunnel or makes a push that does not deploy, names the pending phase review and keeps working. A click-through catches matters of taste, movement and states visible only for a moment. Skip it when only code behind a screen changed.
 
 ### 7. Release
 

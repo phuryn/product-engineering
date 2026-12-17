@@ -73,7 +73,7 @@ When the app needs accounts, keys or a domain, the agent asks you to set them up
 
 ## 6. Your click-through
 
-The agent offers a look as soon as the phase's screens run and its tests pass. It uses a development tunnel or a push that does not deploy and names the pending review. After the phase checks and any closing push, it offers a preview that names the state that cleared the gate. Both offers give you a link and key flows as actions with expected results.
+The agent offers a look as soon as the phase's screens run and its tests pass. Once you say yes, it opens a development tunnel or makes a push that does not deploy and names the pending review. After the phase checks and any closing push, it offers a preview that names the state that cleared the gate. Both offers give you a link and key flows as actions with expected results.
 
 ```
 1. Sign up as a tutor and add Tuesday 4-6 pm: a student's booking page shows those slots in the student's time zone.

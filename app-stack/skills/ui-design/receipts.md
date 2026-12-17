@@ -54,7 +54,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-11-16`, owner: "The exploratory look at the screens is done by the managing session, not by the session that built it." The full walkthrough, rendered pass, critique and required scored audit moved to the phase's end before its review series.
 
-## A control names what pressing it does, and appears only when it can change something now.
+## A control names what pressing it does, and looks pressable only when it can act now.
 
 - `2026-12-13`, a monitoring product's seven product pages, built from one template, labelled the hero's second button "Read the guide". The owner did not expect a step-by-step setup behind it: the agents page showed the capability and a start button, nothing on configuring it, though existing customers land there too. Four products had guides their own page never linked. A test reading the guide registry now holds both. The owner kept the main landing page out of the rule: its guides are reached through the header and footer. The same day, a live Q&A product's pages had "Moderation guide" and "Branding guide" buttons.
 

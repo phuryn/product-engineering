@@ -7,7 +7,7 @@ description: "Before 'ship it', a deploy or release, for 'an independent review'
 
 **The session that wrote the code never clears it.** A fresh reviewer that never saw the build reads the change for what would block or break it. Even a one-line fix that ships gets a short round, subject to the wording exception below. Inside a phase, it joins the phase's series (§ When).
 
-**A change confined to wording, labels or links may skip the round, with the owner's agreement.** Propose it only when logic, data, permissions and contracts stay the same. Claims about what the product does, thresholds, citations and legal text still get a round. Run the tests that pin the copy and lint or typecheck it. Read the rendered text in both themes, where a JSX line break can leave two words joined.
+**A change confined to wording, labels or links may skip the round, with the owner's agreement.** Propose it only when logic, data, permissions and contracts stay the same. Copy that makes a factual claim keeps its round: what the product does, a threshold, a citation, how a method works, legal text. Run the tests that pin the copy and lint or typecheck it. Read the rendered text in both themes, where a JSX line break can leave two words joined.
 
 ## Reviewer selection and isolation
 

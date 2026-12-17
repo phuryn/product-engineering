@@ -6,14 +6,18 @@ paths relative to the JSON file). Set "tiled": true for pre-cut images in
 reading order. Otherwise use full-page captures and install Pillow with
 `python -m pip install Pillow` to tile them.
 
-Pass the persona and goal as a text file and optionally give the key's terms
-as a separate text file. Use a mid-tier model, such as GPT-6.1 Terra at medium
+Pass the persona and goal as a text file and the key's terms as a separate
+text file; the closing turn asks the reader to explain them back. Use a mid-tier model, such as GPT-6.1 Terra at medium
 effort (observed 2026-12-17). Select your model explicitly.
 
-Claude's headless safe and restricted modes disable user and project
-instructions and confine Read to the staged screen files (help read
-2026-12-17). Managed policy and hooks can still apply. Check those for product
-context too. If your CLI lacks these modes, run the Claude reader by hand.
+Codex runs with user config, execpolicy rules, apps, plugins, tool suggestions,
+image generation, memories, hooks and web search off (Codex CLI 0.177.3, help
+read 2026-12-17); CODEX_HOME's AGENTS.md still loads, so the script warns about
+it. Claude's headless safe and restricted modes disable user and project
+instructions and confine Read to the staged screen files (Claude Code 2.1.348,
+help read 2026-12-17). Managed policy and hooks can still apply. Check those
+for product context too. If your CLI lacks these modes, run the Claude reader
+by hand.
 """
 
 import argparse
@@ -21,6 +25,7 @@ from dataclasses import dataclass
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -60,6 +65,12 @@ CLOSING_QUESTIONS = """The journey is over. Still in your role, answer:
 4. Would you continue? Why or why not?"""
 
 TERMS_QUESTION = "Explain these terms back in your own words, or say which you don't know:"
+CODEX_DISABLED_FEATURES = ("apps", "plugins", "tool_suggest", "image_generation", "memories", "hooks")
+CODEX_ISOLATION = (
+    "--ignore-user-config", "--ignore-rules",
+    *[arg for feature in CODEX_DISABLED_FEATURES for arg in ("--disable", feature)],
+    "-c", "web_search=disabled",
+)
 CLAUDE_ISOLATION = (
     "--safe-mode", "--restricted", "--tools", "Read", "--strict-mcp-config",
     "--permission-mode", "dontAsk",
@@ -134,12 +145,36 @@ def prepare_images(screen, directory):
     return images
 
 
-def codex_command(binary, model, effort, directory, images, answer, thread):
+def windows_sandbox():
+    """Return [windows].sandbox from the user's Codex config, which --ignore-user-config drops."""
+    if os.name != "nt":
+        return None
+    config = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
+    try:
+        text = config.read_text(encoding="utf-8")
+    except (OSError, UnicodeError):
+        return None
+    section = None
+    for line in text.splitlines():
+        header = re.fullmatch(r"\s*\[([^\]]+)\]\s*(?:#.*)?", line)
+        if header:
+            section = header.group(1).strip()
+            continue
+        match = re.fullmatch(r"\s*sandbox\s*=\s*['\"](elevated|unelevated)['\"]\s*(?:#.*)?", line)
+        if section == "windows" and match:
+            return match.group(1)
+    return None
+
+
+def codex_command(binary, model, effort, directory, images, answer, thread, sandbox=None):
     command = [binary, "exec"]
     if thread is None:
         command.extend(["-s", "read-only", "-C", str(directory)])
     else:
         command.extend(["resume", "-c", 'sandbox_mode="read-only"'])
+    command.extend(CODEX_ISOLATION)
+    if sandbox:
+        command.extend(["-c", f'windows.sandbox="{sandbox}"'])
     command.extend([
         "--skip-git-repo-check", "-m", model, "-c", f"model_reasoning_effort={effort}",
         "--json", "-o", str(answer),
@@ -153,15 +188,24 @@ def codex_command(binary, model, effort, directory, images, answer, thread):
     return command
 
 
-def codex_thread(stdout):
+def codex_events(stdout):
+    """Return the thread id, and whether a turn completed and none failed."""
+    thread, completed, failed = None, False, False
     for line in stdout.splitlines():
         try:
             event = json.loads(line)
         except ValueError:
             continue
-        if isinstance(event, dict) and event.get("type") == "thread.started":
-            return event.get("thread_id")
-    return None
+        if not isinstance(event, dict):
+            continue
+        kind = event.get("type")
+        if kind == "thread.started":
+            thread = thread or event.get("thread_id")
+        elif kind == "turn.completed":
+            completed = True
+        elif kind in ("turn.failed", "error"):
+            failed = True
+    return thread, completed and not failed
 
 
 def find_binary(agent):
@@ -196,8 +240,11 @@ def check_instructions(agent):
 
 
 def run_turn(args, binary, reader, images, prompt, answer, session, invoke):
+    env = dict(os.environ)
+    env.pop("CLAUDE_CODE_EFFORT_LEVEL", None)  # it would override --effort
     if args.agent == "codex":
-        command = codex_command(binary, args.model, args.effort, reader, images, answer, session)
+        command = codex_command(binary, args.model, args.effort, reader, images, answer, session,
+                                windows_sandbox())
     else:
         command = [binary, "-p", *CLAUDE_ISOLATION, "--model", args.model,
                    "--effort", args.effort, "--output-format", "json"]
@@ -207,11 +254,16 @@ def run_turn(args, binary, reader, images, prompt, answer, session, invoke):
             names = "\n".join(str(path) for path in images)
             prompt += f"\n\nRead these screen images in order:\n{names}"
 
-    process = invoke(command, cwd=reader, input=prompt, capture_output=True,
+    process = invoke(command, cwd=reader, input=prompt, capture_output=True, env=env,
                      text=True, encoding="utf-8", errors="replace", timeout=TURN_TIMEOUT)
+    problem = None
     if args.agent == "codex":
-        session = codex_thread(process.stdout) or session
-        cli_error = False
+        thread, completed = codex_events(process.stdout)
+        if session is not None and thread is not None and thread != session:
+            problem = f"codex started thread {thread} instead of resuming {session}."
+        elif not completed:
+            problem = "codex reported no completed turn, or a failed one."
+        session = session or thread
     else:
         try:
             result = json.loads(process.stdout)
@@ -219,16 +271,23 @@ def run_turn(args, binary, reader, images, prompt, answer, session, invoke):
             result = {}
         if not isinstance(result, dict):
             result = {}
-        session = result.get("session_id") or session
-        cli_error = result.get("is_error", False)
-        if isinstance(result.get("result"), str):
-            answer.write_text(result["result"], encoding="utf-8")
+        found = result.get("session_id")
+        if session is not None and found and found != session:
+            problem = f"claude answered in session {found} instead of {session}."
+        session = session or found
+        text = result.get("result") if isinstance(result.get("result"), str) else ""
+        if result.get("is_error"):
+            problem = f"claude reported an error. {text[-1000:]}".rstrip()
+        elif result.get("permission_denials"):
+            problem = "claude was refused a tool call, so it may not have seen the screen."
+        elif text:
+            answer.write_text(text, encoding="utf-8")
 
-    problem = None
-    if process.returncode or cli_error:
+    if process.returncode:
         detail = process.stderr.strip()[-1000:]
         problem = f"{args.agent} turn failed (exit {process.returncode}). {detail}".rstrip()
-    elif not session or not answer.is_file() or not answer.read_text(encoding="utf-8").strip():
+    elif problem is None and (not session or not answer.is_file()
+                              or not answer.read_text(encoding="utf-8", errors="replace").strip()):
         problem = f"{args.agent} returned no session ID or answer."
     return session, problem
 
@@ -239,10 +298,10 @@ def run_pass(args, binary, invoke=None):
     persona = args.persona.read_text(encoding="utf-8-sig").strip()
     if not persona:
         raise ValueError("The persona file needs a persona and goal.")
-    closing = CLOSING_QUESTIONS
-    if args.terms is not None:
-        terms = args.terms.read_text(encoding="utf-8-sig").strip()
-        closing += f"\n\n{TERMS_QUESTION}\n{terms}"
+    terms = args.terms.read_text(encoding="utf-8-sig").strip()
+    if not terms:
+        raise ValueError("The terms file needs the answer key's terms, one per line.")
+    closing = f"{CLOSING_QUESTIONS}\n\n{TERMS_QUESTION}\n{terms}"
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
@@ -288,14 +347,16 @@ def run_pass(args, binary, invoke=None):
                 except (OSError, ValueError, subprocess.SubprocessError) as error:
                     problem = str(error)
                 run["seconds_per_turn"].append(round(time.monotonic() - started, 3))
+                if problem:
+                    run["failed_turn"] = number
+                    run["failure"] = problem
+                record.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
                 log.write(f"## {title}\n\n{note}\n\n")
-                if answer.is_file():
-                    log.write(answer.read_text(encoding="utf-8") + "\n\n")
                 if problem:
                     log.write(f"Turn failed. {problem}\n")
-                    run["failed_turn"] = number
+                elif answer.is_file():
+                    log.write(answer.read_text(encoding="utf-8", errors="replace") + "\n\n")
                 log.flush()
-                record.write_text(json.dumps(run, indent=2) + "\n", encoding="utf-8")
                 if problem:
                     raise ValueError(f"Turn {number}: {problem}")
 
@@ -305,7 +366,7 @@ def main(argv: Optional[list[str]] = None):
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--journey", required=True, type=Path)
     parser.add_argument("--persona", required=True, type=Path)
-    parser.add_argument("--terms", type=Path)
+    parser.add_argument("--terms", required=True, type=Path)
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--agent", required=True, choices=("codex", "claude"))
     parser.add_argument("--model", required=True)

@@ -46,7 +46,9 @@ class NewcomerPassTest(unittest.TestCase):
         self.calls.append((command, cwd, input))
         answer = Path(command[command.index("-o") + 1])
         answer.write_text(f"Answer {len(self.calls)}", encoding="utf-8")
-        stdout = json.dumps({"type": "thread.started", "thread_id": "fake-thread"}) if len(self.calls) == 1 else ""
+        events = [{"type": "thread.started", "thread_id": "fake-thread"}] if len(self.calls) == 1 else []
+        events.append({"type": "turn.completed"})
+        stdout = "\n".join(json.dumps(event) for event in events)
         return subprocess.CompletedProcess(command, 0, stdout, "")
 
     def metadata(self):
@@ -72,7 +74,10 @@ class NewcomerPassTest(unittest.TestCase):
         driver.run_pass(self.options(), "codex", self.fake_codex)
         self.assertEqual(len(self.calls), 31)
         first, reader, first_prompt = self.calls[0]
-        self.assertEqual(first[:7], ["codex", "exec", "-s", "read-only", "-C", str(reader), "--skip-git-repo-check"])
+        self.assertEqual(first[:6], ["codex", "exec", "-s", "read-only", "-C", str(reader)])
+        for flag in ("--skip-git-repo-check", "--ignore-user-config", "--ignore-rules", "web_search=disabled"):
+            self.assertIn(flag, first)
+        self.assertEqual(first[first.index("memories") - 1], "--disable")
         self.assertIn("test-model", first)
         self.assertIn("model_reasoning_effort=medium", first)
         self.assertIn("--json", first)
@@ -86,6 +91,7 @@ class NewcomerPassTest(unittest.TestCase):
             self.assertIn("model_reasoning_effort=medium", command)
             self.assertIn("--json", command)
             self.assertNotIn("-s", command)
+            self.assertIn("--ignore-user-config", command)
             self.assertEqual(command[-3:], ["--", "fake-thread", "-"])
             self.assertEqual(cwd, reader)
         self.assertIn("You opened screen 30.", self.calls[-2][2])
@@ -128,7 +134,7 @@ class NewcomerPassTest(unittest.TestCase):
             return self.fake_codex(command, **kwargs)
 
         argv = ["--agent", "codex", "--model", "test-model", "--journey", str(self.journey),
-                "--persona", str(self.persona), "--out", str(self.out)]
+                "--persona", str(self.persona), "--terms", str(self.terms), "--out", str(self.out)]
         stderr = io.StringIO()
         with patch.object(driver, "find_binary", return_value="codex"), \
              patch.object(driver.subprocess, "run", side_effect=fail_on_resume), redirect_stderr(stderr):
@@ -142,6 +148,55 @@ class NewcomerPassTest(unittest.TestCase):
         transcript = (self.out / "transcript.md").read_text(encoding="utf-8")
         self.assertIn("Answer 1", transcript)
         self.assertIn("Turn failed", transcript)
+
+    def test_codex_turn_failed_with_exit_zero_stops_the_pass(self):
+        self.write_journey(3)
+
+        def failed_turn(command, **kwargs):
+            result = self.fake_codex(command, **kwargs)
+            if len(self.calls) == 2:
+                result.stdout = json.dumps({"type": "turn.failed", "error": {"message": "quota"}})
+            return result
+
+        with self.assertRaisesRegex(ValueError, "Turn 2"):
+            driver.run_pass(self.options(), "codex", failed_turn)
+        self.assertEqual(self.metadata()["failed_turn"], 2)
+        self.assertEqual(len(self.calls), 2)
+
+    def test_codex_new_thread_on_resume_stops_the_pass(self):
+        self.write_journey(2)
+
+        def new_thread(command, **kwargs):
+            result = self.fake_codex(command, **kwargs)
+            if len(self.calls) == 2:
+                result.stdout = "\n".join(json.dumps(event) for event in (
+                    {"type": "thread.started", "thread_id": "other-thread"}, {"type": "turn.completed"}))
+            return result
+
+        with self.assertRaisesRegex(ValueError, "instead of resuming"):
+            driver.run_pass(self.options(), "codex", new_thread)
+
+    def test_claude_refused_read_stops_the_pass(self):
+        self.write_journey(2)
+
+        def refused(command, **kwargs):
+            self.calls.append(command)
+            stdout = json.dumps({"session_id": "fake-session", "result": "I could not see the image.",
+                                 "is_error": False, "permission_denials": [{"tool_name": "Read"}]})
+            return subprocess.CompletedProcess(command, 0, stdout, "")
+
+        with self.assertRaisesRegex(ValueError, "refused a tool call"):
+            driver.run_pass(self.options("claude"), "claude", refused)
+        self.assertFalse((self.out / "turn-01.md").exists())
+
+    def test_terms_are_required(self):
+        self.write_journey(1)
+        with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+            driver.main(["--agent", "codex", "--model", "m", "--journey", str(self.journey),
+                         "--persona", str(self.persona), "--out", str(self.out)])
+        self.terms.write_text("  ", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "terms file"):
+            driver.run_pass(self.options(), "codex", self.fake_codex)
 
     def test_claude_resumes_with_current_tiles_only_and_read_tool(self):
         self.write_journey(2)

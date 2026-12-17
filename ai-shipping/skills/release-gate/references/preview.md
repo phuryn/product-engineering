@@ -2,7 +2,7 @@
 
 ## Early owner preview
 
-**Share an early look through a tunnel or a push that does not deploy.** Offer it when the phase's screens run and its tests pass, or when the owner asks. Say which phase review has not run and disclose incomplete tests as in `SKILL.md` § The owner's preview. Deploying pushes follow the review rules in `SKILL.md` § Deploying pushes and production promotions.
+**Share an early look through a tunnel or a push that does not deploy.** Offer it when the phase's screens run and its tests pass, or when the owner asks, and open the tunnel only once the owner says yes. Say which phase review has not run and disclose incomplete tests as in `SKILL.md` § The owner's preview. Deploying pushes follow the review rules in `SKILL.md` § Deploying pushes and production promotions.
 
 ## The preview link
 

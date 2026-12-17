@@ -2,7 +2,7 @@
 
 ## CLI uploads and local scheduled jobs
 
-**A host that deploys by CLI upload deploys the working tree, not a commit.** Treat the upload as the push: close the review round first and upload a clean worktree of the reviewed commit. Name the target: `railway up --ci -p <project> -e <environment> -s <service>`. Bare `railway up` in an unlinked folder offers to create a project.
+**A host that deploys by CLI upload deploys the working tree, not a commit.** Treat the upload as the push: close the review round first (or clear it under the wording exception in `SKILL.md`) and upload a clean worktree of the reviewed commit. Name the target: `railway up --ci -p <project> -e <environment> -s <service>`. Bare `railway up` in an unlinked folder offers to create a project.
 
 **Local scheduled jobs run a released copy that changes only at release.** A job pointed at the working tree runs each edit on its next tick. The released copy includes local code the job imports. Check the job's target during promotion (`checklist.md` § 4).
 
