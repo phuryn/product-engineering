@@ -120,7 +120,7 @@ const fixture = () => ({
     const input = await page.locator("#item-access textarea").elementHandle();
     await page.evaluate(() => testDb.push("status", { ...testDb.data.status, api: { ...testDb.data.status.api, phase: "A changed phase" } }));
     assert(await input.evaluate((node) => node === document.activeElement && node.isConnected));
-    assert(!(await page.locator("#status").innerText()).includes("A changed phase"));
+    assert((await page.locator("#status").innerText()).includes("A changed phase")); // The status holds no form: it updates while the owner types.
     await page.locator("h1").click();
     await page.waitForFunction(() => document.querySelector("#status").innerText.includes("A changed phase"));
     assert.equal(await page.locator("#item-access textarea").inputValue(), "Access is ready");
@@ -171,15 +171,30 @@ const fixture = () => ({
     assert.equal(await timed.page.locator('.step[aria-current="step"] .step-name').innerText(), "Stage B");
     assert.deepEqual(await cells(".phase .pct"), ["40% done · ETA tomorrow 08:00 AM"]);
     assert((await cells(".status .waiting"))[0].endsWith("as of today 12:50 PM"));
-    // Left open with a draft in focus: past Stage B's latest time, then past midnight, the times still move.
+    // With a draft in focus, the agent finishes Checks and moves Stage B: the status follows at once, and the old
+    // ETA passing raises no Late. Then the new one passes, and the day turns.
     await timed.page.locator("#item-draft textarea").fill("Half-written note");
+    await timed.page.evaluate(() => testDb.push("status", { current: { ...testDb.data.status.current, milestones: testDb.data.status.current.milestones.map((m) =>
+      m.name === "Checks" ? { ...m, state: "done" } : m.name === "Stage B" ? { ...m, eta: ["2026-12-17T21:00:00Z", "2026-12-17T21:30:00,123456000Z"] } : m) } }));
+    assert.deepEqual((await cells(".steps td.eta")).slice(2, 4), ["today 04:00 PM–04:30 PM", "Done"]);
     await timed.page.clock.fastForward("02:31:00");
-    await timed.page.waitForFunction(() => document.querySelectorAll(".steps .late").length === 3);
+    assert.equal(await timed.page.locator(".steps .late").count(), 1);
+    await timed.page.clock.fastForward("01:00:00");
+    await timed.page.waitForFunction(() => document.querySelectorAll(".steps .late").length === 2);
     await timed.page.clock.fastForward("08:30:00");
     await timed.page.waitForFunction(() => document.querySelectorAll(".steps td.eta")[5].innerText.startsWith("today"));
     assert((await cells(".phase .pct"))[0].endsWith("ETA today 08:00 AM"));
     assert.equal(await timed.page.evaluate(() => document.activeElement === document.querySelector("#item-draft textarea")), true);
     assert.equal(await timed.page.locator("#item-draft textarea").inputValue(), "Half-written note");
+    await timed.page.setViewportSize({ width: 390, height: 1000 }); // Phones: the duration moves under the step name.
+    assert(await timed.page.locator(".step-name .inline-duration").first().isVisible());
+    assert.equal(await timed.page.locator(".steps .duration").first().isVisible(), false);
+    if (process.env.CAPTURE_DIR) for (const theme of ["light", "dark"]) for (const width of [1440, 390]) {
+      await timed.page.emulateMedia({ colorScheme: theme });
+      await timed.page.setViewportSize({ width, height: 1000 });
+      fs.mkdirSync(process.env.CAPTURE_DIR, { recursive: true });
+      await timed.page.locator(".status").screenshot({ path: path.join(process.env.CAPTURE_DIR, `${theme}-${width}-milestones.png`) });
+    }
     assert.deepEqual(timed.errors, []);
 
     const single = await open({ status: { current: { phase: "Phase 1", updated: "25 Oct, 14:10", done: ["One", "Two", "Three", "Hidden fourth"] } }, items: { task: task(undefined, "A single ask") }, answers: {} });

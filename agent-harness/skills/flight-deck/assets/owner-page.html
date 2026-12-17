@@ -185,12 +185,12 @@ const areaName = (area) => String(area.name || area.id);
 const areaItems = (area) => state.items.filter((i) => i.area === area.id);
 const byOrder = (x, y) => (x.order ?? 99) - (y.order ?? 99);
 // A time in ISO 8601 with an offset shows in the viewer's own time zone; any other text, as written.
-const ISO = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d{1,3})?\d*)?)(Z|[+-]\d{2}(?::?\d{2})?)$/i;
+const ISO = /^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:[.,]\d+)?)?)(Z|[+-]\d{2}(?::?\d{2})?)$/i;
 function instant(v) {
   const m = typeof v === "string" && ISO.exec(v.trim());
   if (!m) return null;
   const zone = m[3].toUpperCase() === "Z" ? "Z" : m[3].slice(0, 3) + ":" + (m[3].replace(":", "").slice(3) || "00");
-  const d = new Date(m[1] + "T" + m[2].replace(/(\.\d{1,3})\d*/, "$1") + zone);
+  const d = new Date(m[1] + "T" + m[2].replace(/[.,](\d{1,3})\d*/, ".$1") + zone);
   return Number.isNaN(d.getTime()) ? null : d;
 }
 const clock = (d, zoned) => d.toLocaleTimeString(undefined, { hour: "2-digit", minute: "2-digit", ...(zoned ? { timeZoneName: "short" } : {}) });
@@ -387,13 +387,21 @@ function renderTabs(areas) {
   if (focused) tabs.querySelector('[aria-selected="true"]')?.focus();
 }
 
-function renderOverview(areas) {
-  statusEl.replaceChildren(el("section", { "aria-labelledby": "areas-title" }, el("h2", { id: "areas-title", text: "Areas of work" }),
+// What #status shows for the selected tab; null when that area is gone (the next full render falls back to Overview).
+function statusNodes(multi, areas) {
+  if (state.failures.status) return [statusBlock({ phase: "The status couldn't load. Reload the page." })];
+  if (multi && state.tab === "overview") return [el("section", { "aria-labelledby": "areas-title" }, el("h2", { id: "areas-title", text: "Areas of work" }),
     el("p", { class: "waiting", text: waitingText(waitingCount()) }), areas.map((a) => {
       const block = statusBlock(a, areaItems(a), true);
       block.prepend(areaHeading(a, true));
       return block;
-    })));
+    }))];
+  const area = multi ? areas.find((a) => "area:" + a.id === state.tab) : areas.find((a) => a.id === "current");
+  if (multi && !area) return null;
+  return [...(multi ? [areaHeading(area)] : []), statusBlock(area, multi ? areaItems(area) : state.items)];
+}
+
+function renderOverview() {
   const urgency = (i) => ["gate", "now", "decide", "later"].indexOf(i.kind === "gate" ? "gate" : groupOf(i));
   // Every item, answered ones included: a saved answer stays visible here, as on its tab, until the agent has read it.
   const list = [...state.items].sort((x, y) => urgency(x) - urgency(y) || byOrder(x, y));
@@ -415,28 +423,31 @@ function renderGroups(items) {
 }
 
 function render(force) {
-  // Never redraw under someone typing; a change that arrives meanwhile waits for the blur.
-  const active = document.activeElement;
-  if (!force && active && root.contains(active) && (active.tagName === "TEXTAREA" || active.tagName === "INPUT")) { state.pending = true; return; }
-  state.pending = false;
   const multi = state.statuses.some((s) => s.id !== "current");
   const areas = [...state.statuses].sort((a, b) => byOrder(a, b) || areaName(a).localeCompare(areaName(b)));
+  // Never redraw the answer forms under someone typing; a change there waits for the blur. The status holds no
+  // form, so it stays current meanwhile: a moved ETA or a finished step must not show as late.
+  const active = document.activeElement;
+  if (!force && active && root.contains(active) && (active.tagName === "TEXTAREA" || active.tagName === "INPUT")) {
+    state.pending = true;
+    const nodes = multi === wrap.classList.contains("multi") ? statusNodes(multi, areas) : null;
+    if (nodes) statusEl.replaceChildren(...nodes);
+    return;
+  }
+  state.pending = false;
   wrap.classList.toggle("multi", multi);
   tabs.hidden = !multi;
   if (multi) renderTabs(areas);
   else { tabs.replaceChildren(); panel.removeAttribute("role"); panel.removeAttribute("aria-labelledby"); }
-  statusEl.replaceChildren();
+  statusEl.replaceChildren(...(statusNodes(multi, areas) || []));
   root.replaceChildren();
-  if (multi && state.tab === "overview") renderOverview(areas);
+  if (multi && state.tab === "overview") renderOverview();
   else {
     const area = multi ? areas.find((a) => "area:" + a.id === state.tab) : areas.find((a) => a.id === "current");
-    const items = multi ? areaItems(area) : state.items;
-    statusEl.replaceChildren(...(multi ? [areaHeading(area)] : []), statusBlock(area, items));
     const board = boardSection(area);
     if (board) root.append(board);
-    renderGroups(items);
+    renderGroups(multi ? areaItems(area) : state.items);
   }
-  if (state.failures.status) statusEl.replaceChildren(statusBlock({ phase: "The status couldn't load. Reload the page." }));
   if (state.failures.items || state.failures.answers) root.replaceChildren(el("p", { class: "notice", text: "The list couldn't load. Reload the page." }));
 }
 root.addEventListener("focusout", () => setTimeout(() => { if (state.pending) render(); }, 0));
