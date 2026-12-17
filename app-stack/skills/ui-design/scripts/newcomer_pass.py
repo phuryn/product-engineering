@@ -145,13 +145,13 @@ def prepare_images(screen, directory):
     return images
 
 
-def windows_sandbox():
+def windows_sandbox(windows=os.name == "nt"):
     """Return [windows].sandbox from the user's Codex config, which --ignore-user-config drops."""
-    if os.name != "nt":
+    if not windows:
         return None
     config = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
     try:
-        text = config.read_text(encoding="utf-8")
+        text = config.read_text(encoding="utf-8-sig")  # PowerShell 5.1 writes a BOM
     except (OSError, UnicodeError):
         return None
     return parse_windows_sandbox(text, config)

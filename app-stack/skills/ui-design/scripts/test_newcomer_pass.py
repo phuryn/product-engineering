@@ -29,6 +29,11 @@ class NewcomerPassTest(unittest.TestCase):
         (self.root / "detail.png").write_bytes(b"stub detail")
         self.out = self.root / "output"
         self.calls = []
+        codex_home = self.root / "codex-home"  # never the maintainer's own Codex config
+        codex_home.mkdir()
+        environment = patch.dict("os.environ", {"CODEX_HOME": str(codex_home)})
+        environment.start()
+        self.addCleanup(environment.stop)
 
     def write_journey(self, count):
         screens = [{"action": f"You opened screen {number}.", "screenshots": "screen.png", "tiled": True}
@@ -205,6 +210,11 @@ class NewcomerPassTest(unittest.TestCase):
         self.assertIsNone(parse('[tools]\nsandbox = "elevated"\n'))
         with self.assertRaisesRegex(ValueError, "not valid TOML"):
             parse('windows.sandbox = "elevated"\n[windows]\nsandbox = "unelevated"\n')
+
+    def test_windows_sandbox_config_with_bom(self):
+        config = Path(driver.os.environ["CODEX_HOME"]) / "config.toml"
+        config.write_bytes('\ufeff[windows]\nsandbox = "unelevated"\n'.encode("utf-8"))
+        self.assertEqual(driver.windows_sandbox(windows=True), "unelevated")
 
     def test_windows_sandbox_flag_wins(self):
         self.write_journey(1)
