@@ -33,6 +33,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Verify the sender domain in the provider before the first send.
 
 - `2026-10-24`, a monitoring product's infrastructure pass listed its monitoring-only DMARC among the defaults to tighten.
+- `2026-12-18`, a live Q&A product's first production send through Postmark, from a `notify.` subdomain. Postmark's DNS page listed DKIM and the return-path only, so no DMARC record was published, and neither `_dmarc` name resolved. Gmail's `Authentication-Results` passed both DKIM signatures and SPF on the return path, with no `dmarc=` clause. Show original's summary still read `DMARC: 'FAIL'`. The product then published `p=none` at the subdomain only, leaving the main domain's own mail untouched.
+
+## Read a real message's source before customers get one.
+
+- `2026-12-18`, the same send: the message carried two `DKIM-Signature` headers. Postmark's own, `d=pm.mtasv.net`, signed from, to, subject, date, the MIME headers, sender, cc and message-id, and no unsubscribe header. The sending subdomain's listed `list-unsubscribe:list-unsubscribe-post` in its `h=`. Gmail's Android app had no Show original; web Gmail has it in the message's ⋮ menu.
 
 ## Drill the provider's real API before production, using only discard addresses.
 

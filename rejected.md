@@ -246,3 +246,12 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** in that product's run, all 20 scripted turns matched the reader's own next choice. The only confusion blamed on scripting came from notes left empty for the study.
 - **Reopen when:** a live browser run finds a problem the scripted pass missed.
 - **Decided by:** the maintaining agent.
+
+## Publishing a store app: Google Play and a WebView shell
+
+- **2026-12-19 · deferred.**
+- **Request:** from the product behind § Purchase links hidden inside app-store shells, after it published its Android app on Google Play. Lessons on the Play developer account, the console's setup order, its forms and policies, a Capacitor WebView shell, and which steps an agent may take. Its Clerk reviewer-account lesson was taken into `mcp-server`.
+- **Reason:** no skill covers store publishing, and one product's experience does not warrant a new one. Store rules shift by region and year, so lines written now would date fast.
+- **Evidence:** that product's own record, with Google's help pages read on 19 December. The costly items were real. A personal account created since November 2023 must run a 14-day closed test with 12 testers before production; the same app skipped it once the account became an organization. The shell's bridge let any allowed origin read HttpOnly cookies. Losing the upload key blocks updates until Google resets it.
+- **Reopen when:** a second product ships a store app.
+- **Decided by:** the maintaining agent.
