@@ -44,7 +44,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 **Project a short status from `STATUS.md`, rather than every detail.** A status block nobody reads to the end is no status.
 
 - **Put the phase and milestones first, marking the current milestone.** For example, "3 of 5". Follow with at most three lines each of what was just built, what's in progress and what's next. Include how many things wait on the owner.
-- **Give each milestone its duration and, until it is done, an ETA.** The owner plans when to look from them. The duration is the plan's estimate, then how long the step took. Work the ETA out from the estimate and the hours earlier phases took in `LOG.md`, as a range when unsure, and move it when it slips.
+- **Give each milestone its duration and, until it is done, an ETA.** The owner plans when to look from them. The duration is the plan's estimate, then how long the step took. Work the ETA out from the estimate and the product's estimates table (below), as a range when unsure. When a stage lands outside its range, early or late, re-estimate every step still ahead and move their ETAs.
 - **Several areas share one page with Overview and an area tab each.** Give each area a board of 5 to 10 key work items, separate from the owner's asks. See `references/owner-page.md` for the data and migration.
 - **Ask only for a decision, a go or an owner-only task.** A go is for a one-way door. Never put status, receipts, finished work, or anything you could do yourself among the asks.
 - **Ask in chat only what the next step cannot proceed without.** Everything else goes on the page, with the default the work uses until it is answered, so nothing waits on a follow-up.
@@ -90,7 +90,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 **Record measurements with their numbers and verdict, not the conclusion alone.** The highest-value lines are probe results, benchmark numbers, verdicts, costs, and "we tested X and it does not work". Losing task state costs a re-read; losing evidence costs money and credibility. You might re-run a paid experiment or restate a number from a summary and get it wrong.
 
-**Record each phase's hours, review rounds, findings and added lines.** For a build, add them to `LOG.md` when the phase closes, beside the phase's estimate, counting fixed and listed findings apart, and the AI usage where the harness records it. The next plan estimates from them (the `app-lifecycle` skill), and drift shows in them long before it shows in a calendar.
+**Record each stage's and phase's estimate beside what it actually took.** For a build, add a row to the product's one estimates table, which its agent instructions name, when each stage or phase closes. A row holds the estimate and where it came from, the builder hours, and the wall-clock time until the owner could test it (builder, checks and deploy). A phase's row adds its review rounds, its findings (fixed and listed apart), added lines and the AI usage where the harness records it. One table outlives each initiative's archived pair, so the next plan finds it (the `app-lifecycle` skill), and drift shows in it long before it shows in a calendar.
 
 ## Where to put them
 

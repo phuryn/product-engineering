@@ -2,6 +2,10 @@
 
 Each heading is a rule from `SKILL.md`, with the case that taught it.
 
+## Give each milestone its duration and, until it is done, an ETA.
+
+- `2026-12-20`, a desktop-and-phone agent product: a stage estimated at 5 to 7 hours closed in 44 minutes, and the owner's page kept the next stage at 9 to 14 hours until the owner asked; it took 94 minutes.
+
 ## Read each new timestamp from the clock when you write it.
 
 - `2026-11-18`, The coordinator of a live Q&A product twice corrected estimated log times that ran ahead of the machine clock. A status report built from the log would have repeated them.
@@ -66,9 +70,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-11-11`, an evals product's owner asked to verify key flows when built without repeating costly screenshot reviews. The session kept one-off scripts in its scratchpad. A `2026-11-14` restart deleted them, every evidence file the status cited, and a kept development token. The durable response is a committed flow test rerun by the gate, with status and evidence stored where a restart cannot delete them.
 
-## Record each phase's hours, review rounds, findings and added lines.
+## Record each stage's and phase's estimate beside what it actually took.
 
 - `2026-11-20`, an agent product (an editor extension, its relay and a phone client): none of these numbers existed until a review of build speed computed them from git, the build logs and the session transcripts. One stage's round count was first questioned at its ninth round.
+- `2026-12-20`, a desktop-and-phone agent product: a plan took a research note's 5 to 7 and 9 to 14 hours for two stages, which the builder finished in 44 and 94 minutes. The stages after the first kept their estimates until the owner asked. Its earlier decks showed builders at 0.07 to 0.6 of their estimates, recorded in about 20 initiative logs that a new plan did not open.
 
 ## Start a fresh builder session for each stage, never a new coordinator.
 
