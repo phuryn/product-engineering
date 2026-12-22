@@ -401,7 +401,7 @@ def main(argv: Optional[list[str]] = None):
     parser.add_argument("--out", required=True, type=Path)
     parser.add_argument("--agent", required=True, choices=("codex", "claude"))
     parser.add_argument("--model", required=True)
-    parser.add_argument("--effort", default="medium")
+    parser.add_argument("--effort", choices=("low", "medium", "high", "xhigh"), default="medium")
     parser.add_argument("--windows-sandbox", choices=("elevated", "unelevated"),
                         help="Codex's Windows sandbox, if the one in config.toml isn't found")
     args = parser.parse_args(argv)

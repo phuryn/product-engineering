@@ -73,6 +73,20 @@ class EffortCeilingTests(unittest.TestCase):
         self.assertIn("--resume synthetic", output)
         self.assertIn("--effort xhigh", output)
 
+    def test_max_in_the_environment_never_reaches_a_run(self):
+        for level, kept in (("max", None), ("high", "high")):
+            with self.subTest(level=level), \
+                    mock.patch.object(claude_agent, "run_claude", side_effect=SystemExit(0)) as run, \
+                    mock.patch.object(claude_agent, "read_state", return_value={}), \
+                    mock.patch.object(claude_agent, "find_claude_bin", return_value="claude.exe"), \
+                    mock.patch.object(claude_agent, "claude_version", return_value=(2, 1, 355)), \
+                    mock.patch.object(sys, "argv", ["claude_agent.py", "--mode", "build", "Hello"]), \
+                    mock.patch.dict(os.environ, {"CLAUDE_CODE_EFFORT_LEVEL": level}), \
+                    contextlib.redirect_stderr(io.StringIO()):
+                with self.assertRaises(SystemExit):
+                    claude_agent.main()
+                self.assertEqual(run.call_args.args[3].get("CLAUDE_CODE_EFFORT_LEVEL"), kept)
+
     def test_max_is_refused(self):
         with self.assertRaises(SystemExit) as failure:
             self.dry_run("--effort", "max")

@@ -126,6 +126,10 @@ MODES = {
 EFFORTS = ["low", "medium", "high", "xhigh"]
 
 
+def env_effort_is_max() -> bool:
+    return os.environ.get("CLAUDE_CODE_EFFORT_LEVEL", "").strip().lower() == "max"
+
+
 def die(msg: str, code: int = 1) -> None:
     sys.stderr.write(f"{TAG} {msg}\n")
     sys.exit(code)
@@ -492,7 +496,8 @@ def main() -> None:
                  f"  (too old: needs {'.'.join(map(str, MIN_VERSION))}+)"))
         print(f"state:   {state_file(work_dir)}")
         if os.environ.get("CLAUDE_CODE_EFFORT_LEVEL"):
-            print(f"note:    CLAUDE_CODE_EFFORT_LEVEL={os.environ['CLAUDE_CODE_EFFORT_LEVEL']} overrides --effort")
+            print(f"note:    CLAUDE_CODE_EFFORT_LEVEL={os.environ['CLAUDE_CODE_EFFORT_LEVEL']} "
+                  + ("is dropped: xhigh is the ceiling" if env_effort_is_max() else "overrides --effort"))
         return
     if version and version < MIN_VERSION:
         die(f"Claude Code {'.'.join(map(str, version))} is too old: the wrapper needs "
@@ -549,7 +554,8 @@ def main() -> None:
     env = dict(os.environ)
     if mode == "review":
         env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
-        env.pop("CLAUDE_CODE_EFFORT_LEVEL", None)  # it overrides --effort and would lower the round
+    if mode == "review" or env_effort_is_max():
+        env.pop("CLAUDE_CODE_EFFORT_LEVEL", None)  # it overrides --effort: a lower round, or one at max
     if env.get("CLAUDE_CODE_EFFORT_LEVEL"):
         sys.stderr.write(f"{TAG} warning: CLAUDE_CODE_EFFORT_LEVEL="
                          f"{os.environ['CLAUDE_CODE_EFFORT_LEVEL']} overrides --effort {effort}\n")

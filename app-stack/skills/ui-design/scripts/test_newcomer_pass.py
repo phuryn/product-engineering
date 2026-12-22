@@ -248,6 +248,13 @@ class NewcomerPassTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "terms file"):
             driver.run_pass(self.options(), "codex", self.fake_codex)
 
+    def test_max_effort_is_refused(self):
+        with redirect_stderr(io.StringIO()) as errors, self.assertRaises(SystemExit) as failure:
+            driver.main(["--agent", "claude", "--model", "m", "--effort", "max", "--journey", str(self.journey),
+                         "--persona", str(self.persona), "--terms", str(self.terms), "--out", str(self.out)])
+        self.assertEqual(failure.exception.code, 2)
+        self.assertIn("invalid choice: 'max'", errors.getvalue())
+
     def test_claude_resumes_with_current_tiles_only_and_read_tool(self):
         self.write_journey(2)
 
