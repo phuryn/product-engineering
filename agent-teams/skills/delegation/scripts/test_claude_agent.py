@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
-"""Check Windows shim arguments without starting Claude Code."""
+"""Check Windows shim arguments and the effort ceiling without starting Claude Code."""
 import contextlib
 import io
+import os
 import subprocess
+import sys
+import tempfile
 from types import SimpleNamespace
 import unittest
 from unittest import mock
@@ -43,6 +46,37 @@ class BatchShimTests(unittest.TestCase):
         schema = '{"type": "object"}'
         self.assertEqual(self.build("claude.exe", schema=schema)[-2:], ["--json-schema", schema])
         self.assertEqual(self.build("claude.cmd", model="sonnet")[-2:], ["--model", "sonnet"])
+
+
+class EffortCeilingTests(unittest.TestCase):
+    def dry_run(self, *arguments, saved=None):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(sys, "argv", ["claude_agent.py", "--cwd", folder, "--dry-run", *arguments, "Hello"]), \
+                mock.patch.object(claude_agent, "read_state", return_value=saved or {}), \
+                mock.patch.object(claude_agent, "find_claude_bin", return_value="claude.exe"), \
+                mock.patch.object(claude_agent, "claude_version", return_value=(2, 1, 355)), \
+                mock.patch.dict(os.environ), \
+                contextlib.redirect_stderr(io.StringIO()), \
+                contextlib.redirect_stdout(io.StringIO()) as output:
+            os.environ.pop("CLAUDE_CODE_EFFORT_LEVEL", None)
+            claude_agent.main()
+        return output.getvalue()
+
+    def test_every_mode_runs_at_xhigh_by_default(self):
+        for mode in claude_agent.MODES:
+            with self.subTest(mode=mode):
+                self.assertIn("--effort xhigh", self.dry_run("--mode", mode))
+
+    def test_a_session_saved_at_max_resumes_at_xhigh(self):
+        saved = {"session": "synthetic", "mode": "consult", "effort": "max"}
+        output = self.dry_run(saved=saved)
+        self.assertIn("--resume synthetic", output)
+        self.assertIn("--effort xhigh", output)
+
+    def test_max_is_refused(self):
+        with self.assertRaises(SystemExit) as failure:
+            self.dry_run("--effort", "max")
+        self.assertEqual(failure.exception.code, 2)
 
 
 if __name__ == "__main__":

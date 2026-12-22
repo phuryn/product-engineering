@@ -39,7 +39,7 @@ python <skill dir>/scripts/claude_agent.py --new --mode build --cwd <worktree> -
 python <skill dir>/scripts/claude_agent.py --mode review --cwd <repo> --read <review brief>
 ```
 
-**Run a partner on the strongest model the account offers.** `--model opus` tracks the newest Opus; `best` picks Fable where the account has it. The wrapper sends `xhigh` effort by default and `max` for a review. Without an explicit level, Opus, Sonnet and Haiku 5.5 run at `medium` (model configuration docs, read 2026-10-24).
+**Run a partner on the strongest model the account offers.** `--model opus` tracks the newest Opus; `best` picks Fable where the account has it. The wrapper sends `xhigh` effort by default, in every mode, and refuses `max` (`SKILL.md` § Model and effort). Without an explicit level, Opus, Sonnet and Haiku 5.5 run at `medium` (model configuration docs, read 2026-10-24).
 
 ## Follow-up turns
 
@@ -81,7 +81,7 @@ The answer came from a session that started with only your brief. You read its e
 |---|---|---|
 | `--mode` | `consult`; a resume keeps the session's last mode | `consult` / `build` / `review` (table below). Applied on every turn. |
 | `--model` | the CLI's | Alias or full id. Remembered and re-sent on every resume. |
-| `--effort` | `xhigh`; review `max` | `low` … `max`. Remembered and re-sent on every resume, which does not keep it. |
+| `--effort` | `xhigh` | `low` … `xhigh`. Remembered and re-sent on every resume, which does not keep it. |
 | `--cwd DIR` | current directory | Where the session works; sessions are scoped to it. |
 | `--add-dir DIR` | — | Extra directory the tools may reach; repeatable; re-sent on resume. |
 | `--budget USD` | none | `--max-budget-usd`: stops the run at that estimated spend. |

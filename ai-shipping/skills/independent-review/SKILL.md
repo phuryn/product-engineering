@@ -19,7 +19,7 @@ description: "Before 'ship it', a deploy or release, for 'an independent review'
 
 **A repository ranks its reviewers; it cannot rule out a review.** When a named reviewer cannot meet the isolation bar, open `references/reviewer-clis.md`.
 
-**Apply one bar to every reviewer, including a repository's named reviewer.** Require a fresh session that never saw the build, never a resume, fork or subagent of it: the reviewer must not inherit the builder's beliefs. Use read-only tools only, no MCP servers or connectors, memory off, and high effort or above. Switch off project and user instructions where the CLI allows. Name everything that cannot be switched off in the round's report.
+**Apply one bar to every reviewer, including a repository's named reviewer.** Require a fresh session that never saw the build, never a resume, fork or subagent of it: the reviewer must not inherit the builder's beliefs. Use read-only tools only, no MCP servers or connectors, memory off, and `high` or `xhigh` effort. Switch off project and user instructions where the CLI allows. Name everything that cannot be switched off in the round's report.
 
 A sandbox flag alone is insufficient. The wrapper prints what still loads. For each CLI's controls, observed limitations and manual setup, read `references/reviewer-clis.md`.
 

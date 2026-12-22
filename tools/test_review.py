@@ -52,6 +52,31 @@ class ReviewerSelectionTests(unittest.TestCase):
             self.assertIn("--reviewer grok", errors.getvalue())
 
 
+class EffortCeilingTests(unittest.TestCase):
+    def test_a_claude_round_takes_the_requested_effort_and_defaults_to_xhigh(self):
+        with tempfile.TemporaryDirectory() as folder:
+            brief = Path(folder) / "brief.md"
+            brief.write_text("Review the synthetic subject.", encoding="utf-8")
+            for extra, expected in (([], "xhigh"), (["--effort", "high"], "high")):
+                argv = [str(SCRIPT), "--reviewer", "claude", "--cwd", folder, "--brief", str(brief), "--dry-run", *extra]
+                with self.subTest(expected=expected), mock.patch.object(sys, "argv", argv), \
+                        mock.patch.object(review, "pick_reviewer", return_value=("claude", "claude-bin")), \
+                        mock.patch.object(review, "require_flags"), \
+                        mock.patch.object(review, "git_dir", return_value=Path(folder)), \
+                        contextlib.redirect_stderr(io.StringIO()), \
+                        contextlib.redirect_stdout(io.StringIO()) as output:
+                    review.main()
+                    self.assertIn(f"--effort {expected} ", output.getvalue())
+
+    def test_max_is_refused(self):
+        with mock.patch.object(sys, "argv", [str(SCRIPT), "--effort", "max", "--check"]), \
+                contextlib.redirect_stderr(io.StringIO()) as errors:
+            with self.assertRaises(SystemExit) as failure:
+                review.main()
+            self.assertEqual(failure.exception.code, 2)
+            self.assertIn("invalid choice: 'max'", errors.getvalue())
+
+
 class GrokIsolationTests(unittest.TestCase):
     def run_with_inspection(self, inspection, refused=None):
         with tempfile.TemporaryDirectory() as folder:

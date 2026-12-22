@@ -33,7 +33,7 @@ Flags:
     --mode MODE      consult / build / review (above)
     --model MODEL    alias (opus, sonnet, haiku, fable, best) or full id. Default: the
                      CLI's. Remembered for the session and re-sent on every resume.
-    --effort LEVEL   low / medium / high / xhigh / max. Default xhigh (review: max).
+    --effort LEVEL   low / medium / high / xhigh. Default xhigh, which is the ceiling.
                      Remembered and re-sent on every resume: a resume does NOT keep the
                      effort (2026-10-24: a session started at low resumed at medium).
     --cwd DIR        directory the session works in (default: current). Sessions are
@@ -119,10 +119,11 @@ MODES = {
         "tools": "Read,Grep,Glob",
         "restricted": True,
         "persist": False,
-        "effort": "max",
+        "effort": "xhigh",
     },
 }
-EFFORTS = ["low", "medium", "high", "xhigh", "max"]
+# No max: several times the cost of xhigh for a small gain (SKILL.md, Model and effort).
+EFFORTS = ["low", "medium", "high", "xhigh"]
 
 
 def die(msg: str, code: int = 1) -> None:
@@ -434,7 +435,7 @@ def main() -> None:
     p.add_argument("--read", metavar="FILE", help="Read the message from FILE (- for stdin)")
     p.add_argument("--mode", choices=list(MODES), help="consult (default) / build / review")
     p.add_argument("--model", metavar="MODEL", help="Model alias or id (default: the CLI's)")
-    p.add_argument("--effort", choices=EFFORTS, help="Effort (default xhigh; review: max)")
+    p.add_argument("--effort", choices=EFFORTS, help="Effort (default and ceiling: xhigh)")
     p.add_argument("--cwd", metavar="DIR", help="Working directory (default: current)")
     p.add_argument("--add-dir", metavar="DIR", action="append", default=None,
                    help="Extra directory the tools may reach (repeatable)")
@@ -539,7 +540,8 @@ def main() -> None:
     same = bool(resume_id) and state.get("session") == resume_id
     mode = args.mode or (state.get("mode") if same else None) or "consult"
     model = args.model or (state.get("model") if same else None)
-    effort = args.effort or (state.get("effort") if same else None) or MODES[mode]["effort"]
+    saved = state.get("effort") if same else None
+    effort = args.effort or (saved if saved in EFFORTS else None) or MODES[mode]["effort"]
     dirs = add_dirs if add_dirs is not None else ((state.get("add_dirs") or []) if same else [])
     if same and args.mode and state.get("mode") and args.mode != state.get("mode"):
         sys.stderr.write(f"{TAG} note: the session last ran as {state['mode']}; this turn runs as {mode}\n")

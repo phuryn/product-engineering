@@ -325,6 +325,10 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-11-14`, observed on CLI 1.5.8, macOS: headless commands and writes ran unasked, and a refused permission ended the turn with exit 0.
 
+## Stop at `xhigh`: no agent runs on `max`.
+
+- `2026-12-22`, the owner's decision, on the author's public bug-fixing benchmark (105 bugs, means of three runs). Opus 5.6 fixed 64.3 on `max` for $216.14 in 439 minutes, and 58 on `xhigh` for $34.95 in 48. Fable 5.2 fixed 58 for $139.65 against 49 for $61.01; Sonnet 5.6, 49 for $37.41 against 44 for $16.75. Until then both wrappers sent `max` on every Claude review.
+
 ## Check the effort each spawn actually used.
 
 - `2026-08-22`, measured: Agent-tool spawns inherited parent effort at every tier.

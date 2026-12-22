@@ -98,6 +98,7 @@ Before selecting a phase builder, use `references/brief-template.md` to check de
 - **Use the top tier adversarially.** For example, ask "refute this audit" to test your own conclusions against the reviewer's reasoning.
 - **Consult up.** A cheaper parent running a plan spawns one top-tier child for the judgement-heavy step. Pack its brief with the full context, the why and the specific decision, then treat its answer as the ruling on that step.
 - **Pull down, decide up.** For data work, the child pulls and reduces to a table; the parent decides what it means.
+- **Stop at `xhigh`: no agent runs on `max`.** On the author's bug-fixing benchmark, `max` cost Claude models two to six times as much as `xhigh` and fixed 11 to 18% more bugs. The wrappers refuse `max`; a spawned agent inherits your effort, so set its level when yours is higher.
 - **Check the effort each spawn actually used.** Each subagent transcript records it: `grep -o '"effort":"[a-z]*"' <transcript> | sort | uniq -c`. Agent-tool spawns inherit parent effort at every tier. Claude Code 2.1.310 adds an Agent-tool `effort` field. Workflow agent options and agent-definition frontmatter can also set it.
 - **A child that finds the task needs more reasoning than its tier gives returns to the parent.** The parent reruns that step a tier up, rather than letting the child burn tokens.
 

@@ -657,8 +657,8 @@ def compose_prompt(cwd: Path, brief: Path, subject: Path | None, lines: int = 0)
 def build_claude_command(claude_bin: str, args: argparse.Namespace, brief: Path) -> list[str]:
     # The prompt goes on stdin (never inline, as for Grok). The subject file sits
     # in the git directory, which for a worktree is outside the checkout: --add-dir
-    # lets the read-only tools reach it. Highest effort, as for Grok.
-    cmd = [claude_bin, *CLAUDE_REVIEW_FLAGS, "--add-dir", str(brief.parent), "--effort", "max"]
+    # lets the read-only tools reach it.
+    cmd = [claude_bin, *CLAUDE_REVIEW_FLAGS, "--add-dir", str(brief.parent), "--effort", args.effort]
     if args.model:
         cmd += ["--model", args.model]
     return cmd
@@ -1014,7 +1014,7 @@ def main() -> None:
         metavar="LEVEL",
         choices=["low", "medium", "high", "xhigh"],
         default="xhigh",
-        help="Grok/Codex reasoning effort (default: xhigh); Claude Code always uses max",
+        help="Reasoning effort, for every reviewer (default and ceiling: xhigh)",
     )
     parser.add_argument("--max-turns", type=int, default=60, metavar="N",
                         help="Grok turn cap (default: 60); Codex has no turn cap, so this does not apply")

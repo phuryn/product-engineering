@@ -79,7 +79,7 @@ Run authority reconciliation: a requested value still drives state where the aut
 
 #### Run the independent review
 
-**Use a fresh, read-only reviewer that can prove it read the subject.** Every reviewer, a named one included, is a new session, never a resume, fork or subagent of the build. It gets read-only tools, no MCP servers or connectors, memory off and high effort or above; a sandbox flag alone does not make tools read-only. Prefer the repository's qualifying named reviewer or recorded fallback, then use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when no other family can. Use the carried wrapper for a supported CLI:
+**Use a fresh, read-only reviewer that can prove it read the subject.** Every reviewer, a named one included, is a new session, never a resume, fork or subagent of the build. It gets read-only tools, no MCP servers or connectors, memory off and `high` or `xhigh` effort; a sandbox flag alone does not make tools read-only. Prefer the repository's qualifying named reviewer or recorded fallback, then use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when no other family can. Use the carried wrapper for a supported CLI:
 
 ```
 python <skill dir>/scripts/review.py --brief <scratch>/brief.md --cwd <repo> --subject <range> --out <scratch>/round-N.md --model <review model> < /dev/null
@@ -114,7 +114,7 @@ Name the docs step 1 wrote, for reading as claims about code, not as the change.
 
 When reviewing released code, say it is already live: findings in it are PRE-EXISTING. Findings in step 2's agent-instruction edits are INTRODUCED and block like any other. Before any release, say nothing is live yet, so every code finding is INTRODUCED.
 
-**Use `--subject-only` when none of the supported CLIs is available.** Give the resulting prompt to a fresh, separate process in the checkout under review. Use read-only tools and high effort or above, with memory, MCP servers and connectors off. Switch off project and personal instructions where the CLI allows. A resumed session, fork or builder subagent cannot serve. If no fresh session can start, stop and hand the owner the prompt path. Delete the prompt and subject files when the round ends.
+**Use `--subject-only` when none of the supported CLIs is available.** Give the resulting prompt to a fresh, separate process in the checkout under review. Use read-only tools and `high` or `xhigh` effort, with memory, MCP servers and connectors off. Switch off project and personal instructions where the CLI allows. A resumed session, fork or builder subagent cannot serve. If no fresh session can start, stop and hand the owner the prompt path. Delete the prompt and subject files when the round ends.
 
 **Give every reviewer the brief and subject without priming it.** Keep earlier findings, checklists and design arguments out of the round.
 

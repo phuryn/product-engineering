@@ -423,6 +423,18 @@ class IntegrationTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(self.records(models=True)[-1]["brief_contents"], "stdin message")
 
+    def test_effort_stops_at_xhigh_on_new_and_saved_sessions(self):
+        result = self.invoke("--effort", "max", "Hello")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("invalid choice: 'max'", result.stderr)
+        self.assertEqual(self.invoke("--mode", "build", "--effort", "xhigh", "Build").returncode, 0)
+        state = json.loads(self.state.read_text())
+        state["effort"] = "max"
+        self.state.write_text(json.dumps(state))
+        self.assertEqual(self.invoke("Continue").returncode, 0)
+        argv = self.records(models=True)[-1]["argv"]
+        self.assertEqual(argv[argv.index("--effort") + 1], "xhigh")
+
     def test_mode_flags_and_resume_settings(self):
         extra = self.root / "extra files"
         extra.mkdir()

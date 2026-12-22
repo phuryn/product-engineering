@@ -60,13 +60,13 @@ Approval does not publish. Open the approved version and **Publish plugin** on t
 
 ## After publication
 
-**The server's tool metadata is now a versioned contract**, and OpenAI keeps checking it: it "scans your hosted MCP server daily", and **Rescan** (MCPs → Issues) runs one right after a deploy.
+**The server's tool metadata is now a versioned contract**, and OpenAI keeps checking it: it "scans your hosted MCP server daily", and **Rescan** (MCPs → Issues) runs one right after a deploy. Rescan only saves the wait: two new tools were live about two hours after a deploy with no Rescan, before the package that describes them was submitted (observed `2026-12-20`).
 
 | Change | What to do | When users see it |
 |---|---|---|
 | a tool deleted | deploy | as soon as a scan sees it gone |
-| a tool added | deploy, rescan | after it passes automated checks; unavailable until then |
-| a tool's description, schema or annotations changed | deploy, rescan | after it passes; **the old definition stays live meanwhile**, tool by tool |
+| a tool added | deploy | after it passes automated checks; unavailable until then |
+| a tool's description, schema or annotations changed | deploy | after it passes; **the old definition stays live meanwhile**, tool by tool |
 | `securitySchemes`, a tool's `_meta`, UI resource metadata or CSP | deploy | after the definition passes continuous review |
 | the server's `instructions` | deploy | after the affected tools' checks pass |
 | results only, or business data, with the contract unchanged | deploy | immediately |

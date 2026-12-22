@@ -990,7 +990,7 @@ def parser():
     p.add_argument("--read", metavar="FILE", help="Prompt file, or - for stdin")
     p.add_argument("--mode", choices=("consult", "build", "review"))
     p.add_argument("--model")
-    p.add_argument("--effort", choices=("low", "medium", "high", "xhigh", "max"))
+    p.add_argument("--effort", choices=("low", "medium", "high", "xhigh"))
     p.add_argument("--cwd", default=".")
     p.add_argument("--add-dir", action="append", default=None)
     p.add_argument("--attach", action="append", default=[], metavar="FILE", help="Copy a named input into the prepared handoff folder (repeatable)")
@@ -1316,6 +1316,7 @@ def run_main(args):
         raise Failure("--rev is available only in review")
     model = args.model or (state.get("model") if same else None)
     effort = args.effort or (state.get("effort") if same else None)
+    effort = "xhigh" if effort == "max" else effort  # saved before the ceiling was xhigh
     dirs = resolved_dirs(args.add_dir if args.add_dir is not None else (state.get("add_dirs", []) if same else []))
     if same and args.mode and state.get("mode") != args.mode:
         warning("resumed conversation changes mode from " + state["mode"] + " to " + mode + "; previous context remains")
