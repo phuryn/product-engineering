@@ -77,7 +77,7 @@ Exit codes:
     2  FAILED ROUND: short report; Codex had no successful command, ran an
        outside MCP tool, searched the web, changed a file, or returned missing
        events, no agent_message, or a failed turn despite exit 0; Claude Code
-       refused the request or sent no result
+       refused the request, ended with an error or sent no result
     3  the reviewer answered that its account is out of usage: the round did
        not run; the message gives the next installed reviewer or --subject-only
     N  the reviewer's own non-zero exit, passed through
@@ -122,7 +122,7 @@ DEFAULT_MIN_CHARS = 800
 OUT_OF_USAGE = re.compile(
     r"usage balance (?:is )?exhausted|insufficient (?:credits?|balance|funds)|credit balance is too low"
     r"|exceeded your (?:current )?quota|\b402\b[^\n]{0,40}(?:payment required|balance|credits?|quota)"
-    r"|you['’]ve hit your (?:usage )?limit\b",
+    r"|you['’]ve hit your (?:[\w-]+ )?limit\b",
     re.IGNORECASE,
 )
 
@@ -695,10 +695,15 @@ def read_claude_events(raw: str) -> tuple[str, list[str], str]:
     if models:
         notes.insert(0, "answered by " + ", then ".join(models))
     if result is None:
-        return raw, notes, "" if not raw.strip() else "Claude Code sent no result event"
-    refused = refused or result.get("stop_reason") == "refusal"
+        # Never hand back the events: they hold every file the reviewer read.
+        return "", notes, "Claude Code sent no result, so there is no report"
     report = result.get("result") or "; ".join(str(e) for e in result.get("errors") or [])
-    return report, notes, "Claude Code refused the request, so the round did not finish" if refused else ""
+    subtype = result.get("subtype")
+    if refused or result.get("stop_reason") == "refusal":
+        return report, notes, "Claude Code refused the request, so the round did not finish"
+    if result.get("is_error") or subtype != "success":
+        return report, notes, f"Claude Code ended with an error ({subtype or 'no subtype'}), so the text is no report"
+    return report, notes, ""
 
 
 def windows_sandbox_mode(override: str | None = None) -> str:
@@ -1288,6 +1293,8 @@ def main() -> None:
         sys.stderr.write(f"[review.py] {reviewer} exited {proc.returncode} after {elapsed:.0f}s\n")
         if stderr:
             sys.stderr.write(stderr)
+        if problem:
+            sys.stderr.write(f"[review.py] {problem}\n")
         sys.stdout.write(out)
         out_of_usage(reviewer, out, usage_text)
         sys.exit(proc.returncode)
@@ -1301,6 +1308,7 @@ def main() -> None:
         summary += f", written to {args.out}"
 
     if problem:
+        out_of_usage(reviewer, out, usage_text)
         sys.stderr.write(f"{summary}\n[review.py] FAILED ROUND: {problem}.\n")
         sys.exit(2)
 

@@ -81,11 +81,11 @@ class ClaudeEventTests(unittest.TestCase):
     ANSWER = {"type": "assistant", "message": {"model": "model-a", "content": []}}
     RESULT = {"type": "result", "subtype": "success", "stop_reason": "end_turn", "result": "A long report. " * 80}
 
-    def round(self, *events, exit_code=0):
+    def round(self, *events, exit_code=0, extra=()):
         with tempfile.TemporaryDirectory() as folder:
             brief, out = Path(folder) / "brief.md", Path(folder) / "report.md"
             brief.write_text("Review the synthetic subject.", encoding="utf-8")
-            argv = [str(SCRIPT), "--reviewer", "claude", "--cwd", folder, "--brief", str(brief), "--out", str(out)]
+            argv = [str(SCRIPT), "--reviewer", "claude", "--cwd", folder, "--brief", str(brief), "--out", str(out), *extra]
             top = subprocess.CompletedProcess(["git"], 0, stdout="", stderr="")
             answer = subprocess.CompletedProcess(["claude-bin"], exit_code,
                                                  stdout="\n".join(json.dumps(e) for e in events), stderr="")
@@ -128,13 +128,32 @@ class ClaudeEventTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertIn("FAILED ROUND", errors)
 
+    def test_a_round_without_a_result_never_shows_what_the_reviewer_read(self):
+        read = {"type": "user", "message": {"content": "SYNTHETIC-SECRET " * 100}}
+        for events, exit_code, want in (((self.ANSWER, read), 0, 2), ((self.ANSWER, read), 1, 1), ((), 0, 2)):
+            with self.subTest(events=len(events), exit_code=exit_code):
+                code, output, errors, saved = self.round(*events, exit_code=exit_code, extra=("--allow-short",))
+                self.assertEqual(code, want)
+                self.assertNotIn("SYNTHETIC-SECRET", output + errors + saved)
+                self.assertIn("sent no result", errors)
+
+    def test_an_error_result_fails_however_long_its_text(self):
+        for result in ({**self.RESULT, "is_error": True},
+                       {"type": "result", "subtype": "error_during_execution", "errors": ["detail " * 300]}):
+            with self.subTest(subtype=result["subtype"]):
+                code, _, errors, _ = self.round(self.ANSWER, result, extra=("--allow-short",))
+                self.assertEqual(code, 2)
+                self.assertIn("FAILED ROUND", errors)
+
     def test_out_of_usage_still_reads_the_result_text(self):
-        with mock.patch.object(review, "find_codex_bin", return_value=None), \
-                mock.patch.object(review, "find_grok_bin", return_value=None):
-            code, _, errors, _ = self.round({"type": "result", "subtype": "success", "is_error": True,
-                                             "result": "You've hit your limit"}, exit_code=1)
-        self.assertEqual(code, 3)
-        self.assertIn("out of usage", errors)
+        for exit_code in (0, 1):
+            with self.subTest(exit_code=exit_code), \
+                    mock.patch.object(review, "find_codex_bin", return_value=None), \
+                    mock.patch.object(review, "find_grok_bin", return_value=None):
+                code, _, errors, _ = self.round({"type": "result", "subtype": "success", "is_error": True, "result":
+                                                 "You've hit your session limit · resets 3:45pm"}, exit_code=exit_code)
+                self.assertEqual(code, 3)
+                self.assertIn("out of usage", errors)
 
 
 class GrokIsolationTests(unittest.TestCase):

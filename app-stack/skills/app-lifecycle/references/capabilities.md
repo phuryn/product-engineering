@@ -37,6 +37,7 @@ Default stages reach the first release. The rest is proposed, not pasted. Prereq
 | Error tracking | the first real users, or the first 500 nobody saw |
 | Production branch + release procedure | the first release to a real audience |
 | Hosted CI gate | at go-live, or when a second person pushes to the product branch — as its own change |
+| A store app (Google Play, the App Store) | people use the product on their phones and need what a browser can't give |
 | Transactional email | a flow must reach someone outside the session |
 | Deletion webhooks + personal data | before the first paying customer, or the first deletion request |
 | Retention / purge job | the first promise about retention on a legal page |
@@ -176,4 +177,4 @@ A proxy-side web application firewall and a secret-header origin check: a transf
 An automated judge of the product's outputs, checked against people's verdicts. Its day-one part costs almost nothing: store each human verdict on a real output from the first one, because it cannot be recovered later, and the judge's verdict beside it once a judge exists.
 - **When:** enough human labels on real outputs to measure agreement, and a decision rests on the judge; track agreement over time from the judge's second version. Before real use there are few labels, and validating on sample data measures the sample (owner, `2026-11-19`, on a new product that validated every judge first: "did we really need validated evaluators at this point?").
 - **Owner:** label real outputs, or name who does.
-- **How:** read real failures first, write a judge for a failure that keeps occurring, and validate it when something rests on it.
+- **How:** read real failures first, write a judge for a failure that keeps occurring, and validate it when something rests on it. Report its score in words: the share of bad outputs it caught, and the share of good ones it passed. A judge that passes everything scores 0% and 100%. Count the bad examples before trusting the first number, since a handful proves little. (`2026-12-22`, an evals product.)
