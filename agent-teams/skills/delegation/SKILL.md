@@ -75,7 +75,7 @@ For a contract shared by sessions in separate repositories, apply the `release-g
 
 **Keep iterating while a critique, disputed choice or option remains untested.** If the draft misses the owner's stated goal, or you want to present two reasonable versions, argue through the trade-off first. You have converged when you would defend the result against your own critique, neither peer finds a new angle and the remaining differences concern taste.
 
-**Converge before surfacing.** Bring the owner one result. If a real deadlock remains after iteration, state the disagreement plainly. Ask when intent would change the work or when only the owner knows a fact or constraint that would reshape it. The owner decides intent and taste.
+**Converge before surfacing.** Bring the owner one result. If a real deadlock remains after iteration, state the disagreement plainly. Ask when intent would change the work or when only the owner knows a fact or constraint that would reshape it. The owner decides intent and taste. Models agreeing on a look or a wording is not evidence for it, so show a cheap draft early.
 
 ## Choosing the delegate
 
@@ -99,6 +99,7 @@ Before selecting a phase builder, use `references/brief-template.md` to check de
 - **Consult up.** A cheaper parent running a plan spawns one top-tier child for the judgement-heavy step. Pack its brief with the full context, the why and the specific decision, then treat its answer as the ruling on that step.
 - **Pull down, decide up.** For data work, the child pulls and reduces to a table; the parent decides what it means.
 - **Stop at `xhigh`: no agent runs on `max`.** On the author's bug-fixing benchmark, `max` cost Claude models two to six times as much as `xhigh` and fixed 11 to 18% more bugs. The wrappers refuse `max`; a spawned agent inherits your effort, so set its level when yours is higher.
+- **Before raising a cheaper model's effort, price the stronger model at low.** On that benchmark Opus at `low` cost about as much as Sonnet at `xhigh` and fixed more bugs.
 - **Check the effort each spawn actually used.** Each subagent transcript records it: `grep -o '"effort":"[a-z]*"' <transcript> | sort | uniq -c`. Agent-tool spawns inherit parent effort at every tier. Claude Code 2.1.310 adds an Agent-tool `effort` field. Workflow agent options and agent-definition frontmatter can also set it.
 - **A child that finds the task needs more reasoning than its tier gives returns to the parent.** The parent reruns that step a tier up, rather than letting the child burn tokens.
 
@@ -109,7 +110,7 @@ Before selecting a phase builder, use `references/brief-template.md` to check de
 - **Worktrees carry their own dependencies.** Never remove a worktree whose `node_modules` links to another checkout; removal deletes through the link on Git for Windows before 2.54.0. Apply `independent-review` for the recipe.
 - **Parallel stages merge through an integration branch.** Give each stage its own branch and worktree. The coordinator reads each diff and runs touched and new tests after merging. The phase series reviews the integrated result before its deploying push; no clean round per stage is required. Two passing branches can fail together when one changes a fixture's required fields. Resolve shared-ledger conflicts by keeping both sides' entries: backlog, decision log, test doc, architecture doc and plan. Concurrent briefs reserve shared sequence numbers, including each migration number and timestamp floor. They state which migrations are applied and which are only written.
 - **Every merge checks the new migrations' timestamps against the ledger.** Run `migration list` on the database that will receive them, since a reserved floor cannot prevent collisions with migrations applied meanwhile.
-- **Parallel sessions share more than a tree.** Give concurrent sessions separate accounts or run them sequentially. They share test accounts, the development database and workers against it, so scope background workers to named accounts.
+- **Parallel sessions share more than a tree.** Give concurrent sessions separate accounts or run them sequentially. They share test accounts, the development database and workers against it, so scope background workers to named accounts. On one machine they also share its CPU, its ports and any test lock: each lane runs the tests it touched, and one full gate runs after the merge.
 - **The binding constraint is usually review, not build.** Keep review rounds sequential within a branch. Each round needs a stable account of changes since the last. Findings arrive only when a round runs, and fix commits produce the worst defects. Parallel building cannot shorten that chain.
 
 ## While it runs
@@ -117,7 +118,7 @@ Before selecting a phase builder, use `references/brief-template.md` to check de
 - **Don't edit a tree a delegate is building in.** Wait or use another worktree.
 - **Never `git checkout -- <file>` (or `git restore`) on a tree carrying uncommitted work.** Either destroys everything uncommitted in the file, a delegate's whole build included. Undo a probe by re-editing the exact change back, or use `git stash push -- <file>` around it. Commit a build before deliberately breaking it to verify a test.
 - **Long runs go detached, with a completion marker.** Watch the marker for completion. Shell-tool timeouts kill their process trees. Keep state in files that survive your context window; apply `flight-deck`.
-- **When a build runs late, measure where the time went before changing the model.** Split elapsed time into model time, gate runs, review rounds and waiting on a person. Read logs and timestamps rather than trusting an impression.
+- **When a build runs late, measure where the time went before changing the model.** Split elapsed time into model time, gate runs, review rounds and waiting on a person. Read logs and timestamps rather than trusting an impression. Judge whether a run is stuck by its latest tool calls, not by the clock.
 
 ## When it comes back
 

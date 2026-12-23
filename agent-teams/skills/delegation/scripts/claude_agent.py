@@ -554,6 +554,8 @@ def main() -> None:
     env = dict(os.environ)
     if mode == "review":
         env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
+    if mode != "review" and env_effort_is_max():
+        sys.stderr.write(f"{TAG} note: CLAUDE_CODE_EFFORT_LEVEL=max is dropped: xhigh is the ceiling\n")
     if mode == "review" or env_effort_is_max():
         env.pop("CLAUDE_CODE_EFFORT_LEVEL", None)  # it overrides --effort: a lower round, or one at max
     if env.get("CLAUDE_CODE_EFFORT_LEVEL"):

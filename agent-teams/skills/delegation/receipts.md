@@ -329,6 +329,10 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-12-22`, the owner's decision, on the author's public bug-fixing benchmark (105 bugs, means of three runs). Opus 5.6 fixed 64.3 on `max` for $216.14 in 439 minutes, and 58 on `xhigh` for $34.95 in 48. Fable 5.2 fixed 58 for $139.65 against 49 for $61.01; Sonnet 5.6, 49 for $37.41 against 44 for $16.75. Until then both wrappers sent `max` on every Claude review.
 
+## Before raising a cheaper model's effort, price the stronger model at low.
+
+- `2026-12-22`, on the same benchmark, means of three runs: Opus 5.6 on `low` fixed 51.3 bugs for $17.95; Sonnet 5.6 on `xhigh` fixed 44 for $16.75. Opus's `low`, `medium` and `high` scored within two points of each other, and Sonnet's `xhigh` scored 44 against 43.7 on `high`.
+
 ## Check the effort each spawn actually used.
 
 - `2026-08-22`, measured: Agent-tool spawns inherited parent effort at every tier.

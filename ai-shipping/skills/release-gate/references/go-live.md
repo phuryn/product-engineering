@@ -57,7 +57,7 @@ A test fails while anything sold or promised as live is unbuilt. It runs **outsi
 ## Guards and hosted CI
 
 - **Never ship a new fail-closed guard in the same change as the product it guards.** A check that has never passed is indistinguishable from a broken build, and the host may silently keep serving the previous deploy. Land the product, confirm it, then wire the guard as its own change. (`2026-09-16`, an exact-commit CI guard needed six secrets that did not exist.)
-- **The build is deliberately not gated on hosted CI.** The local gate plus a human **go** is the whole gate. Propose hosted CI at go-live, or when a second person starts pushing to the product branch: it runs what the gate runs except the authenticated mile (`test-harness`), and it is wired as its own change after its secrets exist, never bundled with a product release. (`2026-09-16`, the tested CI guard and workflow remained unwired and had never run.)
+- **The build is deliberately not gated on hosted CI.** The local gate plus a human **go** is the whole gate. Propose hosted CI at go-live, or when a second person starts pushing to the product branch: it runs what the gate runs except the authenticated mile (`test-harness`), and it is wired as its own change after its secrets exist, never bundled with a product release. **Where hosted CI runs, read its result after every push to the main branch.** Red goes unnoticed for as long as nobody looks, and a failure only the slower machine shows is a real race. (`2026-09-16`, the tested CI guard and workflow remained unwired and had never run.)
 
 ## Rollback
 

@@ -233,7 +233,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 
 - **2026-12-14 · deferred.**
 - **Request:** a rule that a product's shared header, phone menu and footer declare which links an Android or iOS store shell loading the same web pages may show, so every purchase surface, Pricing included, is hidden there, with a browser test.
-- **Reason:** one product ships store shells. A store's review rejects a build over it loudly, not silently, and the stores' rules on linking out to web purchases have shifted by region in the past two years, so a rule written now would date fast. The product keeps its own rule and test.
+- **Reason:** one product ships store shells. A store's review rejects a build over it loudly, not silently, and the stores' rules on linking out to web purchases have shifted by region in the past two years, so a rule written now would date fast. The product keeps its own rule and test. Since `2026-12-23`, `release-gate`'s `store-app.md` says what each store allows and where to look; a rule for the shared header and its test stays with the product.
 - **Evidence:** that product's footer hides purchase links in its shells with a class today; its header, phone menu and member footer have no rule yet.
 - **Reopen when:** a second product ships a store shell, or a store rejects or removes a build over a purchase link.
 - **Decided by:** the maintaining agent.
@@ -245,13 +245,4 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Reason:** the scripted pass asks which control the reader would press next on each screen. The scorer now flags each choice that differs from the journey, so wrong turns show up without a live browser. The capture step now enters what a user would type.
 - **Evidence:** in that product's run, all 20 scripted turns matched the reader's own next choice. The only confusion blamed on scripting came from notes left empty for the study.
 - **Reopen when:** a live browser run finds a problem the scripted pass missed.
-- **Decided by:** the maintaining agent.
-
-## Publishing a store app: Google Play and a WebView shell
-
-- **2026-12-19 · deferred.**
-- **Request:** from the product behind § Purchase links hidden inside app-store shells, after it published its Android app on Google Play. Lessons on the Play developer account, the console's setup order, its forms and policies, a Capacitor WebView shell, and which steps an agent may take. Its Clerk reviewer-account lesson was taken into `mcp-server`.
-- **Reason:** no skill covers store publishing, and one product's experience does not warrant a new one. Store rules shift by region and year, so lines written now would date fast.
-- **Evidence:** that product's own record, with Google's help pages read on 19 December. The costly items were real. A personal account created since November 2023 must run a 14-day closed test with 12 testers before production; the same app skipped it once the account became an organization. The shell's bridge let any allowed origin read HttpOnly cookies. Losing the upload key blocks updates until Google resets it.
-- **Reopen when:** a second product ships a store app.
 - **Decided by:** the maintaining agent.

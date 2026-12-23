@@ -64,7 +64,7 @@ Approval does not publish. Open the approved version and **Publish plugin** on t
 
 | Change | What to do | When users see it |
 |---|---|---|
-| a tool deleted | deploy | as soon as a scan sees it gone |
+| a tool deleted | deploy, then a new ZIP whose skill no longer names it | as soon as a scan sees it gone |
 | a tool added | deploy, then a new ZIP whose skill names it (`chatgpt-package.md` § Pinning the ZIP to the package) | after it passes automated checks, before the ZIP's review; unavailable until then |
 | a tool's description, schema or annotations changed | deploy | after it passes; **the old definition stays live meanwhile**, tool by tool |
 | `securitySchemes`, a tool's `_meta`, UI resource metadata or CSP | deploy | after the definition passes continuous review |

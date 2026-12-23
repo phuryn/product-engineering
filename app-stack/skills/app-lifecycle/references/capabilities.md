@@ -100,6 +100,12 @@ User help inside the product, one guide per job a member does, named by the task
 
   (`2026-09-22`, a live Q&A product wrote its first guide because a meeting app's directory listing had to point at one. By `2026-12-08` it had eleven, each pinned to the code this way. An audit that day found guide tests reading the migration each guide was written against, so a later migration redefining the function had gone unnoticed.)
 
+### A store app
+The web product in Google Play or the App Store, as a native shell that loads it.
+- **When:** people use the product on their phones and need what a browser can't give: background work, push, or being found in a store.
+- **Owner:** the developer account and its type, identity documents, payments, terms, sending for review and publishing.
+- **How:** the `release-gate` skill (`references/store-app.md`). Read it before opening the account: an organization's number can take up to 30 days.
+
 ### Transactional email
 App-owned delivery with durable receipts and idempotent retries.
 - **When:** a flow must reach someone outside the session.

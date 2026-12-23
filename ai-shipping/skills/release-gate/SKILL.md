@@ -1,6 +1,6 @@
 ---
 name: release-gate
-description: "Before 'push it', 'ship it', a deploy, release or go-live, or calling a stage done: the gate, the owner's preview, go/no-go, promote, prove it serves, roll back."
+description: "Before 'push it', 'ship it', a deploy, release or go-live, 'put it on Google Play', or calling a stage done: the gate, the owner's preview, go/no-go, promote, prove it serves, roll back."
 ---
 
 # Release gate — how a change ships
@@ -126,6 +126,7 @@ Commands and the record are in `references/checklist.md § 4`.
   When running or writing a release script, open `references/runbook.md` § One list, run with a log.
 - For a client with a backend, or a shared contract across repositories, open `references/runbook.md` § C.
 - For release artifacts or a store listing, open `references/runbook.md` § D.
+- **Settle an app store's rules before building the store app.** The account type, a required feature or the reviewer's account can each cost days. To put a web app in Google Play or the App Store, open `references/store-app.md`.
 - **Nothing unreleased is described in the present tense.** Describe it as future work.
 - Before closing an issue whose fix ships through a store, open `references/runbook.md` § E.
 - For a public ref, generated listing or contribution going out in the release, open `references/runbook.md`.

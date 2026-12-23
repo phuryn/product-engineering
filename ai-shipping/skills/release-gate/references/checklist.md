@@ -101,7 +101,7 @@ In this order. The principles are in `SKILL.md § Verify`; this is the procedure
 
 ### Tag and record
 
-- **Tag `<phase>-<date>` after the checks, never before.**
+- **Tag `<phase>-<date>` after the checks, never before.** A commit after the gate that only adds records needs no new gate when it changes no code and the tests that read those docs pass. Tag the gated commit, and build anything you publish from the tag.
 - **The coverage map** records the gate run, the review rounds and these checks: the smoke output, the code-and-schema probe with the route it used, the status it returned and the error code in its body, each runtime read current or deployed, and the share cards read from the raw response (`test-harness`, `references/coverage-map.md`).
 - **The plan** gets the new status — the one place status is written. The previous release's narrative moves out of it into the release history, and finished stage briefs move into the history too (`agent-instructions` says why the status must not grow).
 - **The environments doc's log** records only the environment events the release caused — a migration applied to production, a rotation, each runtime deployed outside the push with the commit it was built from — never the release itself.
