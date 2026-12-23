@@ -33,7 +33,6 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Read Clarity through Microsoft's own local MCP server.
 
 - `2026-10-29`, read for `@microsoft/clarity-mcp-server` 2.0.1: it reads the token from `CLARITY_API_TOKEN`.
-- `2026-12-23`, observed with a dummy variable in Claude Code 2.1.357: the single-quoted form stored the variable's name, and Claude Code warned when the variable was missing. Until then this rule passed the token as an argument and left it in the configuration.
 
 ## Check organic visits against Search Console before quoting them.
 
