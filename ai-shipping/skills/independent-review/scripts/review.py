@@ -122,7 +122,7 @@ DEFAULT_MIN_CHARS = 800
 OUT_OF_USAGE = re.compile(
     r"usage balance (?:is )?exhausted|insufficient (?:credits?|balance|funds)|credit balance is too low"
     r"|exceeded your (?:current )?quota|\b402\b[^\n]{0,40}(?:payment required|balance|credits?|quota)"
-    r"|you['’]ve hit your (?:[\w-]+ )?limit\b",
+    r"|you['’]ve hit your (?:(?:usage|session|weekly|opus|sonnet|fable) )?limit\b",
     re.IGNORECASE,
 )
 
@@ -671,7 +671,7 @@ def read_claude_events(raw: str) -> tuple[str, list[str], str]:
     A request its safeguards flag is refused, or retried on another model that then finishes the
     session (Claude Code's model configuration docs, read 2026-12-22). Plain text output shows neither.
     """
-    result, models, notes, refused = None, [], [], False
+    result, models, notes, refused, error_text = None, [], [], False, ""
     for line in raw.splitlines():
         try:
             event = json.loads(line)
@@ -684,6 +684,10 @@ def read_claude_events(raw: str) -> tuple[str, list[str], str]:
             model = (event.get("message") or {}).get("model")
             if model and model != "<synthetic>" and model not in models:
                 models.append(model)
+            if event.get("error"):  # Claude Code's own message about a failed request, such as a limit
+                content = (event.get("message") or {}).get("content")
+                error_text = " ".join(str(part.get("text") or "") for part in content
+                                      if isinstance(part, dict)) if isinstance(content, list) else str(content or "")
         elif kind == "system" and subtype == "model_refusal_fallback":
             notes.append(f"Claude Code's safeguards blocked a request on {event.get('original_model') or 'the first model'} "
                          f"and moved the round to {event.get('fallback_model') or 'another model'}: "
@@ -696,7 +700,7 @@ def read_claude_events(raw: str) -> tuple[str, list[str], str]:
         notes.insert(0, "answered by " + ", then ".join(models))
     if result is None:
         # Never hand back the events: they hold every file the reviewer read.
-        return "", notes, "Claude Code sent no result, so there is no report"
+        return error_text, notes, "Claude Code sent no result, so there is no report"
     report = result.get("result") or "; ".join(str(e) for e in result.get("errors") or [])
     subtype = result.get("subtype")
     if refused or result.get("stop_reason") == "refusal":
@@ -1307,12 +1311,14 @@ def main() -> None:
     if args.out:
         summary += f", written to {args.out}"
 
+    if not body and not problem:
+        problem = f"{reviewer} sent an empty report"
     if problem:
         out_of_usage(reviewer, out, usage_text)
         sys.stderr.write(f"{summary}\n[review.py] FAILED ROUND: {problem}.\n")
         sys.exit(2)
 
-    if len(body) < args.min_chars:
+    if len(body) < args.min_chars and reviewer != "claude":  # Claude Code marks a limit as an error result
         out_of_usage(reviewer, out, usage_text)
 
     if len(body) < args.min_chars and not args.allow_short:

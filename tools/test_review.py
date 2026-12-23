@@ -145,6 +145,26 @@ class ClaudeEventTests(unittest.TestCase):
                 self.assertEqual(code, 2)
                 self.assertIn("FAILED ROUND", errors)
 
+    def test_an_empty_report_fails_even_when_short_is_allowed(self):
+        code, _, errors, _ = self.round(self.ANSWER, {**self.RESULT, "result": " \n"}, extra=("--allow-short",))
+        self.assertEqual(code, 2)
+        self.assertIn("empty report", errors)
+
+    def test_a_short_finding_that_quotes_a_limit_is_not_out_of_usage(self):
+        for text in ("app.py:3 shows You've hit your upload limit.", "app.py:3 shows You've hit your session limit."):
+            with self.subTest(text=text):
+                code, _, _, _ = self.round(self.ANSWER, {**self.RESULT, "result": text}, extra=("--allow-short",))
+                self.assertEqual(code, 0)
+
+    def test_a_limit_without_a_result_still_offers_the_next_reviewer(self):
+        limit = {"type": "assistant", "error": "rate_limit", "message": {
+            "model": "<synthetic>", "content": [{"type": "text", "text": "You've hit your weekly limit"}]}}
+        with mock.patch.object(review, "find_codex_bin", return_value=None), \
+                mock.patch.object(review, "find_grok_bin", return_value=None):
+            code, _, errors, _ = self.round(limit, exit_code=1)
+        self.assertEqual(code, 3)
+        self.assertIn("out of usage", errors)
+
     def test_out_of_usage_still_reads_the_result_text(self):
         for exit_code in (0, 1):
             with self.subTest(exit_code=exit_code), \
