@@ -161,9 +161,12 @@ class ClaudeEventTests(unittest.TestCase):
             "model": "<synthetic>", "content": [{"type": "text", "text": "You've hit your weekly limit"}]}}
         with mock.patch.object(review, "find_codex_bin", return_value=None), \
                 mock.patch.object(review, "find_grok_bin", return_value=None):
-            code, _, errors, _ = self.round(limit, exit_code=1)
-        self.assertEqual(code, 3)
-        self.assertIn("out of usage", errors)
+            for events in ((limit,), (limit, {"type": "result", "subtype": "error_during_execution",
+                                              "is_error": True, "errors": ["request failed"]})):
+                with self.subTest(events=len(events)):
+                    code, _, errors, _ = self.round(*events, exit_code=1)
+                    self.assertEqual(code, 3)
+                    self.assertIn("out of usage", errors)
 
     def test_out_of_usage_still_reads_the_result_text(self):
         for exit_code in (0, 1):
@@ -405,6 +408,21 @@ class ShortRoundMessageTests(unittest.TestCase):
             review.finish_codex_round(raw, "", args, 1.0, 0)
         self.assertEqual(failed.exception.code, 2)
         self.assertIn(sentence, " ".join(err.getvalue().split()))
+
+    def test_a_blank_codex_report_fails_even_when_short_is_allowed(self):
+        raw = "\n".join(json.dumps(e) for e in (
+            {"type": "item.completed", "item": {"type": "command_execution", "status": "completed", "exit_code": 0,
+                                                "command": "cat README.md"}},
+            {"type": "item.completed", "item": {"type": "agent_message", "text": " \n"}},
+            {"type": "turn.completed"},
+        ))
+        args = argparse.Namespace(out=None, min_chars=0, allow_short=True, timeout=60)
+        err = io.StringIO()
+        with contextlib.redirect_stderr(err), contextlib.redirect_stdout(io.StringIO()), \
+                self.assertRaises(SystemExit) as failed:
+            review.finish_codex_round(raw, "", args, 1.0, 0)
+        self.assertEqual(failed.exception.code, 2)
+        self.assertIn("agent_message is empty", err.getvalue())
 
     def test_the_skills_state_the_wrappers_floor(self):
         """The floor moved from 1,500 to 800 on 2026-11-30; every sentence that states it moves with it."""

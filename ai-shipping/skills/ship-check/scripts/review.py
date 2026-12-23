@@ -706,6 +706,8 @@ def read_claude_events(raw: str) -> tuple[str, list[str], str]:
     if refused or result.get("stop_reason") == "refusal":
         return report, notes, "Claude Code refused the request, so the round did not finish"
     if result.get("is_error") or subtype != "success":
+        if error_text and error_text not in report:  # a limit can come first, then a generic failure
+            report = f"{error_text}\n{report}"
         return report, notes, f"Claude Code ended with an error ({subtype or 'no subtype'}), so the text is no report"
     return report, notes, ""
 
@@ -844,6 +846,8 @@ class CodexEvents:
             return "no JSON events parsed; there is no record that a Codex review ran."
         if not self.has_report:
             return "no agent_message event; Codex returned no review report."
+        if not self.report.strip():
+            return "the last agent_message is empty; Codex returned no review report."
         if self.outside_calls:
             return ("outside MCP tool completed: " + ", ".join(self.outside_calls)
                     + "; the review used a server the isolation flags did not exclude.")

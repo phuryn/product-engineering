@@ -34,6 +34,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-10-29`, read for `@microsoft/clarity-mcp-server` 2.0.1: it reads the token from `CLARITY_API_TOKEN`.
 
+## Check organic visits against Search Console before quoting them.
+
+- `2026-12-23`, observed: Clarity counted several times more organic Google visits than Search Console counted clicks. Returns from Google's sign-in as the cause is inferred.
+
 ## Decide consent and approve the policy line for either tool.
 
 - `2026-10-29`, read in Clarity's FAQ: Microsoft operates Clarity as a data controller.

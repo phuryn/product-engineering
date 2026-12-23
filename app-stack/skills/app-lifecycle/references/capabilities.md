@@ -8,7 +8,7 @@ The default stages carry a product to its first release. From there, **the agent
 - **A prerequisite can fire during the first stages.** Legal pages do not wait for release.
 - **A row is not a claim of implementation.** Nothing is connected until a product builds it, and each product records what is actually connected as it builds — the error tracker stays named and unwired until its trigger fires.
 - **The owner's part is named up front**, because most rows need an account, a dashboard setting or a decision only the owner can make. A proposal that hides it stalls halfway.
-- **Record now, automate later.** What is cheap to store and impossible to recover goes in the first version: people's verdicts, what they did. The machinery that consumes it waits for its trigger.
+- **Record now, automate later.** What is cheap to store and impossible to recover goes in the first version: people's verdicts, what they did, where a new account came from (stated on the privacy page). The machinery that consumes it waits for its trigger.
 - **When the how below is not enough**, read a product that already shipped the row, and fold what it learned back into the skill that holds the how.
 
 ## What a proposal looks like
