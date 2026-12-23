@@ -76,7 +76,8 @@ Exit codes:
     1  usage / environment problem (no binary, bad path, missing flag)
     2  FAILED ROUND: short report; Codex had no successful command, ran an
        outside MCP tool, searched the web, changed a file, or returned missing
-       events, no agent_message, or a failed turn despite exit 0
+       events, no agent_message, or a failed turn despite exit 0; Claude Code
+       refused the request or sent no result
     3  the reviewer answered that its account is out of usage: the round did
        not run; the message gives the next installed reviewer or --subject-only
     N  the reviewer's own non-zero exit, passed through
@@ -172,7 +173,7 @@ REVIEW_FLAGS = [
 CLAUDE_READ_ONLY_TOOLS = "Read,Grep,Glob"
 CLAUDE_REVIEW_FLAGS = [
     "-p", "--restricted", "--tools", CLAUDE_READ_ONLY_TOOLS, "--strict-mcp-config",
-    "--no-session-persistence", "--output-format", "text",
+    "--no-session-persistence", "--output-format", "stream-json", "--verbose",
 ]
 
 # The Reviewer section of references/codex.md in the delegation skill gives
@@ -662,6 +663,42 @@ def build_claude_command(claude_bin: str, args: argparse.Namespace, brief: Path)
     if args.model:
         cmd += ["--model", args.model]
     return cmd
+
+
+def read_claude_events(raw: str) -> tuple[str, list[str], str]:
+    """The report, the notes to print and the reason the round failed, from Claude Code's events.
+
+    A request its safeguards flag is refused, or retried on another model that then finishes the
+    session (Claude Code's model configuration docs, read 2026-12-22). Plain text output shows neither.
+    """
+    result, models, notes, refused = None, [], [], False
+    for line in raw.splitlines():
+        try:
+            event = json.loads(line)
+        except ValueError:
+            continue
+        if not isinstance(event, dict):
+            continue
+        kind, subtype = event.get("type"), event.get("subtype")
+        if kind == "assistant":
+            model = (event.get("message") or {}).get("model")
+            if model and model != "<synthetic>" and model not in models:
+                models.append(model)
+        elif kind == "system" and subtype == "model_refusal_fallback":
+            notes.append(f"Claude Code's safeguards blocked a request on {event.get('original_model') or 'the first model'} "
+                         f"and moved the round to {event.get('fallback_model') or 'another model'}: "
+                         "name that reviewer in the round's report")
+        elif kind == "system" and subtype == "model_refusal_no_fallback":
+            refused = True
+        elif kind == "result":
+            result = event
+    if models:
+        notes.insert(0, "answered by " + ", then ".join(models))
+    if result is None:
+        return raw, notes, "" if not raw.strip() else "Claude Code sent no result event"
+    refused = refused or result.get("stop_reason") == "refusal"
+    report = result.get("result") or "; ".join(str(e) for e in result.get("errors") or [])
+    return report, notes, "Claude Code refused the request, so the round did not finish" if refused else ""
 
 
 def windows_sandbox_mode(override: str | None = None) -> str:
@@ -1234,7 +1271,11 @@ def main() -> None:
     if reviewer == "codex":
         finish_codex_round(proc.stdout or "", proc.stderr or "", args, elapsed, proc.returncode)
         return
-    out = proc.stdout or ""
+    out, problem = proc.stdout or "", ""
+    if reviewer == "claude":
+        out, notes, problem = read_claude_events(out)
+        for note in notes:
+            sys.stderr.write(f"[review.py] {note}\n")
     body = out.strip()
 
     if args.out:
@@ -1258,6 +1299,10 @@ def main() -> None:
     summary = f"[review.py] {len(body)} chars in {elapsed:.0f}s"
     if args.out:
         summary += f", written to {args.out}"
+
+    if problem:
+        sys.stderr.write(f"{summary}\n[review.py] FAILED ROUND: {problem}.\n")
+        sys.exit(2)
 
     if len(body) < args.min_chars:
         out_of_usage(reviewer, out, usage_text)

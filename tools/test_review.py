@@ -77,6 +77,66 @@ class EffortCeilingTests(unittest.TestCase):
             self.assertIn("invalid choice: 'max'", errors.getvalue())
 
 
+class ClaudeEventTests(unittest.TestCase):
+    ANSWER = {"type": "assistant", "message": {"model": "model-a", "content": []}}
+    RESULT = {"type": "result", "subtype": "success", "stop_reason": "end_turn", "result": "A long report. " * 80}
+
+    def round(self, *events, exit_code=0):
+        with tempfile.TemporaryDirectory() as folder:
+            brief, out = Path(folder) / "brief.md", Path(folder) / "report.md"
+            brief.write_text("Review the synthetic subject.", encoding="utf-8")
+            argv = [str(SCRIPT), "--reviewer", "claude", "--cwd", folder, "--brief", str(brief), "--out", str(out)]
+            top = subprocess.CompletedProcess(["git"], 0, stdout="", stderr="")
+            answer = subprocess.CompletedProcess(["claude-bin"], exit_code,
+                                                 stdout="\n".join(json.dumps(e) for e in events), stderr="")
+            with mock.patch.object(sys, "argv", argv), \
+                    mock.patch.object(review, "pick_reviewer", return_value=("claude", "claude-bin")), \
+                    mock.patch.object(review, "require_flags"), \
+                    mock.patch.object(review, "git_dir", return_value=Path(folder)), \
+                    mock.patch.object(review.subprocess, "run", side_effect=[top, answer]), \
+                    contextlib.redirect_stderr(io.StringIO()) as errors, \
+                    contextlib.redirect_stdout(io.StringIO()) as output:
+                try:
+                    review.main()
+                    code = 0
+                except SystemExit as stop:
+                    code = stop.code
+            return code, output.getvalue(), errors.getvalue(), out.read_text(encoding="utf-8")
+
+    def test_the_report_is_the_result_text_and_the_model_is_named(self):
+        code, output, errors, saved = self.round(self.ANSWER, self.RESULT)
+        self.assertEqual(code, 0)
+        self.assertEqual(saved, self.RESULT["result"])
+        self.assertNotIn('"type"', output)
+        self.assertIn("answered by model-a\n", errors)
+
+    def test_a_round_moved_to_another_model_says_so(self):
+        code, _, errors, _ = self.round(
+            self.ANSWER, {"type": "system", "subtype": "model_refusal_fallback", "original_model": "model-a",
+                          "fallback_model": "model-b"},
+            {"type": "assistant", "message": {"model": "model-b", "content": []}}, self.RESULT)
+        self.assertEqual(code, 0)
+        self.assertIn("answered by model-a, then model-b", errors)
+        self.assertIn("moved the round to model-b", errors)
+
+    def test_a_refused_round_fails_however_long_its_text(self):
+        for events in ((self.ANSWER, {**self.RESULT, "stop_reason": "refusal"}),
+                       ({"type": "system", "subtype": "model_refusal_no_fallback", "original_model": "model-a"}, self.RESULT),
+                       (self.ANSWER, {"type": "user", "message": {"content": "x" * 2000}})):
+            with self.subTest(events=events[-1]["type"]):
+                code, _, errors, _ = self.round(*events)
+                self.assertEqual(code, 2)
+                self.assertIn("FAILED ROUND", errors)
+
+    def test_out_of_usage_still_reads_the_result_text(self):
+        with mock.patch.object(review, "find_codex_bin", return_value=None), \
+                mock.patch.object(review, "find_grok_bin", return_value=None):
+            code, _, errors, _ = self.round({"type": "result", "subtype": "success", "is_error": True,
+                                             "result": "You've hit your limit"}, exit_code=1)
+        self.assertEqual(code, 3)
+        self.assertIn("out of usage", errors)
+
+
 class GrokIsolationTests(unittest.TestCase):
     def run_with_inspection(self, inspection, refused=None):
         with tempfile.TemporaryDirectory() as folder:
