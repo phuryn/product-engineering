@@ -1,6 +1,6 @@
 ---
 name: delegation
-description: "'Spawn a subagent', 'delegate this build, review or research', 'can I trust its report?', 'ask Codex, Claude, Grok or Gemini', 'check with Codex', 'have Codex build or review this', or stuck between two framings: choose and brief the delegate, drive its CLI, and verify the handoff."
+description: "'Spawn a subagent', 'delegate this build, review or research', 'can I trust its report?', 'ask Codex, Claude, Grok, Gemini, Vibe, Muse or DeepSeek', 'have Codex build this', or stuck between two framings: choose and brief the delegate, drive its CLI, and verify the handoff."
 ---
 
 # Delegation — a delegate is a partner
@@ -11,7 +11,7 @@ description: "'Spawn a subagent', 'delegate this build, review or research', 'ca
 
 **Manage a delegate the way a good owner manages you.** Give it the goal and context, then trust its judgement on the means instead of prescribing steps. Push back where you disagree; its view doesn't bind you.
 
-**Read the selected CLI's reference before writing the brief or making the first call.** Its rules shape the brief as well as the command. Use it every time you drive the CLI as a peer, builder or reviewer; never drive one from memory. The table under Choosing the delegate lists the references. Apply the `independent-review` skill for unsteered review in fresh Codex by default, then headless Claude Code, then Grok. Gemini adds a second opinion beside that round.
+**Read the selected CLI's reference before writing the brief or making the first call.** Its rules shape the brief as well as the command. Use it every time you drive the CLI as a peer, builder or reviewer; never drive one from memory. The table under Choosing the delegate lists the references. Any agent can start any other: `references/starting-an-agent.md` holds what every pair shares, and how to test a CLI that has no reference here. Apply the `independent-review` skill for unsteered review in fresh Codex by default, then headless Claude Code, then Grok. Gemini adds a second opinion beside that round.
 
 **A coordinator starts the flight deck before a build's first builder.** Apply `flight-deck` where it is installed: `STATUS.md`, `LOG.md` and, where the Artifact tool exists, the owner's page. Without it, keep `STATUS.md` and `LOG.md` in the repository. Review rounds alone fill a coordinator's context, so even a one-phase build needs them.
 
@@ -86,6 +86,9 @@ For a contract shared by sessions in separate repositories, apply the `release-g
 | **The Grok CLI** (`references/grok.md`) | A peer, builder or reviewer from a different model family | A round that could not read exits 0 after a sentence; length is the tell. |
 | **Headless Claude Code** (`references/claude.md`) | A session with none of your conversation: a builder or peer for a non-Claude agent, or a reviewer | Plain `-p` loads project and user instructions and auto-memory; only a restricted review starts from the repository alone. Resume keeps the model but drops effort, permission mode and tools unless re-sent. |
 | **The Antigravity CLI** (`references/gemini.md`) | A peer, builder or second opinion from another model family | Its review shell can still write, so a release never rests on its round. Headless commands and writes ran unasked, and a refused permission ended the turn with exit 0. |
+| **Mistral Vibe** (`references/vibe.md`) | A peer or builder from another model family | Without the peer flags it edits files. `--trust` runs the repository's hooks. |
+| **Muse Code** (`references/muse.md`) | A peer or builder from another model family | On a subscription Meta may train on what you send, unless the run turns that off. |
+| **DeepSeek Harness** (`references/deepseek.md`) | A peer or builder from another model family | A developer preview, on an API key that bills per token. |
 
 Before selecting a phase builder, use `references/brief-template.md` to check development test access and remaining quota.
 
@@ -123,7 +126,7 @@ Before selecting a phase builder, use `references/brief-template.md` to check de
 ## When it comes back
 
 - **A delegated diff is unreviewed code.** Read it before believing it. Its independent review comes before anything ships or deploys; in staged work it is the phase's series (`independent-review` § When).
-- **Check the disk before believing a round happened.** Inspect `git status` and file times, since a run without write access can return a convincing report with no changes.
+- **Check the disk before believing a round happened.** Inspect `git status` and file times, since a run without write access can return a convincing report with no changes. Every CLI tested exits 0 when it could not use its tools, so the brief names a file a builder must leave, or a fact a peer can only get by reading.
 - **Check its test evidence, and rerun what that evidence does not cover.** A builder's passing report remains a claim; the runner's own log is evidence. Rerunning suites it just ran costs minutes a round and catches nothing a checked log misses. Per suite, the handoff gives the command, the runner's counts and the path of its full log. The builder opens that log at launch with the time, checkout and command as typed, never with a secret expanded. The runner's output and exit code follow, and the log stays outside the checkout. Check the run started in the diff's checkout after its last edit, and its log ends with those counts and a passing exit. Rerun the tests the change added or changed, any it touches that the command left out or the run skipped, and every suite whose log is missing, stale, mismatched or from another environment. A run that reports skips without naming them counts as skipping every test the change touches. Full gates stay your own runs (`release-gate` § Stage and phase close). Read every line it adds to a coverage map or status file; take stage-completion evidence from runs you checked, never invented counts.
 - **Compare the test inventory before and after each delegated turn.** Check specs, cases and captured states. Send back cuts the brief did not ask for.
 - **Before passing a delegate's "commands for the owner" up, do every one you can.** Use an API, CLI or key you hold and reread the result. Escalate only what needs a person: a dashboard-only click, money or taste.
@@ -143,4 +146,5 @@ You can verify the delegate's report without asking it anything, and you repeat 
 
 | File | Holds | Read when |
 |---|---|---|
+| `references/starting-an-agent.md` | what your own shell must reach, whose key pays, how to pass the brief, what a failed run looks like, and five checks for an unlisted CLI | starting any agent's CLI |
 | `references/brief-template.md` | a brief's skeleton, with what each part is for, and the handoff the delegate writes back | writing any brief longer than a paragraph; reading a handoff |

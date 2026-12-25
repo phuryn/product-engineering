@@ -16,7 +16,7 @@
 
 | Role | Mode | What it can do | Session |
 |---|---|---|---|
-| Peer — argue a framing, pressure-test a claim, a second opinion on a plan | `consult` (default) | Read, Grep, Glob and the read-only shell (`git log`, `git diff`, `git status`); every write is denied | continued turn after turn |
+| Peer — argue a framing, pressure-test a claim, a second opinion on a plan | `consult` (default) | Read, Grep and Glob, with no shell, so nothing it can call writes; put any `git log` or `git diff` it needs in a file the brief names | continued turn after turn |
 | Builder — a stage with a goal, its binding decisions and how to prove it | `build` | Edits, shell, tests; a classifier reviews each action (auto mode) | continued within the stage |
 | Reviewer — fresh eyes on an artifact, a plan, a change | `review` | Read, Grep, Glob only; no settings, hooks, plugins, MCP, project instructions or memory | always new, never saved |
 
@@ -96,7 +96,7 @@ The answer came from a session that started with only your brief. You read its e
 
 | Mode | Flags |
 |---|---|
-| `consult` | `--permission-mode dontAsk --permission-prompts none --tools Read,Grep,Glob,Bash --strict-mcp-config` |
+| `consult` | `--permission-mode dontAsk --permission-prompts none --tools Read,Grep,Glob --strict-mcp-config` |
 | `build` | `--permission-mode auto --permission-prompts none --strict-mcp-config` (default tools) |
 | `review` | `--restricted --tools Read,Grep,Glob --strict-mcp-config --permission-mode dontAsk --permission-prompts none --no-session-persistence`, `CLAUDE_CODE_DISABLE_AUTO_MEMORY=1`, and `CLAUDE_CODE_EFFORT_LEVEL` removed |
 

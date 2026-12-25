@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check Windows shim arguments and the effort ceiling without starting Claude Code."""
+"""Check Windows shim arguments, the modes' tools and the effort ceiling without starting Claude Code."""
 import contextlib
 import io
 import os
@@ -61,6 +61,13 @@ class EffortCeilingTests(unittest.TestCase):
             os.environ.pop("CLAUDE_CODE_EFFORT_LEVEL", None)
             claude_agent.main()
         return output.getvalue()
+
+    def test_only_a_builder_gets_a_shell(self):
+        # dontAsk runs what the user's settings allow, so a peer with Bash could write (2026-12-25).
+        for mode in ("consult", "review"):
+            with self.subTest(mode=mode):
+                self.assertIn("--tools Read,Grep,Glob ", self.dry_run("--mode", mode) + " ")
+        self.assertNotIn("--tools", self.dry_run("--mode", "build"))
 
     def test_every_mode_runs_at_xhigh_by_default(self):
         for mode in claude_agent.MODES:

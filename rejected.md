@@ -246,3 +246,12 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** in that product's run, all 20 scripted turns matched the reader's own next choice. The only confusion blamed on scripting came from notes left empty for the study.
 - **Reopen when:** a live browser run finds a problem the scripted pass missed.
 - **Decided by:** the maintaining agent.
+
+## Skills for evaluating AI outputs
+
+- **2026-12-23 · deferred.**
+- **Request:** keep and grow the guidance on automated judges of a product's outputs, as a capability or as skills of its own.
+- **Reason:** evaluation is a method of its own, and another public collection covers it well. The one capability here was too thin to follow and too specialised for most products, so it left. What stays is the part nobody can recover later: store people's verdicts on real outputs from the first version (`app-lifecycle`, Record now, automate later).
+- **Evidence:** a search of every pack found the capability's one row and section, and no other skill that used it.
+- **Reopen when:** the owner wants simplified evaluation skills of our own.
+- **Decided by:** the owner.

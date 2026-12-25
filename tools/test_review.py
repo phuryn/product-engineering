@@ -161,8 +161,11 @@ class ClaudeEventTests(unittest.TestCase):
             "model": "<synthetic>", "content": [{"type": "text", "text": "You've hit your weekly limit"}]}}
         with mock.patch.object(review, "find_codex_bin", return_value=None), \
                 mock.patch.object(review, "find_grok_bin", return_value=None):
-            for events in ((limit,), (limit, {"type": "result", "subtype": "error_during_execution",
-                                              "is_error": True, "errors": ["request failed"]})):
+            result = {"type": "result", "subtype": "error_during_execution",
+                      "is_error": True, "errors": ["request failed"]}
+            generic = {"type": "assistant", "error": "unknown", "message": {
+                "model": "<synthetic>", "content": [{"type": "text", "text": "API Error: request failed"}]}}
+            for events in ((limit,), (limit, result), (limit, generic, result)):
                 with self.subTest(events=len(events)):
                     code, _, errors, _ = self.round(*events, exit_code=1)
                     self.assertEqual(code, 3)

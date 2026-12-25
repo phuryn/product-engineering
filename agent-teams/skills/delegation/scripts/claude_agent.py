@@ -17,9 +17,9 @@ Usage:
 
 Modes (what the delegate may do; applied on EVERY turn, because `claude -p --resume`
 restores none of it — checked 2026-10-24, Claude Code 2.1.310):
-    consult  (default for a new session) read-only peer. Tools Read, Grep, Glob, Bash;
-             permission mode dontAsk, so only reads and the read-only command set
-             run and every write is denied. No MCP servers.
+    consult  (default for a new session) read-only peer. Tools Read, Grep, Glob, and no
+             shell: dontAsk runs whatever the user's settings allow, so with Bash allowed
+             there a peer wrote files (2026-12-25, Claude Code 2.1.357). No MCP servers.
     build    a builder handed a stage. Default tools; permission mode auto, so a
              classifier reviews each action and nothing waits on a prompt. No MCP
              servers unless --mcp.
@@ -102,7 +102,7 @@ MIN_VERSION = (2, 1, 259)
 MODES = {
     "consult": {
         "permission": "dontAsk",
-        "tools": "Read,Grep,Glob,Bash",
+        "tools": "Read,Grep,Glob",  # no Bash: the user's allow rules would let it write
         "restricted": False,
         "persist": True,
         "effort": "xhigh",

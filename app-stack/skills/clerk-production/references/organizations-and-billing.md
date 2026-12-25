@@ -110,6 +110,17 @@ Two things stay in the dashboard: connecting the production instance's Stripe ac
 - **A landing page may print its own plan cards** when every name, price and visible line on them is read from the billing file, and the read-back test holds the instance to that file, so the cards can say nothing Clerk's table does not. Once the landing carries an analytics tag, its own cards are the only pricing it shows, where it shows any (`product-analytics`). Checkout stays Clerk's table. (`2026-10-24`, a monitoring product's owner: Clerk's signed-out cards hid most features behind *See all features* and carried no button.)
 - **With no billing:** no pricing table, no pricing page, no Pricing link, no plan copy beyond that it is free and the limits the code enforces, no entitlement code.
 
+### Paid access for free: a partner, an employee, a pilot
+
+**Give an organization paid access through Clerk's subscription, never a special case in code.** The code keeps reading features, so it needs no exception list. Granting it is the owner's decision, in each instance.
+
+- **The whole paid tier: a complimentary price.** Clerk documents a custom $0 price on the paid plan, kept off the pricing table: *Billing → Subscriptions → the organization → Change plan → Create new price* (Clerk's custom plans guide, read `2026-12-25`, not run). The organization then holds the paid plan itself, its slug included.
+- **Only some of its features: a hidden $0 plan.** Add it to the billing file with `payer_type: "org"`, `publicly_visible: false`, zero prices and just the gated slugs it grants, and patch with the whole `plans` block. Then move the organization's subscription item to its price with `POST /v1/billing/subscription_items/{id}/price_transition`.
+- **Watch what the code does with a plan it doesn't know.** An entitlement read from features works at once. A label or a check that names the plan does not: one product would have shown its partner the paid plan's name.
+- **A free item has no period end.** Code that keeps a canceled item only while `periodEnd` is ahead drops this one the moment it is canceled. Clerk's Billing tab shows *Cancel* for any plan but the default (read in its component source, not observed), so tell the organization, and try *Cancel* and a paid checkout on development first.
+
+(`2026-12-25`, a live Q&A product, on development. The hidden plan appeared in the Backend API's plan list with `publicly_visible` false and not in the Frontend API's. The transition from the Free price worked with no payment method and was active at once. The next session token carried the plan's slug and its features. *Cancel* and a paid checkout were not tried.)
+
 ### The tests that pin it
 
 - **The plan module, as a unit:**
@@ -118,7 +129,7 @@ Two things stay in the dashboard: connecting the production instance's Stripe ac
   - each feature is independent;
   - **every gated slug is pinned as a string literal**, so a renamed slug fails here before it reaches an instance.
 - **The billing file, as a unit:** every capacity a visible line states matches the plan module; gated features are hidden and in the token, display features visible and out of it; Free carries no gated slug; and no visible line sells what the product has not built (what a plan may sell: `release-gate`).
-- **The instance against the file, as an integration test** on development, through `GET /v1/billing/plans`:
+- **The instance against the file, as an integration test** on development, through `GET /v1/billing/plans` with `payer_type=org` (without it, the call answered 404 on `2026-12-25`):
   - the file's organization plans, with Free as the default;
   - each plan's slugs, names and prices exactly as the file has them;
   - the paid plan carrying exactly the slugs the plan module gates on.

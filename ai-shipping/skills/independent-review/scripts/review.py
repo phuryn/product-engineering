@@ -686,8 +686,10 @@ def read_claude_events(raw: str) -> tuple[str, list[str], str]:
                 models.append(model)
             if event.get("error"):  # Claude Code's own message about a failed request, such as a limit
                 content = (event.get("message") or {}).get("content")
-                error_text = " ".join(str(part.get("text") or "") for part in content
-                                      if isinstance(part, dict)) if isinstance(content, list) else str(content or "")
+                text = " ".join(str(part.get("text") or "") for part in content
+                                if isinstance(part, dict)) if isinstance(content, list) else str(content or "")
+                if text and text not in error_text:  # a later generic failure must not hide a limit
+                    error_text = f"{error_text}\n{text}".strip()
         elif kind == "system" and subtype == "model_refusal_fallback":
             notes.append(f"Claude Code's safeguards blocked a request on {event.get('original_model') or 'the first model'} "
                          f"and moved the round to {event.get('fallback_model') or 'another model'}: "

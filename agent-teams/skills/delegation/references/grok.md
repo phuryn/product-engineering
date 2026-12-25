@@ -2,7 +2,7 @@
 
 **Run headless Grok as a peer, builder or fresh reviewer.** Any agent can get a full Grok session: tools, repository instructions where Grok reads them, and a conversation that can continue. It is a partner from another model family, with the same standing as its caller. A peer argues a decision through, a builder takes a stage, and a reviewer has never seen the build. This reference covers briefs, modes and commands.
 
-Everything here was read from `grok --help` and run on Grok CLI 1.0.70, 2026-11-02, unless stated otherwise. The CLI changes often; check `grok --help` before relying on a flag.
+Everything here was read from `grok --help` and run on Grok CLI 1.0.70, 2026-11-02, unless stated otherwise. The peer and builder commands were run again on 1.0.116, Windows 11, 2026-12-25. The CLI changes often; check `grok --help` before relying on a flag.
 
 ## The partner discipline (compact)
 
@@ -28,7 +28,7 @@ Every mode shares four rules, each from a run that went wrong:
 - **Put the prompt in a file through `--prompt-file <brief>`.** Never use inline `-p "…"`. A long inline prompt trips the calling agent's permission classifier and the call is refused.
 - **Pass `--cwd <repo>` and close stdin on every call.** This selects the repository you mean. Use `< /dev/null`, because open stdin waits for input forever. Bare `grok` without a prompt flag opens the interactive screen and hangs without output.
 - **Read the output format you asked for.** `--output-format json` returns one object with `text`, `stopReason`, `sessionId`, `num_turns` and `usage`, which suits a calling agent. `plain` returns text alone.
-- **Effort and model are stated.** Use `--reasoning-effort xhigh` for anything needing judgement; the CLI's default is lower. `grok models` lists models and the default, `grok-4.7` on 2026-11-02; `-m <id>` pins one.
+- **Effort and model are stated.** Use `--reasoning-effort xhigh` for anything needing judgement; the CLI's default is lower. `grok models` lists models and the default, `grok-4.7` on 2026-11-02; `-m <id>` pins one. A subscription ran `grok-4.7-build` on 2026-12-25.
 
 ## Peer
 
@@ -64,7 +64,8 @@ grok --prompt-file "$S/stage-brief.md" --cwd <worktree> --session-id "$SID" \
 - **`--always-approve` approves every tool call, the shell included.** Use a git worktree of its own, never the tree you edit. The brief excludes operational changes: no pushes, deploys, applied migrations, provider-setting or secret changes, or production-credential reads (§ The partner discipline, 6). Development suites run within the brief's boundaries. `--deny MCPTool` blocks the machine's connected MCP servers, including a database's.
 - **Check the disk before believing a run happened.** Read `git status` and the named files. A run unable to write returns a reasoned report that reads exactly like one that did.
 - **Do not treat `--sandbox <profile>` as a write boundary.** It enforces only on supporting platforms; on Windows a sandboxed run still created a file (observed 2026-10-10).
-- **Run a small build first and read the disk.** This mode's command comes from `grok --help` 1.0.70. It had not been run end to end when written on 2026-11-02, because the calling agent's classifier refused a fully approved Grok session.
+- **Run a small build first and read the disk.** The calling agent's classifier can refuse a fully approved Grok session. This mode's command wrote its file, ran git and was resumed on 1.0.116, 2026-12-25; it also wrote outside its folder.
+- **Tell a builder to read `AGENTS.md`.** In a new folder that Grok didn't trust yet, neither `AGENTS.md` nor `CLAUDE.md` loaded (observed 2026-12-25).
 
 ## Reviewer
 

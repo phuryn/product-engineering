@@ -465,6 +465,18 @@ class IntegrationTests(unittest.TestCase):
         result = self.invoke("--no-sandbox", "Continue unsafe")
         self.assertIn("user's own rights", result.stderr)
 
+    def test_only_an_unsandboxed_linux_build_gets_allow_rules(self):
+        # agy 1.6.0 on Linux refuses headless writes and commands it was not allowed (2026-12-25).
+        allowed = ["command(*)", "write_file(*)"]
+        for linux, mode, no_sandbox, expected in ((True, "build", True, allowed), (True, "build", False, None),
+                                                  (True, "consult", False, None), (False, "build", True, None)):
+            with self.subTest(linux=linux, mode=mode, no_sandbox=no_sandbox), mock.patch.object(agy, "LINUX", linux):
+                args = mock.Mock(mcp=False, no_sandbox=no_sandbox, timeout=60)
+                command = agy.make_command("agy", mode, None, None, None, [], args, "brief.md")
+                rules = json.loads(command[command.index("--settings") + 1])["permissions"]
+                self.assertEqual(rules.get("allow"), expected)
+                self.assertIn("read_url(*)", rules["deny"])
+
     def test_consult_exact_deny_and_unknown_state_warns(self):
         self.state.write_text("corrupt")
         result = self.invoke("Question")

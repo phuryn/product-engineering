@@ -94,6 +94,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## Check the disk before believing a round happened.
 
 - `2026-09-16`: A round that ran without write access returns a reasoned report that changed nothing and reads exactly like one that worked.
+- `2026-12-25`, seven CLIs on Windows 11, tested as delegates: each exited 0 when a tool was refused or its sandbox could not start, and the answers read as finished work or as a plausible "unavailable". A missing sign-in exited 1 on all seven, and so did a wrong model or a rejected key wherever one was tried.
 
 ## Check its test evidence, and rerun what that evidence does not cover.
 
@@ -324,6 +325,18 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## The Antigravity CLI
 
 - `2026-11-14`, observed on CLI 1.5.8, macOS: headless commands and writes ran unasked, and a refused permission ended the turn with exit 0.
+
+## Mistral Vibe
+
+- `2026-12-25`, observed on Vibe 3.2.9, Windows 11: a run without the peer flags wrote with its file tool, and `--trust` ran a repository hook.
+
+## Muse Code
+
+- `2026-12-25`, read in Meta's Muse Code documentation and its Terms of Service (updated `2026-12-02`): a subscription uses Contributor mode by default, and `--contributor-mode off` turns it off for one run.
+
+## DeepSeek Harness
+
+- `2026-12-25`, observed on `dsh` 0.2.1-rc.5 and read in its README and `SAFETY.md`: headless ran only with an API key, and DeepSeek calls it a developer preview.
 
 ## Stop at `xhigh`: no agent runs on `max`.
 

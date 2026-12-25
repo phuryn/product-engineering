@@ -35,6 +35,7 @@ if hasattr(sys.stdout, "reconfigure"):
 
 TAG = "[agy.py]"
 WINDOWS = platform.system() == "Windows"
+LINUX = platform.system() == "Linux"
 TIMEOUT_GRACE = 5
 ALL_FLAGS = {"-p", "--output-format", "--print-timeout", "--settings", "--sandbox",
              "--conversation", "--model", "--effort", "--add-dir"}
@@ -854,7 +855,11 @@ def make_command(binary, mode, model, effort, session, dirs, args, brief, settin
     denies = [x for x in DENY[mode] if not (x == "mcp(*)" and mode == "build" and args.mcp)]
     if mode == "build" and not args.no_sandbox:
         denies.append("unsandboxed(*)")
-    settings = json.dumps({"permissions": {"deny": denies}}, separators=(",", ":"))
+    permissions = {"deny": denies}
+    if LINUX and mode == "build" and args.no_sandbox:
+        # There agy 1.6.0 refuses every headless write and command it was not allowed (2026-12-25).
+        permissions["allow"] = ["command(*)", "write_file(*)"]
+    settings = json.dumps({"permissions": permissions}, separators=(",", ":"))
     if settings_path:
         Path(settings_path).write_text(settings, encoding="utf-8")
         settings = str(settings_path)

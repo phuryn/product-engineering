@@ -95,7 +95,7 @@ Most start themselves when the work matches what they're for. You start four, ma
 
 **agent-teams**: Other agents as partners
 
-- `delegation`: The brief, what never delegates, and Codex, Claude Code or Grok as a peer, builder or reviewer; Gemini, through Google's Antigravity CLI, as a peer, builder or second opinion
+- `delegation`: The brief, what never delegates, and Codex, Claude Code or Grok as a peer, builder or reviewer; Gemini, through Google's Antigravity CLI, as a peer, builder or second opinion; Mistral Vibe, Muse Code or DeepSeek Harness as a peer or builder
 
 **agent-harness**: A reliable agent setup, with you in the loop
 
@@ -200,7 +200,7 @@ npx skills update                             # later, to update
 
 `npx skills` needs Node.js 22.20 or later; on an older Node, run `npx -p node@22 -p skills -c "skills add phuryn/product-engineering"`.
 
-Or copy skill folders by hand into the folder your agent reads (`.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `~/.gemini/skills/` …). Every skill works from its own folder alone; keep `LICENSE.md`, and the licence and notice files in the skill's folder, with a copy you share. A skill both copied and installed as a pack loads twice: keep one, and prefer the pack, which updates.
+Or copy skill folders by hand into the folder your agent reads (`.agents/skills/`, `.claude/skills/`, `.cursor/skills/`, `~/.gemini/skills/` …). In your home folder, `~/.claude/skills/` reaches Claude Code, and `~/.agents/skills/` reaches Codex, Antigravity, Grok and Mistral Vibe. Every skill works from its own folder alone; keep `LICENSE.md`, and the licence and notice files in the skill's folder, with a copy you share. A skill both copied and installed as a pack loads twice: keep one, and prefer the pack, which updates.
 
 </details>
 
