@@ -196,4 +196,4 @@ Workspace command customizations were absent or explicitly allowed, any user-lev
 
 ## Related guidance
 
-**Open the sibling references for their CLIs and `SKILL.md` for shared discipline.** Open `references/claude.md`, `references/codex.md` or `references/grok.md` for those partners. Use `SKILL.md` to brief and verify them. Apply `independent-review` for the release review loop; Gemini supplies an optional second opinion.
+**Open the sibling references for their CLIs and `SKILL.md` for shared discipline.** Open `references/claude-code.md`, `references/codex.md` or `references/grok.md` for those partners. Use `SKILL.md` to brief and verify them. Apply `independent-review` for the release review loop; Gemini supplies an optional second opinion.

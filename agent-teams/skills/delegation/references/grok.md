@@ -106,4 +106,4 @@ The session started with only your brief and used its mode's flags; you read its
 
 ## Related guidance
 
-**Apply `independent-review` for the review loop and its wrapper.** Open `references/claude.md` and `references/codex.md` to drive those CLIs the same way. Use `SKILL.md` to brief and verify any delegate.
+**Apply `independent-review` for the review loop and its wrapper.** Open `references/claude-code.md` and `references/codex.md` to drive those CLIs the same way. Use `SKILL.md` to brief and verify any delegate.

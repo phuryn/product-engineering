@@ -1,6 +1,6 @@
 # Claude Code headless troubleshooting
 
-Use these checks when running the raw CLI, diagnosing a wrapper turn or testing what the installed version does. The mode and permission boundary in the Claude Code reference (`claude.md`) applies on every turn.
+Use these checks when running the raw CLI, diagnosing a wrapper turn or testing what the installed version does. The mode and permission boundary in the Claude Code reference (`claude-code.md`) applies on every turn.
 
 ## Session continuity
 

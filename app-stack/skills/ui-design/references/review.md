@@ -59,7 +59,7 @@ A monitoring product's design README said the method "applies unchanged" and poi
    - the accent on the current nav item;
    - alarm icons at zero;
    - borderless Cancels;
-   - a left bar drawn as an inset shadow;
+   - a coloured bar down the side of a card;
    - flag emoji;
    - mono URLs;
    - twelve boxes in three styles;

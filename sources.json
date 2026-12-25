@@ -115,7 +115,7 @@
     {
       "skill": "agent-teams/skills/delegation",
       "mode": "new",
-      "notes": "was the claude-agents skill until 2026-11-26; now references/claude.md, references/claude-troubleshooting.md and scripts/claude_agent.py"
+      "notes": "was the claude-agents skill until 2026-11-26; now references/claude-code.md, references/claude-troubleshooting.md and scripts/claude_agent.py"
     },
     {
       "skill": "agent-teams/skills/delegation",

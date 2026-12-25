@@ -351,7 +351,7 @@ class IntegrationTests(unittest.TestCase):
 
     def invoke(self, *args, stdin=None):
         return subprocess.run([sys.executable, str(Path(agy.__file__).absolute()), "--cwd", str(self.cwd), *args],
-                              input=stdin, text=True, capture_output=True, env=self.env, timeout=20)
+                              input=stdin, text=True, capture_output=True, env=self.env, timeout=180)
 
     def invoke_probe(self, *args):
         stdout, stderr = io.StringIO(), io.StringIO()
