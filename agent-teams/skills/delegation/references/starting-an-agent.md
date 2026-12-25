@@ -34,7 +34,7 @@ Unless a line says otherwise, everything here was run on 2026-12-25 on Windows 1
 
 **Close the child's input and set a time limit.** Codex waits forever on an open input, even with the prompt as an argument. The wrappers here close it.
 
-**State the model and the effort on every call.** Defaults differ by machine and by saved setting. Muse's help says its default can be the model's top tier, `max` included; the ceiling is `xhigh` (`SKILL.md` § Model and effort). Levels differ by model: Vibe's default model and DeepSeek refuse `xhigh`, so pass `high` there.
+**State the model and the effort on every call that takes them.** Vibe takes them for a new session only, and `--thinking` on its resume exits 1. Defaults differ by machine and by saved setting. Muse's help says its default can be the model's top tier, `max` included; the ceiling is `xhigh` (`SKILL.md` § Model and effort). Levels differ by model: Vibe's default model and DeepSeek refuse `xhigh`, so pass `high` there.
 
 ## A failed run that looks like a good one
 

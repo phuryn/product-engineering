@@ -35,6 +35,7 @@ DSH_HOME="$(mktemp -d)" DSH_PERMISSION_MODE=read-only dsh --profile headless --p
 ```
 
 - **`DSH_PERMISSION_MODE=read-only` is the peer's write boundary, on every turn.** Told to write three ways, the run left nothing on disk. Without the variable the same command can write.
+- **Read-only does not stop a tool server configured in your profile.** A reviewer reached one. If you have any, give the peer an empty `DSH_HOME` too, and keep that same folder for its next turns (that resume was not run).
 - **On Windows, run a builder without the sandbox.** The sandbox works in some folders and not in others. Where the user could modify files but not permissions, every shell command failed with `SetNamedSecurityInfoW failed (Win32 5)`, while its file tool still wrote and the run exited 0. In a folder under the user's home it worked. Even there it blocks a Node program that starts another with piped input and output, as most JavaScript test tools do (observed 2026-12-21). A build that can't run its tests and still looks finished costs more than the sandbox saves.
 - **Without the sandbox, the brief is the only boundary.** The builder wrote outside its folder, with the user's own rights and no approvals. A worktree protects your files from a clash, not the machine. Keep production credentials out of its environment, and use it only on a repository you trust (`SKILL.md` § What never delegates).
 - **A peer or a reviewer stays read-only on Windows too.** It reads with its file tool, which needs no shell.
