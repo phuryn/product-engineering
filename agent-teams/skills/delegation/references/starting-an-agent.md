@@ -2,7 +2,7 @@
 
 **Read this before you start another agent's CLI, whichever agent you are.** It holds what every pair has in common. The selected CLI's own reference has its commands.
 
-**All of this is about one-shot commands, where nobody can answer a permission request.** An app that drives the same agent over the Agent Client Protocol (ACP) receives those requests and answers them, so a tool refused here can work there.
+**All of this is about one-shot commands, where nobody can answer a permission request.** An app that drives the same agent over the Agent Client Protocol (ACP) receives those requests and answers them, so a tool refused here can work there. On Linux, Antigravity edited a file and ran a command over ACP once each request was allowed, and did neither unanswered. ACP needs a program that keeps the agent open and answers each `session/request_permission`; a shell tool alone can't do that. So an app uses ACP, and an agent uses the commands here.
 
 Unless a line says otherwise, everything here was run on 2026-12-25 on Windows 11: Claude Code 2.1.357, Codex 0.177.3, Grok 1.0.116, Antigravity 1.6.4, Mistral Vibe 3.2.9, Muse 1.5.5 and DeepSeek Harness 0.2.1-rc.5. All seven worked there as parent and as child, each shown by a file the child left. Claude Code, Codex, Grok, Antigravity and Vibe were also run on Ubuntu 26.04, and Codex and Antigravity on macOS 15.6.
 
@@ -28,11 +28,11 @@ Unless a line says otherwise, everything here was run on 2026-12-25 on Windows 1
 
 ## The call
 
-**Hand the brief over as a file, never through `<`.** On Windows, Codex, Grok, Antigravity, Muse and DeepSeek ran their commands in Windows PowerShell, where `<` fails with `RedirectionNotSupported`. Use the CLI's prompt-file flag, or a one-line prompt that names the file: `"Read brief.md and do what it says."` Both worked wherever the caller's shell could start the child. The `<` in these references is for Bash.
+**Hand the brief over as a file, never through `<`.** On Windows, Codex, Grok, Antigravity, Muse and DeepSeek ran their commands in Windows PowerShell, where `<` fails with `RedirectionNotSupported`. Use the CLI's prompt-file flag, or a one-line prompt that names the file: `"Read brief.md and do what it says."` Both worked wherever the caller's shell could start the child. Keep the brief in the folder the child works in, or name the target folder by its full path. The `<` in these references is for Bash.
 
 **Close the child's input and set a time limit.** Codex waits forever on an open input, even with the prompt as an argument. The wrappers here close it.
 
-**State the model and the effort on every call.** Defaults differ by machine and by saved setting. Muse's help says its default can be the model's top tier, `max` included; the ceiling is `xhigh` (`SKILL.md` § Model and effort).
+**State the model and the effort on every call.** Defaults differ by machine and by saved setting. Muse's help says its default can be the model's top tier, `max` included; the ceiling is `xhigh` (`SKILL.md` § Model and effort). Levels differ by model: Vibe's default model and DeepSeek refuse `xhigh`, so pass `high` there.
 
 ## A failed run that looks like a good one
 

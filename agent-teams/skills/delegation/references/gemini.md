@@ -138,7 +138,7 @@ The wrapper warns that commands outside the sandbox run with the user's rights a
 
 **A test-running build runs without the sandbox, bounded by its brief.** Pass `--no-sandbox` on every turn of a build whose tests need development network access, as Codex builds use `danger-full-access`. This is the author's chosen default; the product owner can choose another boundary and record any resulting test handback. `--no-sandbox` removes the shell's restrictions, so commands and writes run with the user's own rights; the wrapper prints that fact every turn. The brief supplies the boundary: no deploys, applied migrations, pushes, provider-setting or secret changes, or production-credential reads. Nor any machine-level change outside the worktree: global config or installs, PATH or drive mappings. Nor a link or junction pointing outside the worktree, even one made inside it; a test needing either stops and names it. Only one agent runs suites on shared development data at a time. The wrapper's deny rules still refuse the agent's own URL actions (`read_url`, `execute_url`) in every build. (`2026-12-04`: the owner chose this over offline Gemini builds, after a sandboxed build's suites ran through the session agent.) A user's `--add-dir` remains available in consult and build; each build turn says the shell can write in those added folders. `--mcp` permits configured MCP in build mode; its enforcement has not been established (§ Not established).
 
-**On Linux, every build needs `--no-sandbox`.** With the sandbox, Antigravity 1.6.0 refused a headless `-p` run every write and command, and the turn ended empty (observed `2026-12-25`, Ubuntu 26.04). Under `--no-sandbox` the wrapper allows commands and file writes there. Allowing them does not make the sandbox usable: with both, the shell wrote outside the folder.
+**On Linux, every build needs `--no-sandbox`.** There a headless `-p` run is refused every write and command, with `--sandbox` or with no flags, and the turn ends empty (observed `2026-12-25`, 1.6.0 and 1.6.4, Ubuntu 26.04). Under `--no-sandbox` the wrapper allows commands and file writes there, and a build left both its files on 1.6.4. Allowing them does not make the sandbox usable: with both, the shell wrote outside the folder.
 
 Elsewhere, keep file-only builds sandboxed; the sandbox refuses shell network (above). When the owner keeps a test-running build sandboxed, the session agent runs every network-dependent suite, returns failures to the builder and rechecks the fixes. Budget that loop.
 
@@ -184,7 +184,7 @@ Known workspace hook and plugin entries are refused unless `--allow-hooks` is pa
 - How far the CLI walks for customization roots outside a repository.
 - Whether a subagent inherits deny rules, or anything carries between separate conversations.
 - On Windows, a connection by IP address: the probe proves only that the sandbox refuses DNS lookups.
-- This wrapper on Linux; the CLI's own commands ran there (§ Builder).
+- This wrapper's `--probe` and review mode on Linux; its peer and its `--no-sandbox` build ran there (§ Builder).
 - Sandbox-bypass behavior on Linux and macOS with CLI 1.5.32.
 - The API-key and Cloud routes.
 

@@ -466,7 +466,7 @@ class IntegrationTests(unittest.TestCase):
         self.assertIn("user's own rights", result.stderr)
 
     def test_only_an_unsandboxed_linux_build_gets_allow_rules(self):
-        # agy 1.6.0 on Linux refuses headless writes and commands it was not allowed (2026-12-25).
+        # On Linux agy refuses headless writes and commands it was not allowed (1.6.0 and 1.6.4, 2026-12-25).
         allowed = ["command(*)", "write_file(*)"]
         for linux, mode, no_sandbox, expected in ((True, "build", True, allowed), (True, "build", False, None),
                                                   (True, "consult", False, None), (False, "build", True, None)):

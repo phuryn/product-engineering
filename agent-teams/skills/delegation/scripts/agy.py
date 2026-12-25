@@ -857,7 +857,7 @@ def make_command(binary, mode, model, effort, session, dirs, args, brief, settin
         denies.append("unsandboxed(*)")
     permissions = {"deny": denies}
     if LINUX and mode == "build" and args.no_sandbox:
-        # There agy 1.6.0 refuses every headless write and command it was not allowed (2026-12-25).
+        # There agy refuses every headless write and command it was not allowed (1.6.0 and 1.6.4, 2026-12-25).
         permissions["allow"] = ["command(*)", "write_file(*)"]
     settings = json.dumps({"permissions": permissions}, separators=(",", ":"))
     if settings_path:
