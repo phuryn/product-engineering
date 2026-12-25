@@ -23,4 +23,6 @@ muse exec --prompt-file <brief> --workspace <worktree> --session-id "$ID" --reas
 - **A peer also reads your personal guidance from other agents.** `--no-foreign-personal-context` leaves it out.
 - **Cap the run with `--max-model-steps <n>`.** The docs give exit 0 for a finished turn, 1 for a failed or cancelled one and 2 for a usage error. A run whose shell never started still exited 0.
 
+**Not run by 2026-12-25:** a project hook in `.muse/hooks.json`, a tool server configured beside the peer's flags, a review round, and Linux. The line on committed memory is from the docs. So use Muse as a peer or builder, not as a reviewer.
+
 **Terms.** Meta documents `muse exec` for scripts and CI. Its Terms of Service, read on 2026-12-25, tie the subscription's credential to the Muse CLI and bar sharing it or a key with anyone else. Its Acceptable Use Policy (updated 2026-12-16) bars splitting tasks across agents to evade safeguards.

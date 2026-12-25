@@ -6,6 +6,10 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-08-21`, a remote-control product. A brief with the goal in it comes back with judgement: "the force at replay end is redundant, here is why", "a 30px overlay would cover the last line, which is worse than the jump" — each of which changed what shipped.
 
+## Start the agent with the first tool that can: your harness's, then your platform's, then its CLI.
+
+- `2026-12-25`, the owner set the order, as an app that runs several vendors' agents was about to ship these skills beside its own tool for starting them. Without it, an agent there would reach for a CLI and handle sign-in, permissions and stopping itself.
+
 ## Keep operational changes and production credentials with the session agent.
 
 - `2026-10-23` and `24`, a monitoring product: every stage brief listed these under "What stays with me". Delegated builds made 28 commits the day before the first release and none on the day of five production promotions, which was review fixes and real systems throughout.

@@ -6,7 +6,7 @@
 
 **It runs on an API key that bills per token, so the owner decides the spend.** The key goes in `DEEPSEEK_API_KEY`, put there by the owner. Headless had no other way in. The package is `@deepseek-ai/dsh` on npm; its `latest` needs Node 24.22.3 or later, or 26.13.1 or later.
 
-`DSH_PERMISSION_MODE` sets what a run may do. From 0.3.0-rc.3 `headless` also has `--permission-mode <preset>` and `--approval-policy ask|never` (its command reference, read 2026-12-25, not run). Two settings are patch files:
+`DSH_PERMISSION_MODE` sets what a run may do. It still works in 0.3.0-rc.4, npm's `latest` that day, where `--permission-mode read-only` also left nothing on disk and `--permission-mode danger-full-access --approval-policy never` left both files. An unknown preset stops at exit 1 and lists the known ones. Two settings are patch files:
 
 ```yaml
 # effort.yml: levels are off, low, high and max; xhigh stops with UNSUPPORTED_REASONING_EFFORT
