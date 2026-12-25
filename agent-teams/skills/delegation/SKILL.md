@@ -88,9 +88,9 @@ For a contract shared by sessions in separate repositories, apply the `release-g
 | **The Grok CLI** (`references/grok.md`) | A peer, builder or reviewer from a different model family | A round that could not read exits 0 after a sentence; length is the tell. |
 | **Headless Claude Code** (`references/claude-code.md`) | A session with none of your conversation: a builder or peer for a non-Claude agent, or a reviewer | Plain `-p` loads project and user instructions and auto-memory; only a restricted review starts from the repository alone. Resume keeps the model but drops effort, permission mode and tools unless re-sent. |
 | **The Antigravity CLI** (`references/gemini.md`) | A peer, builder or second opinion from another model family | Its review shell can still write, so a release never rests on its round. Headless commands and writes ran unasked, and a refused permission ended the turn with exit 0. |
-| **Mistral Vibe** (`references/vibe.md`) | A peer or builder from another model family | Without the peer flags it edits files. `--trust` runs the repository's hooks. |
-| **Muse Code** (`references/muse.md`) | A peer, builder or stand-in reviewer from another model family | On a subscription Meta may train on what you send, unless the run turns that off. |
-| **DeepSeek Harness** (`references/deepseek.md`) | A peer or builder from another model family | A developer preview, on an API key that bills per token. |
+| **Mistral Vibe** (`references/vibe.md`) | A peer, builder or stand-in reviewer from another model family | Without the peer flags it edits files. `--trust` runs the repository's hooks. |
+| **Muse Code** (`references/muse.md`) | A peer, builder or second opinion from another model family | Its memory can't be switched off, so a release never rests on its round. On a subscription Meta may train on what you send, unless the run turns that off. |
+| **DeepSeek Harness** (`references/deepseek.md`) | A peer, builder or stand-in reviewer from another model family | A developer preview, on an API key that bills per token. |
 
 Before selecting a phase builder, use `references/brief-template.md` to check development test access and remaining quota.
 
