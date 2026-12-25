@@ -68,6 +68,23 @@ class EffortCeilingTests(unittest.TestCase):
                     review.main()
                     self.assertIn(f"--effort {expected} ", output.getvalue())
 
+    def test_a_claude_round_that_would_bill_an_api_key_says_so(self):
+        with tempfile.TemporaryDirectory() as folder:
+            brief = Path(folder) / "brief.md"
+            brief.write_text("Review the synthetic subject.", encoding="utf-8")
+            argv = [str(SCRIPT), "--reviewer", "claude", "--cwd", folder, "--brief", str(brief), "--dry-run"]
+            for key in ("", "synthetic-key"):
+                with self.subTest(key=key), mock.patch.object(sys, "argv", argv), \
+                        mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": key}), \
+                        mock.patch.object(review, "pick_reviewer", return_value=("claude", "claude-bin")), \
+                        mock.patch.object(review, "require_flags"), \
+                        mock.patch.object(review, "git_dir", return_value=Path(folder)), \
+                        contextlib.redirect_stderr(io.StringIO()) as errors, \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    review.main()
+                    self.assertEqual("bills that key per token" in errors.getvalue(), bool(key))
+                    self.assertNotIn("synthetic-key", errors.getvalue())
+
     def test_max_is_refused(self):
         with mock.patch.object(sys, "argv", [str(SCRIPT), "--effort", "max", "--check"]), \
                 contextlib.redirect_stderr(io.StringIO()) as errors:

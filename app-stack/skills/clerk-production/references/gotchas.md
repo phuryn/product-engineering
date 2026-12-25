@@ -170,7 +170,7 @@ With one or two social providers enabled, Clerk draws full-width block buttons (
 
 Plans live in separate *User* and *Organization* tabs, slugs are scoped per tab, and a plan cannot move between tabs after it is created. `has({ feature })` evaluates the **active** entity.
 
-The quietest failure: plans in the user tab, while forced organization selection keeps an organization always active. The paid tier is then unreachable for everyone, with nothing in any log. Read `for_payer_type` off `GET /billing/plans`.
+The quietest failure: plans in the user tab, while forced organization selection keeps an organization always active. The paid tier is then unreachable for everyone, with nothing in any log. Read `for_payer_type` off `GET /v1/billing/plans?payer_type=org`: a plan missing there sits in the user tab.
 
 The full entry: `organizations-and-billing.md § Billing › Gotchas`. (`2026-09-03`.)
 

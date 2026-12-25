@@ -159,7 +159,7 @@ The gate cannot prove what a payment does. Subscribe through the pricing table o
 
 If the paid tier is refused, one of three things is wrong:
 
-- the plan sits in the *User Plans* tab instead of *Organization Plans*: check `for_payer_type` on `GET /billing/plans`;
+- the plan sits in the *User Plans* tab instead of *Organization Plans*: `GET /v1/billing/plans?payer_type=org` then leaves it out;
 - a feature slug does not match: compare the slugs against the literals in the plan module;
 - only the API token is refused: its slugs are being read from the subscription item's embedded `plan.features` rather than from the plan list by plan id (§ In code).
 

@@ -24,7 +24,7 @@ Unless a line says otherwise, everything here was run on 2026-12-25 on Windows 1
 
 **Over SSH to a Mac, a CLI can look signed out.** Antigravity did, because its sign-in is in the Keychain. Codex keeps its own in a file and worked.
 
-**Start the child without the other vendors' API keys.** An inherited key replaced the subscription in Claude Code (`ANTHROPIC_API_KEY`), Vibe (`MISTRAL_API_KEY`) and Muse (`META_API_KEY`), so the run bills per token. Unset them for that one call, for example `env -u ANTHROPIC_API_KEY claude …`, unless the owner chose that route. Codex ignored `OPENAI_API_KEY`, Grok `XAI_API_KEY` and Antigravity `GEMINI_API_KEY` while signed in.
+**Start the child without the other vendors' API keys.** An inherited key replaced the subscription in Claude Code (`ANTHROPIC_API_KEY`), Vibe (`MISTRAL_API_KEY`) and Muse (`META_API_KEY`), so the run bills per token. Unset them for that one call, for example `env -u ANTHROPIC_API_KEY claude …`, unless the owner chose that route. The Claude wrappers here pass that key on and say so, in `--dry-run` too. Codex ignored `OPENAI_API_KEY`, Grok `XAI_API_KEY` and Antigravity `GEMINI_API_KEY` while signed in.
 
 ## The call
 
@@ -38,7 +38,7 @@ Unless a line says otherwise, everything here was run on 2026-12-25 on Windows 1
 
 **Exit 0 does not mean the work happened.** A missing sign-in exited 1 on all seven, and so did a wrong model or a rejected key wherever one was tried. A run that could not use its tools exited 0 on all seven, often with a plausible answer.
 
-**Name a file a builder must leave, and ask a peer for a fact only reading gives.** Then check the disk and the fact yourself. That catches every row below without parsing anything.
+**Ask for proof of each tool the job needs, and check it yourself.** A builder leaves one file written by its file tool and one written by a command; a peer gives a fact that only reading gives. One file is not enough: a broken shell can sit beside a file tool that works. That catches every row below without parsing anything.
 
 | CLI | Where a refused or broken tool shows, at exit 0 |
 |---|---|

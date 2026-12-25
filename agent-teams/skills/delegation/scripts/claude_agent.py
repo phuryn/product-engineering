@@ -562,6 +562,10 @@ def main() -> None:
         sys.stderr.write(f"{TAG} warning: CLAUDE_CODE_EFFORT_LEVEL="
                          f"{os.environ['CLAUDE_CODE_EFFORT_LEVEL']} overrides --effort {effort}\n")
 
+    if env.get("ANTHROPIC_API_KEY"):
+        sys.stderr.write(f"{TAG} note: ANTHROPIC_API_KEY is set, so this run bills that key per token, "
+                         "not a Claude subscription; unset it for this call to use the subscription\n")
+
     cmd = build_command(binary, mode, model, effort, resume_id, dirs, args)
     if args.dry_run:
         print(subprocess.list2cmdline(cmd) + "   < <message on stdin>")

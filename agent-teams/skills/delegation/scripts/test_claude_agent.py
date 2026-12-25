@@ -49,18 +49,29 @@ class BatchShimTests(unittest.TestCase):
 
 
 class EffortCeilingTests(unittest.TestCase):
-    def dry_run(self, *arguments, saved=None):
+    def dry_run(self, *arguments, saved=None, key=None):
         with tempfile.TemporaryDirectory() as folder, \
                 mock.patch.object(sys, "argv", ["claude_agent.py", "--cwd", folder, "--dry-run", *arguments, "Hello"]), \
                 mock.patch.object(claude_agent, "read_state", return_value=saved or {}), \
                 mock.patch.object(claude_agent, "find_claude_bin", return_value="claude.exe"), \
                 mock.patch.object(claude_agent, "claude_version", return_value=(2, 1, 355)), \
                 mock.patch.dict(os.environ), \
-                contextlib.redirect_stderr(io.StringIO()), \
+                contextlib.redirect_stderr(io.StringIO()) as errors, \
                 contextlib.redirect_stdout(io.StringIO()) as output:
             os.environ.pop("CLAUDE_CODE_EFFORT_LEVEL", None)
+            os.environ.pop("ANTHROPIC_API_KEY", None)
+            if key:
+                os.environ["ANTHROPIC_API_KEY"] = key
             claude_agent.main()
+        self.errors = errors.getvalue()
         return output.getvalue()
+
+    def test_a_run_that_would_bill_an_api_key_says_so_without_printing_it(self):
+        for key in (None, "synthetic-key"):
+            with self.subTest(key=key):
+                self.dry_run(key=key)
+                self.assertEqual("bills that key per token" in self.errors, bool(key))
+                self.assertNotIn("synthetic-key", self.errors)
 
     def test_only_a_builder_gets_a_shell(self):
         # dontAsk runs what the user's settings allow, so a peer with Bash could write (2026-12-25).

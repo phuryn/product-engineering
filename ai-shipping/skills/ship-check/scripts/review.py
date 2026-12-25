@@ -1247,6 +1247,9 @@ def main() -> None:
         stdin = prompt.read_text(encoding="utf-8")
         env = {**os.environ, "CLAUDE_CODE_DISABLE_AUTO_MEMORY": "1"}
         env.pop("CLAUDE_CODE_EFFORT_LEVEL", None)  # it overrides --effort and would lower the round
+        if env.get("ANTHROPIC_API_KEY"):
+            sys.stderr.write("[review.py] note: ANTHROPIC_API_KEY is set, so this round bills that key per token, "
+                             "not a Claude subscription; unset it for this call to use the subscription\n")
 
     if args.dry_run:
         print(" ".join(cmd) + ("" if reviewer == "grok" else f" < {prompt}"))
