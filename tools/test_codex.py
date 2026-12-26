@@ -186,8 +186,7 @@ class DeckCheckTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.status = Path(tmp.name) / "mobile" / "STATUS.md"
-        self.status.parent.mkdir()
+        self.status = Path(tmp.name) / "STATUS.md"
         self.status.with_name("LOG.md").write_text("a decision\n", encoding="utf-8")
 
     def check(self, text):
@@ -201,8 +200,17 @@ class DeckCheckTests(unittest.TestCase):
         self.assertIsNone(self.check(self.READY.replace("running ·", "**running** (sign-up shipped 20 Oct) ·")))
         self.assertIsNone(self.check(self.READY.replace("https://example.com/page", "[status](<https://example.com/page>)")))
         self.assertIsNone(self.check(self.READY.replace("Owner's page:", "- **Owner's page (mobile tab)**:")))
-        self.assertIsNone(self.check(self.READY.replace("phone sign-in", "Reports - shipped orders")))
-        self.assertIsNone(self.check(self.READY.replace(" · ", " - ")))
+
+    def test_the_state_is_read_apart_from_the_name(self):
+        for line, state in (("Reports - shipped orders · running · rewritten 2026-12-26", "running"),
+                            ("Reports - running totals - shipped - rewritten 2026-12-26", "shipped"),
+                            ("Billing | API - running - rewritten 2026-12-26", "running"),
+                            ("Docs - rewritten guides · running · rewritten 2026-12-26", "running"),
+                            ("Sign-in · **running** (sign-up shipped 20 Oct), rewritten 2026-12-26 - shipped part one", "running"),
+                            ("Long-running jobs · shipped", "shipped"), ("Sign-in — running", "running"),
+                            ("Running shoes shop", None), ("Sign-in · running-in period", "running"), ("Sign-in", None)):
+            with self.subTest(line=line):
+                self.assertEqual(deck_check.state_of(line), state)
 
     def test_the_line_it_suggests_passes(self):
         reason = self.check(self.READY.replace("Initiative: phone sign-in · running", "Phone sign-in"))
@@ -230,20 +238,10 @@ class DeckCheckTests(unittest.TestCase):
         self.assertIn("no LOG.md", self.check(self.READY))
 
     def test_owner_md_stands_in_for_the_page(self):
-        wrong = self.status.parent / "Docs" / "OWNER.md"  # what "../Shared Docs/OWNER.md" gives when read from the space on
-        for page, line in (("OWNER.md", "[the owner's file](../OWNER.md)"), ("mobile/OWNER.md", "OWNER.md"),
-                           ("Shared Docs/OWNER.md", "../Shared Docs/OWNER.md"),
-                           ("Shared Docs/OWNER.md", "[the owner's file](../Shared%20Docs/OWNER.md)")):
-            owner = self.status.parent.parent / page
-            for folder in (owner.parent, wrong.parent):
-                folder.mkdir(exist_ok=True)
-            wrong.write_text("# Another project\n", encoding="utf-8")
-            with self.subTest(line=line):
-                text = self.READY.replace("https://example.com/page", line)
-                self.assertIn("no owner's page", self.check(text))
-                owner.write_text("# What I need from you\n", encoding="utf-8")
-                self.assertIsNone(self.check(text))
-            owner.unlink()
+        text = self.READY.replace("https://example.com/page", "OWNER.md")
+        self.assertIn("no owner's page", self.check(text))
+        self.status.with_name("OWNER.md").write_text("# What I need from you\n", encoding="utf-8")
+        self.assertIsNone(self.check(text))
 
     def test_a_status_the_log_left_behind_waits(self):
         log = self.status.with_name("LOG.md")

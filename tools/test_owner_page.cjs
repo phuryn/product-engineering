@@ -1,5 +1,5 @@
 // flight-deck's owner page (agent-harness/skills/flight-deck/assets/owner-page.html) in a real browser:
-// both modes, answers, drafts, tabs, boards, milestone ETAs, failures and both themes, against an injected database.
+// the short view and its details, answers, drafts, ETAs, links, failures and both themes, against an injected database.
 // Requires Playwright (`playwright` or `playwright-core`, installed or on NODE_PATH) and a Chromium.
 // Run: node tools/test_owner_page.cjs
 // Optional: CHROMIUM_EXECUTABLE_PATH (an installed Chrome); CAPTURE_DIR for screenshots of both themes.
@@ -12,9 +12,9 @@ catch { ({ chromium } = require("playwright-core")); }
 const html = fs.readFileSync(path.join(__dirname, "../agent-harness/skills/flight-deck/assets/owner-page.html"), "utf8");
 
 // The harness is injected before the shipped script. No fixture or stub goes in the page.
-function inject({ data, remembered, storageBlocked, unavailable, slow, noStatus }) {
+function inject({ data, remembered, storageBlocked, unavailable, slow }) {
   if (storageBlocked) Object.defineProperty(window, "localStorage", { get() { throw new Error("Unavailable"); } });
-  else if (remembered) localStorage.setItem("flight-deck-tab", remembered);
+  else if (remembered) localStorage.setItem("flight-deck-more", remembered);
   const callbacks = {}, failures = {};
   window.testDb = {
     data, subscriptions: [], writes: [], failSave: null, delaySave: 0,
@@ -34,7 +34,8 @@ function inject({ data, remembered, storageBlocked, unavailable, slow, noStatus 
         onSnapshot(success, failure) {
           testDb.subscriptions.push(name);
           callbacks[name] = success; failures[name] = failure;
-          if (!slow) queueMicrotask(() => noStatus && name === "status" ? testDb.fail(name) : testDb.push(name, data[name]));
+          if (slow === true) return;
+          queueMicrotask(() => slow === name ? testDb.fail(name) : testDb.push(name, data[name]));
         },
         doc(id) { return { async set(value) {
           testDb.writes.push({ name, id, value });
@@ -47,262 +48,240 @@ function inject({ data, remembered, storageBlocked, unavailable, slow, noStatus 
   } };
 }
 
-const task = (area, title, group = "now", order = 1) => ({ area, title, kind: "task", group, order, what: "Check the current settings.", after: "Continue the work." });
+const task = (title, group = "now", order = 1) => ({ title, kind: "task", group, order, what: "Check the current settings.", after: "Continue the work." });
 const fixture = () => ({
-  status: {
-    api: { name: "Service", where: "Repository: service, branch: integration", kind: "code", phase: "Phase 2 of 4: integration", percent: 40, order: 1,
-      touched: "2026-11-06T14:10:00Z", done: ["The request handler"], now: ["Testing the integration"], next: ["The first release"],
-      milestones: [{ name: "Prototype", state: "done" }, { name: "Integration", state: "now", eta: ["2099-01-01T10:00:00Z", "2099-01-01T12:00:00Z"] }, { name: "First release", state: "next", eta: "2099-01-02T10:00:00Z" }],
-      board: [
-        { title: "Release checks", column: "next" },
-        { title: "Integration tests", column: "now" },
-        { title: "Account access", column: "blocked", note: "Waiting on the owner for access" },
-        { title: "Request handler", column: "done", note: "Checks passed" },
-        { title: "Error handling", column: "done", note: "Failure cases verified" },
-      ] },
-    study: { name: "Pricing study", where: "Working folder: pricing study", kind: "other", phase: "Phase 1 of 3: scope", order: 2,
-      touched: "Waiting for the first session", done: ["Defined the comparison"], now: ["Comparing plans"], next: ["Test assumptions"], board: [] },
-  },
+  status: { current: { percent: 40, updated: "2026-12-17T17:50:00Z",
+    milestones: [
+      { name: "Prototype", state: "done", duration: "2 h" },
+      { name: "Integration", state: "now", duration: "1–1.5 h", eta: ["2026-12-17T20:00:00Z", "2026-12-17T20:30:00Z"] },
+      { name: "Checks", state: "next", duration: "1 h", eta: "2026-12-17T22:00:00Z" },
+      { name: "First release", state: "next", duration: "30 min", eta: "30 min after your go", go: true },
+    ],
+    see: [{ title: "The new checkout, on dev", eta: "2026-12-17T21:00:00Z" }, { title: "Before and after, 12 screens", link: "https://example.com/screens" }],
+    done: ["The request handler"], now: ["Testing the integration"], next: ["The import"],
+    board: [
+      { title: "Release checks", column: "next" },
+      { title: "Integration tests", column: "now" },
+      { title: "Account access", column: "blocked", note: "Waiting on the owner for access" },
+      { title: "Request handler", column: "done", note: "Checks passed" },
+      { title: "Error handling", column: "done", note: "Failure cases verified" },
+    ],
+  } },
   items: {
-    release: { ...task("api", "Approve the first release", "later", 99), kind: "gate" },
-    access: task("api", "Grant account access", "now", 3),
-    choose: { ...task("study", "Choose the study scope", "decide"), kind: "decision", options: [{ id: "small", label: "Focused", recommended: true }, { id: "wide", label: "Broad" }] },
-    later: task("study", "Review the comparison", "later"),
-    orphan: task("missing", "Confirm where this belongs", "now", 4),
-    legacy: { ...task(undefined, "Name this area", "now", 5) },
-    answered: task("api", "Check the settings", "now", 0),
+    release: { ...task("Approve the first release", "gate"), kind: "gate" },
+    access: task("Grant account access", "now", 3),
+    choose: { ...task("Choose the study scope", "decide"), kind: "decision", options: [{ id: "small", label: "Focused", recommended: true }, { id: "wide", label: "Broad" }] },
+    later: task("Review the comparison", "later"),
+    answered: task("Check the settings", "now", 0),
   },
   answers: { answered: { done: true, note: "Checked", at: "2026-11-06T14:15:00Z" }, release: { note: "Check the rollback first", at: "2026-11-06T14:15:00Z" } },
 });
+const NOW = "2026-12-17T18:00:00Z";
 
 (async () => {
   const browser = await chromium.launch({ headless: true, ...(process.env.CHROMIUM_EXECUTABLE_PATH ? { executablePath: process.env.CHROMIUM_EXECUTABLE_PATH } : {}) });
   const contexts = [];
+  const plain = (text) => text.replace(/\u202f/g, " ");
   async function open(data = fixture(), extra = {}) {
-    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: "light", ...(extra.timezoneId ? { timezoneId: extra.timezoneId, locale: "en-US" } : {}) });
+    const context = await browser.newContext({ viewport: { width: 1440, height: 1000 }, colorScheme: "light", timezoneId: "America/New_York", locale: "en-US" });
     contexts.push(context);
     const errors = [];
     const page = await context.newPage();
     page.on("pageerror", (e) => errors.push(e));
     await page.route("https://flight-deck.test/**", (route) => route.fulfill({ contentType: "text/html; charset=utf-8", body: html }));
-    if (extra.at) await page.clock.install({ time: extra.at });
+    await page.clock.install({ time: NOW });
     await page.addInitScript(inject, { data, ...extra });
     await page.goto("https://flight-deck.test/");
-    if (!extra.slow) await page.waitForFunction(() => document.querySelector("#summary").textContent !== "Loading…");
-    return { page, errors };
+    if (extra.slow !== true) await page.waitForFunction(() => document.querySelector("#summary").textContent !== "Loading…");
+    const text = (selector) => page.locator(selector).innerText().then(plain);
+    const texts = (selector) => page.locator(selector).allInnerTexts().then((list) => list.map(plain));
+    const status = (change) => page.evaluate((change) => testDb.push("status", { current: { ...testDb.data.status.current, ...change } }), change);
+    return { page, errors, text, texts, status };
   }
   try {
-    const { page, errors } = await open();
+    // The short view: what needs the owner, the phase, when everything is built, what they can see, their asks.
+    const { page, errors, text, texts, status } = await open();
     assert.deepEqual(await page.evaluate(() => testDb.subscriptions), ["status", "items", "answers"]);
-    assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Overview (6)");
-    assert.deepEqual(await page.locator("#root .item h3").allInnerTexts(), ["Approve the first release", "Check the settings", "Grant account access", "Confirm where this belongs", "Name this area", "Choose the study scope", "Review the comparison"]);
-    assert.equal(await page.locator("#root .tag", { hasText: "No area" }).count(), 2);
-    assert.equal(await page.locator(".board").count(), 0); // Only the active tab is rendered.
-    assert.equal(await page.locator("#summary").innerText(), "6 things need you");
-    assert((await page.locator("#status").innerText()).includes(await page.evaluate(() => new Date("2026-11-06T14:10:00Z").toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))));
-    assert((await page.locator("#status").innerText()).includes("Waiting for the first session"));
-    await page.locator("#item-release textarea").fill("Verify the rollback before the go");
-    await page.locator("#item-release button").click();
-    await page.waitForFunction(() => testDb.data.answers.release.note === "Verify the rollback before the go");
-    assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Overview (6)");
-    assert.equal(await page.locator("#item-release .go").count(), 1);
-    assert.equal(await page.locator("#item-release button").innerText(), "Save note"); // Saving on a gate is never the go.
+    assert.equal(await text("#summary"), "4 things need you · updated today 12:50 PM");
+    assert.equal(await text(".phase"), "Phase 2 of 3: Integration"); // The release waits for the owner's go, so it isn't counted
+    assert.equal(await text(".built"), "Everything built, ETA today 05:00 PM · 40% done"); // nor in the time until everything is built.
+    assert.equal(await text(".then"), "Then it waits for your go: First release");
+    assert.deepEqual(await texts(".see li"), ["Before and after, 12 screens", "The new checkout, on dev\ntoday 04:00 PM"]);
+    assert.equal(await page.locator(".see a").getAttribute("href"), "https://example.com/screens");
+    assert.equal(await page.locator(".steps").isVisible(), false);
+    assert.deepEqual(await texts("#root .item h3"), ["Check the settings", "Grant account access", "Choose the study scope", "Approve the first release", "Review the comparison"]);
+    assert.deepEqual(await texts("#root .tag"), ["Task"]); // A heading that names the kind needs no tag; "Before a later milestone" doesn't.
 
-    const choice = page.locator("#item-choose");
-    assert(await choice.locator('input[value="small"]').isChecked());
-    await choice.locator('input[value="wide"]').check();
-    await choice.locator("textarea").fill("Keep this draft across tabs");
-    await page.getByRole("tab", { name: "Service (2)", exact: true }).click();
-    assert.deepEqual(await page.locator(".steps th").allInnerTexts(), ["Step", "ETA"]); // No durations written: no Duration column.
-    assert.equal(await page.locator("#root .board-list li").count(), 5);
-    assert.equal(await page.locator("#root > :last-child .board").count(), 1); // What needs the owner comes before the list of work.
-    assert.deepEqual(await page.locator(".board-group h3").allInnerTexts(), ["Now", "Blocked", "Next", "Done"]);
-    assert.equal(await page.locator("#item-choose").count(), 0);
-    assert.equal(await page.locator("#item-answered textarea").inputValue(), "Checked");
-    await page.locator("#item-access input[type=checkbox]").check();
-    await page.locator("#item-access textarea").fill("Access is ready");
-    const input = await page.locator("#item-access textarea").elementHandle();
-    await page.evaluate(() => testDb.push("status", { ...testDb.data.status, api: { ...testDb.data.status.api, phase: "A changed phase" } }));
-    assert(await input.evaluate((node) => node === document.activeElement && node.isConnected));
-    assert((await page.locator("#status").innerText()).includes("A changed phase")); // The status holds no form: it updates while the owner types.
-    await page.locator("h1").click();
-    await page.waitForFunction(() => document.querySelector("#status").innerText.includes("A changed phase"));
-    assert.equal(await page.locator("#item-access textarea").inputValue(), "Access is ready");
-    await page.getByRole("tab", { name: "Pricing study (2)", exact: true }).click();
-    assert.equal(await choice.locator("textarea").inputValue(), "Keep this draft across tabs");
-    assert(await choice.locator('input[value="wide"]').isChecked());
-    await choice.getByRole("button", { name: "Save", exact: true }).click();
-    await page.waitForFunction(() => testDb.data.answers.choose);
-    assert.equal(await page.evaluate(() => testDb.data.answers.choose.choice), "wide");
-    await page.getByRole("tab", { name: "Overview (5)", exact: true }).click();
-    assert.equal(await choice.count(), 1); // An answered item stays, showing its saved answer, until the agent reads it.
-    assert.match(await choice.locator(".saved").innerText(), /^Saved .*\. It leaves this page once I've read it\.$/);
-    assert.equal(await page.locator("#item-release").count(), 1); // A gate still waits after a note.
+    // The details open on request, stay open across an update, and keep a keyboard user's place.
+    await page.locator(".more > summary").focus();
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(() => localStorage.getItem("flight-deck-more") === "open");
+    assert.deepEqual(await texts(".steps th"), ["Phase", "Duration", "ETA"]);
+    assert.deepEqual(await texts(".steps td.eta"), ["Done", "today 03:00 PM–03:30 PM", "today 05:00 PM", "30 min after your go"]);
+    assert.equal(await text('.step[aria-current="step"] .step-name'), "Integration");
+    assert.deepEqual(await texts(".board-group h4"), ["Now", "Blocked", "Next", "Done"]);
+    assert.equal(await page.locator(".board-list li").count(), 5);
+    await status({ done: ["One", "Two", "Three", "Hidden fourth"] });
+    assert(await page.locator(".steps").isVisible());
+    assert(await page.locator(".more > summary").evaluate((node) => node === document.activeElement));
+    assert.deepEqual(await page.locator(".lines").first().locator("li").allInnerTexts(), ["One", "Two", "Three"]);
 
-    await page.getByRole("tab", { name: "Service (2)", exact: true }).click();
-    await page.locator("#summary a").click(); // The count covers every area, so its link opens the Overview's list.
-    assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Overview (5)");
-    assert(await page.locator("#waiting").evaluate((node) => Math.abs(node.getBoundingClientRect().top) < innerHeight));
-    await page.getByRole("tab", { name: "Service (2)", exact: true }).click();
-    assert(await page.locator("#item-access input[type=checkbox]").isChecked());
-    await page.evaluate(() => { testDb.failSave = "invalid_argument"; });
-    await page.locator("#item-access button").click();
-    await page.getByText("This view can't save answers.", { exact: true }).waitFor();
-    assert.equal(await page.locator("#item-access textarea").inputValue(), "Access is ready");
-    await page.evaluate(() => { testDb.failSave = null; testDb.delaySave = 300; });
-    await page.locator("#item-access button").click();
-    await page.locator("#item-access textarea").fill("A newer draft during Save");
-    await page.waitForFunction(() => testDb.data.answers.access);
-    await page.locator("h1").click();
-    assert.equal(await page.locator("#item-access textarea").inputValue(), "A newer draft during Save");
-    await page.evaluate(() => testDb.push("status", { study: testDb.data.status.study }));
-    assert.equal(await page.getByRole("tab", { selected: true }).innerText(), "Overview (4)");
-    assert.equal(await page.evaluate(() => localStorage.getItem("flight-deck-tab")), "overview");
-    assert.equal(await page.locator("#item-release .tag").first().innerText(), "No area");
+    // Where the work is, through to the end.
+    const phases = (states, go) => [...states.map((state, i) => ({ name: "P" + (i + 1), state, eta: "2026-12-17T2" + i + ":00:00Z" })), ...(go ? [{ name: "Release", state: go, go: true, eta: "2026-12-18T14:00:00+0100" }] : [])];
+    for (const [milestones, title, built, then] of [
+      [phases(["done", "next"], "next"), "Phase 2 of 2: P2", "Everything built, ETA today 04:00 PM", "Then it waits for your go: Release"],
+      [phases(["now", "next"]), "Phase 1 of 2: P1", "Everything built, ETA today 04:00 PM", null],
+      [phases(["done", "done"], "next"), "Everything is built", null, "Waiting for your go: Release"],
+      [phases(["done", "done"], "now"), "On your go: Release", "ETA tomorrow 08:00 AM", null],
+      [phases(["done", "done"], "done"), "Everything is done", null, null],
+      [[{ name: "Only", state: "now" }], "Phase 1 of 1: Only", "No ETA yet", null],
+      [[], "Planning", null, null],
+    ]) {
+      await status({ percent: null, milestones, phase: "Planning" });
+      assert.deepEqual([await texts(".phase"), await texts(".built"), await texts(".then")], [[title], built ? [built] : [], then ? [then] : []]);
+    }
+    await status({ milestones: [{ name: "Built", state: "done" }, { name: "Review", state: "now" }, { name: "Release", state: "next", eta: " " }] });
+    assert.deepEqual(await texts(".steps td.eta"), ["Done", "No ETA yet", "No ETA yet"]); // A missing ETA shows; it never drops the column.
+    assert.deepEqual(await texts(".steps th"), ["Phase", "ETA"]); // No durations written: no Duration column.
+    await status({ see: [{ title: "The preview" }, { title: "Not a link", link: "javascript:alert(1)", eta: "tomorrow" }] });
+    assert.deepEqual([await text("#see-title"), await texts(".see li"), await page.locator(".see a").count()], ["Next for you to see", ["The preview\nNo ETA yet", "Not a link\ntomorrow"], 0]);
+    await status({ see: [], updated: "25 Oct, 14:10", milestones: null, done: null, now: null, next: null, board: Array.from({ length: 12 }, (_, i) => ({ title: "Work " + i, column: i < 2 ? "unknown" : "done" })) });
+    assert.equal(await page.locator(".see").count(), 0);
+    assert((await text("#summary")).endsWith("updated 25 Oct, 14:10")); // Not a time with its offset: shown as written.
+    assert.equal(await page.locator(".board-list li").count(), 10);
+    assert.deepEqual(await texts(".board-group h4"), ["Next", "Done"]); // Empty groups are left out.
+    await status({ board: [] });
+    assert.equal(await page.locator(".more").count(), 0); // Nothing more to show: no control for it.
+    // Text as an agent writes it, then the links it must give as [text, address].
+    const same = (list) => list.map((x) => [x, x]);
+    for (const [note, links] of [
+      ["See claude.ai/artifact/Abc123, then https://example.com/a?b=1.", [["claude.ai/artifact/Abc123", "https://claude.ai/artifact/Abc123"], ...same(["https://example.com/a?b=1"])]],
+      ["And [the page](https://example.com/c), [a draft](https://example.org/e_(1)).", [["the page", "https://example.com/c"], ["a draft", "https://example.org/e_(1)"]]],
+      ["(https://example.org/report_(latest)), `https://example.org/d` or **https://example.org/f**", same(["https://example.org/report_(latest)", "https://example.org/d", "https://example.org/f"])],
+      ["https://example.org/reports/(sales_(EMEA))/2026 https://example.org/?q=order* https://example.org/?f[]", same(["https://example.org/reports/(sales_(EMEA))/2026", "https://example.org/?q=order*", "https://example.org/?f[]"])],
+      ["[an open one](https://example.org/g and more", same(["https://example.org/g"])],
+      ["Not me@claude.ai/x, notclaude.ai/x, https://. or [this](javascript:alert(1))", []],
+    ]) {
+      await status({ board: [{ title: "Links", column: "done", note }] });
+      assert.deepEqual(await page.locator(".board-note a").evaluateAll((nodes) => nodes.map((n) => [n.innerText, n.getAttribute("href")])), links);
+      if (!note.includes("](http")) assert.equal(await text(".board-note"), note); // No word of the note is lost.
+    }
     assert.deepEqual(errors, []);
 
-    // Milestones are a table of Step, Duration and ETA; times show in the viewer's zone (New York here) and the
-    // phase line carries the last milestone's ETA. Any common ISO 8601 offset form parses.
-    const timed = await open({ status: { current: { phase: "Stage B of 2", percent: 40, updated: "2026-12-17 12:50:00-05:00", milestones: [
-      { name: "Spike", state: "done", duration: "2 h", eta: "2026-12-17T10:00:00Z" },
-      { name: "Window across the clock change", state: "next", eta: ["2026-11-01T05:45:00Z", "2026-11-01T06:15:00Z"] },
-      { name: "Stage B", state: "now", duration: "1–1.5 h", eta: ["2026-12-17T20:00:00Z", "2026-12-17T20:30:00.123456Z"] },
-      { name: "Checks", state: "next", duration: "1 h", eta: "2026-12-17T16:00:00Z" },
+    // Answers: a gate waits for the go in chat, a decision comes preselected, a draft survives everything but its own Save.
+    const asks = await open();
+    const gate = asks.page.locator("#item-release"), choice = asks.page.locator("#item-choose"), access = asks.page.locator("#item-access");
+    assert.equal(await gate.locator(".go").count(), 1);
+    assert.equal(await gate.locator("button").innerText(), "Save note"); // Saving on a gate is never the go.
+    await gate.locator("textarea").fill("Verify the rollback before the go");
+    await gate.locator("button").click();
+    await asks.page.waitForFunction(() => testDb.data.answers.release.note === "Verify the rollback before the go");
+    assert((await asks.text("#summary")).startsWith("4 things need you"));
+    assert(await choice.locator('input[value="small"]').isChecked());
+    await choice.locator('input[value="wide"]').check();
+    await choice.locator("textarea").fill("Keep this draft");
+    await access.locator("input[type=checkbox]").check();
+    await access.locator("textarea").fill("Access is ready");
+    const input = await access.locator("textarea").elementHandle();
+    await asks.status({ phase: "", milestones: [{ name: "A changed phase", state: "now", eta: "2026-12-17T18:20:00Z" }] });
+    assert(await input.evaluate((node) => node === document.activeElement && node.isConnected));
+    assert.equal(await asks.text(".phase"), "Phase 1 of 1: A changed phase"); // The status holds no form: it updates while the owner types.
+    await asks.page.clock.fastForward("00:21:00"); // An ETA passes, then the day turns, with the draft still in focus.
+    await asks.page.waitForFunction(() => document.querySelector(".built .late"));
+    assert.equal(await asks.text(".built"), "Late, was today 01:20 PM · 40% done");
+    await asks.page.clock.fastForward("20:00:00");
+    await asks.page.waitForFunction(() => !document.querySelector("#summary").innerText.includes("today"));
+    assert(await input.evaluate((node) => node === document.activeElement && node.value === "Access is ready"));
+    await asks.page.locator("h1").click();
+    assert.equal(await choice.locator("textarea").inputValue(), "Keep this draft");
+    assert(await choice.locator('input[value="wide"]').isChecked());
+    await choice.getByRole("button", { name: "Save", exact: true }).click();
+    await asks.page.waitForFunction(() => testDb.data.answers.choose);
+    assert.equal(await asks.page.evaluate(() => testDb.data.answers.choose.choice), "wide");
+    assert((await asks.text("#summary")).startsWith("3 things need you"));
+    assert.match(await choice.locator(".saved").innerText(), /^Saved .*\. It leaves this page once I've read it\.$/); // It stays until the agent reads it.
+    await asks.page.evaluate(() => { testDb.failSave = "invalid_argument"; });
+    await access.locator("button").click();
+    await asks.page.getByText("This view can't save answers.", { exact: true }).waitFor();
+    assert.equal(await access.locator("textarea").inputValue(), "Access is ready");
+    await asks.page.evaluate(() => { testDb.failSave = null; testDb.delaySave = 300; });
+    await access.locator("button").click();
+    await access.locator("textarea").fill("A newer draft during Save");
+    await asks.page.clock.runFor(400);
+    await asks.page.waitForFunction(() => testDb.data.answers.access);
+    await asks.page.locator("h1").click();
+    assert.equal(await access.locator("textarea").inputValue(), "A newer draft during Save");
+    await asks.page.locator("#summary a").click();
+    assert(await asks.page.locator("#waiting").evaluate((node) => Math.abs(node.getBoundingClientRect().top) < 40));
+    // A page that held several initiatives: each card left on it still says which it was for.
+    await asks.page.evaluate(() => { testDb.push("status", { api: { phase: "Old area" } }); testDb.push("items", { old: { ...testDb.data.items.access, area: "api" } }); });
+    assert.equal(await asks.text("#status"), "No status yet.");
+    assert.equal(await asks.page.locator("#item-old .tag").first().innerText(), "api");
+    assert.deepEqual(asks.errors, []);
+
+    // Any common ISO 8601 offset form parses, a range across a clock change names its zones, other text stays as written.
+    const timed = await open({ status: { current: { updated: "2026-12-17 12:50:00-05:00", milestones: [
+      { name: "Window", state: "next", eta: ["2026-11-01T05:45:00Z", "2026-11-01T06:15:00Z"] },
+      { name: "Build", state: "now", eta: ["2026-12-17T20:00:00Z", "2026-12-17T20:30:00.123456Z"] },
       { name: "Docs", state: "next", eta: "after the checks" },
-      { name: "On dev for you to test", state: "next", eta: "2026-12-18T14:00:00+0100" },
-    ] } }, items: { draft: task(undefined, "A task with a draft") }, answers: {} }, { at: "2026-12-17T18:00:00Z", timezoneId: "America/New_York" });
-    const plain = (texts) => texts.map((x) => x.replace(/\u202f/g, " "));
-    const cells = (selector) => timed.page.locator(selector).allInnerTexts().then(plain);
-    assert.deepEqual(await cells(".steps th"), ["Step", "Duration", "ETA"]);
-    assert.deepEqual(await cells(".steps td.duration"), ["2 h", "", "1–1.5 h", "1 h", "", ""]);
-    assert.deepEqual(await cells(".steps td.eta"), ["Done", "Late, was Sun, Nov 1 01:45 AM EDT–01:15 AM EST", "today 03:00 PM–03:30 PM", "Late, was today 11:00 AM", "after the checks", "tomorrow 08:00 AM"]);
-    assert.equal(await timed.page.locator('.step[aria-current="step"] .step-name').innerText(), "Stage B");
-    assert.deepEqual(await cells(".phase .pct"), ["40% done · ETA tomorrow 08:00 AM"]);
-    assert.deepEqual(await cells("#summary"), ["1 thing needs you · updated today 12:50 PM"]);
-    // With a draft in focus, the agent finishes Checks and moves Stage B: the status follows at once, and the old
-    // ETA passing raises no Late. Then the new one passes, and the day turns.
-    await timed.page.locator("#item-draft textarea").fill("Half-written note");
-    await timed.page.evaluate(() => testDb.push("status", { current: { ...testDb.data.status.current, milestones: testDb.data.status.current.milestones.map((m) =>
-      m.name === "Checks" ? { ...m, state: "done" } : m.name === "Stage B" ? { ...m, eta: ["2026-12-17T21:00:00Z", "2026-12-17T21:30:00,123456000Z"] } : m) } }));
-    assert.deepEqual((await cells(".steps td.eta")).slice(2, 4), ["today 04:00 PM–04:30 PM", "Done"]);
-    await timed.page.clock.fastForward("02:31:00");
-    assert.equal(await timed.page.locator(".steps .late").count(), 1);
-    await timed.page.clock.fastForward("01:00:00");
-    await timed.page.waitForFunction(() => document.querySelectorAll(".steps .late").length === 2);
-    await timed.page.clock.fastForward("08:30:00");
-    await timed.page.waitForFunction(() => document.querySelectorAll(".steps td.eta")[5].innerText.startsWith("today"));
-    assert((await cells(".phase .pct"))[0].endsWith("ETA today 08:00 AM"));
-    assert.equal(await timed.page.evaluate(() => document.activeElement === document.querySelector("#item-draft textarea")), true);
-    assert.equal(await timed.page.locator("#item-draft textarea").inputValue(), "Half-written note");
-    await timed.page.setViewportSize({ width: 390, height: 1000 }); // Phones: the duration moves under the step name.
-    assert(await timed.page.locator(".step-name .inline-duration").first().isVisible());
-    assert.equal(await timed.page.locator(".steps .duration").first().isVisible(), false);
-    if (process.env.CAPTURE_DIR) for (const theme of ["light", "dark"]) for (const width of [1440, 390]) {
-      await timed.page.emulateMedia({ colorScheme: theme });
-      await timed.page.setViewportSize({ width, height: 1000 });
-      fs.mkdirSync(process.env.CAPTURE_DIR, { recursive: true });
-      await timed.page.locator(".status").screenshot({ path: path.join(process.env.CAPTURE_DIR, `${theme}-${width}-milestones.png`) });
-    }
+      { name: "On dev", state: "next", eta: "2026-12-18T14:00:00+0100" },
+    ] } }, items: {}, answers: {} }, { remembered: "open" });
+    assert.deepEqual(await timed.texts(".steps td.eta"), ["Late, was Sun, Nov 1 01:45 AM EDT–01:15 AM EST", "today 03:00 PM–03:30 PM", "after the checks", "tomorrow 08:00 AM"]);
+    assert.equal(await timed.text("#summary"), "Nothing needs you · updated today 12:50 PM");
+    assert.equal(await timed.text("#root"), "");
     assert.deepEqual(timed.errors, []);
 
-    const single = await open({ status: { current: { phase: "Phase 1", updated: "25 Oct, 14:10", done: ["One", "Two", "Three", "Hidden fourth"] } }, items: { task: task(undefined, "A single ask") }, answers: {} });
-    assert.equal(await single.page.locator("#summary").innerText(), "1 thing needs you · updated 25 Oct, 14:10"); // Not a time with its offset: shown as written.
-    assert.equal(await single.page.locator(".waiting").count(), 0); // Said once, under the title.
-    assert.equal(await single.page.getByRole("tab").count(), 0);
-    assert.equal(await single.page.getByRole("tabpanel").count(), 0);
-    assert.equal(await single.page.locator(".board").count(), 0);
-    assert.equal(await single.page.locator(".status .lines li").count(), 3);
-    assert.equal(await single.page.locator("#item-task .tag").count(), 0); // "Needs you now" already says it is a task.
-    assert.equal(await single.page.locator(".steps").count(), 0);
-    await single.page.evaluate(() => testDb.push("status", { current: { ...testDb.data.status.current, milestones: [{ name: "Built", state: "done" }, { name: "Review", state: "now", duration: "2 h" }, { name: "Release", state: "next", eta: " " }] } }));
-    assert.deepEqual(await single.page.locator(".steps td.eta").allInnerTexts(), ["Done", "No ETA yet", "No ETA yet"]); // A missing ETA shows; it never drops the column.
-    await single.page.evaluate(() => testDb.push("status", { ...testDb.data.status, api: { phase: "New area", kind: "unrecognized" } }));
-    assert.equal(await single.page.getByRole("tab").count(), 3); // current remains visible beside an area.
-    assert.equal(await single.page.locator("#item-task .tag").first().innerText(), "No area");
-    await single.page.getByRole("tab", { name: "current (0)", exact: true }).click();
-    await single.page.evaluate(() => testDb.push("status", { current: { phase: "Phase 1", board: Array.from({ length: 12 }, (_, i) => ({ title: "Work " + i, column: i < 2 ? "unknown" : "done" })) } }));
-    assert.equal(await single.page.getByRole("tab").count(), 0);
-    assert.equal(await single.page.locator(".board-list li").count(), 10);
-    assert.deepEqual(await single.page.locator(".board-group h3").allInnerTexts(), ["Next", "Done"]); // Empty groups are left out.
-    assert.deepEqual(await single.page.locator(".board-group").first().locator(".board-title").allInnerTexts(), ["Work 0", "Work 1"]);
-    await single.page.evaluate(() => testDb.push("status", { current: { phase: "Phase 1", board: [{ title: "Links", column: "done", note: "See claude.ai/artifact/Abc123, https://example.com/a?b=1. And [the page](https://example.com/c). Or (https://example.org/report_(latest)), `https://example.org/d` and [a draft](https://example.org/e_(1)). Not me@claude.ai/x or notclaude.ai/x or javascript:alert(1)" }] } }));
-    assert.deepEqual(await single.page.locator(".board-note a").evaluateAll((nodes) => nodes.map((n) => [n.innerText, n.getAttribute("href")])),
-      [["claude.ai/artifact/Abc123", "https://claude.ai/artifact/Abc123"], ["https://example.com/a?b=1", "https://example.com/a?b=1"], ["the page", "https://example.com/c"],
-       ["https://example.org/report_(latest)", "https://example.org/report_(latest)"], ["https://example.org/d", "https://example.org/d"], ["a draft", "https://example.org/e_(1)"]]);
-
-    for (const extra of [{ remembered: "area:api" }, { remembered: "area:gone" }, { storageBlocked: true }]) {
-      const opened = await open(fixture(), extra);
-      assert.equal(await opened.page.getByRole("tab", { selected: true }).innerText(), extra.remembered === "area:api" ? "Service (2)" : "Overview (6)");
-      assert.deepEqual(opened.errors, []);
-    }
+    // Nothing is claimed while loading, when storage or the database is missing, or after a failed read.
+    const loading = await open(fixture(), { slow: true });
+    assert.equal((await loading.text(".wrap")).trim().split(/\n+/).pop(), "Loading…");
+    const blocked = await open(fixture(), { storageBlocked: true });
+    assert.equal(await blocked.page.locator(".steps").isVisible(), false);
+    assert.deepEqual(blocked.errors, []);
     for (const unavailable of ["absent", "null", "rejected"]) {
       const opened = await open(fixture(), { unavailable });
-      assert((await opened.page.locator(".notice").innerText()).includes(unavailable === "rejected" ? "couldn't load" : "claude.ai"));
-      assert.equal(await opened.page.locator("#summary").innerText(), ""); // No claim about what waits when nothing could load.
-      assert.equal(await opened.page.locator("#status").innerText(), "");
+      assert((await opened.text(".notice")).includes(unavailable === "rejected" ? "couldn't load" : "claude.ai"));
+      assert.deepEqual([await opened.text("#summary"), await opened.text("#status")], ["", ""]);
       assert.deepEqual(opened.errors, []);
     }
-    const loading = await open(fixture(), { slow: true });
-    assert.equal((await loading.page.locator(".wrap").innerText()).trim().split(/\n+/).pop(), "Loading…"); // Nor while it loads.
-    const noStatus = await open(fixture(), { noStatus: true }); // Which layout it is isn't known, so no card can be answered for the wrong area.
-    assert((await noStatus.page.locator("#status").innerText()).includes("The status couldn't load"));
-    assert.equal(await noStatus.page.locator(".item").count(), 0);
-    assert.equal(await noStatus.page.locator("#summary").innerText(), "");
-    const failed = await open();
-    await failed.page.evaluate(() => testDb.fail("status"));
-    assert((await failed.page.locator("#status").innerText()).includes("The status couldn't load"));
-    assert.equal(await failed.page.locator(".item").count(), 7); // Loaded once: the cards, and any draft in them, stay.
+    const failed = await open(fixture(), { slow: "status" });
+    assert((await failed.text("#status")).includes("The status couldn't load"));
+    assert.equal(await failed.page.locator(".item").count(), 5);
     await failed.page.evaluate(() => testDb.fail("answers"));
-    assert((await failed.page.locator("#root").innerText()).includes("The list couldn't load"));
-    assert(!/need/.test(await failed.page.locator("#summary").innerText()));
-    const keyboard = (await open()).page;
-    await keyboard.getByRole("tab", { name: "Overview (6)", exact: true }).focus();
-    await keyboard.keyboard.press("ArrowRight");
-    assert.equal(await keyboard.getByRole("tab", { selected: true }).innerText(), "Service (2)");
-    assert.equal(await keyboard.getByRole("tabpanel").getAttribute("aria-labelledby"), "tab-area:api");
-    await keyboard.keyboard.press("End");
-    assert.equal(await keyboard.getByRole("tab", { selected: true }).innerText(), "Pricing study (2)");
+    assert((await failed.text("#root")).includes("The list couldn't load"));
+    assert.equal(await failed.text("#summary"), "");
 
-    const visual = (await open()).page;
+    // Both themes, short and open, at every width, with long words too.
+    const visual = await open(fixture());
+    const fits = () => visual.page.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth);
     for (const theme of ["light", "dark"]) {
-      await visual.emulateMedia({ colorScheme: theme });
+      await visual.page.emulateMedia({ colorScheme: theme });
       for (const width of [1440, 768, 390, 360, 320]) {
-        await visual.setViewportSize({ width, height: 1000 });
-        for (const tab of ["Overview (6)", "Service (2)", "Pricing study (2)"]) {
-          await visual.getByRole("tab", { name: tab, exact: true }).click();
-          assert(await visual.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth), `${theme}, ${width}, ${tab}: horizontal scroll`);
-          if (tab === "Service (2)") {
-            const [head, list] = await visual.locator(".board-group").first().evaluate((node) => [...node.children].map((n) => ({ x: n.getBoundingClientRect().x, y: n.getBoundingClientRect().y })));
-            assert(width <= 640 ? head.x === list.x && head.y < list.y : head.x < list.x && head.y === list.y); // The state's name sits above its work on a phone, beside it on a desktop.
+        await visual.page.setViewportSize({ width, height: 1000 });
+        for (const view of ["short", "open"]) {
+          if ((await visual.page.locator(".more").evaluate((node) => node.open)) !== (view === "open")) await visual.page.locator(".more > summary").click();
+          assert(await fits(), `${theme}, ${width}, ${view}: horizontal scroll`);
+          if (view === "open") {
+            const [head, list] = await visual.page.locator(".board-group").first().evaluate((node) => [...node.children].map((n) => ({ x: n.getBoundingClientRect().x, y: n.getBoundingClientRect().y })));
+            assert(width <= 640 ? head.x === list.x && head.y < list.y : head.x < list.x && head.y === list.y); // A state's name sits above its work on a phone, beside it on a desktop.
+            assert.equal(await visual.page.locator(".steps .duration").first().isVisible(), width > 480); // On a phone the duration moves under the phase's name.
+            assert.equal(await visual.page.locator(".inline-duration").first().isVisible(), width <= 480);
           }
-          if (process.env.CAPTURE_DIR && width >= 390) {
+          for (const target of await visual.page.locator("summary, button, .see a, .check, .opt").all()) assert((await target.boundingBox()).height >= 44);
+          if (process.env.CAPTURE_DIR && (width === 1440 || width === 390)) {
             fs.mkdirSync(process.env.CAPTURE_DIR, { recursive: true });
-            const height = await visual.evaluate(() => document.documentElement.scrollHeight);
-            for (let top = 0, part = 1; top < height; top += 2500, part++) {
-              await visual.screenshot({ path: path.join(process.env.CAPTURE_DIR, `${theme}-${width}-${tab.split(" ")[0].toLowerCase()}-${part}.png`), fullPage: true, clip: { x: 0, y: top, width, height: Math.min(2500, height - top) } });
-            }
+            await visual.page.screenshot({ path: path.join(process.env.CAPTURE_DIR, `${theme}-${width}-${view}.png`), fullPage: true });
           }
         }
       }
     }
-    await visual.emulateMedia({ forcedColors: "active" });
-    const selectedBorder = await visual.getByRole("tab", { selected: true }).evaluate((node) => getComputedStyle(node).borderBottomStyle);
-    assert.equal(selectedBorder, "solid");
-    assert.equal(await visual.locator('.tab[aria-selected="false"]').first().evaluate((node) => getComputedStyle(node).borderBottomStyle), "none");
+    const long = "Long".repeat(100);
+    await visual.status({ milestones: [{ name: long, state: "now", duration: long, eta: long }, { name: long, state: "next", go: true }], see: [{ title: long, link: "https://example.com" }, { title: long, eta: long }], done: [long], board: [{ title: long, column: "now", note: long }] });
+    assert(await fits());
     // The dark palette is written twice, for the device's setting and for the viewer's choice; the two must not drift.
     const dark = [...html.matchAll(/:root(?::not\(\[data-theme="light"\]\)|\[data-theme="dark"\])\s*\{([^}]*)\}/g)].map((m) => m[1].replace(/\s+/g, " ").trim());
     assert.equal(dark.length, 2);
     assert.equal(dark[0], dark[1]);
-    const empty = await open({ status: { api: { phase: "Ready" } }, items: {}, answers: {} });
-    assert.equal(await empty.page.getByRole("tab", { selected: true }).innerText(), "Overview (0)");
-    assert.equal(await empty.page.locator("#summary").innerText(), "Nothing needs you");
-    assert.equal(await empty.page.locator("#root").innerText(), "");
-    await visual.evaluate(() => testDb.push("status", Object.fromEntries(Object.entries(testDb.data.status).map(([id, area]) => [id, { ...area, name: "Long".repeat(100), where: "Folder".repeat(100), milestones: [{ name: "Milestone".repeat(60), state: "now", duration: "Hours".repeat(30), eta: "Later".repeat(40) }], board: [{ title: "Work".repeat(100), column: "now", note: "Evidence".repeat(100) }] }]))));
-    for (const tab of ["Overview", "Long"]) {
-      await visual.getByRole("tab", { name: new RegExp("^" + tab) }).first().click();
-      assert(await visual.evaluate(() => document.documentElement.scrollWidth === document.documentElement.clientWidth));
-    }
-    console.log("ok: owner page modes, answers, drafts, tabs, boards, milestone ETAs, failures and both themes at 1440/768/390/360/320");
+    console.log("ok: owner page short view, details, answers, drafts, ETAs, links, failures and both themes at 1440/768/390/360/320");
   } finally {
     for (const context of contexts) await context.close();
     await browser.close();

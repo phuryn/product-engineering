@@ -2,6 +2,14 @@
 
 Each heading is a rule from `SKILL.md`, with the case that taught it.
 
+## Put the quick status, the decisions and anything to see first.
+
+- `2026-12-26`, the owner, reading an agent product's page on a phone: "the most important thing for a person is quick status + decisions to make + when there's something to see". The page showed every phase, three lists and eight cards before the line saying nothing was needed. The owner asked for "phase x/y + ETA till everything built", the release left out because it "needs my go", and the rest behind a "more" link.
+
+## Each initiative has its own page and its own link.
+
+- `2026-12-26`, the owner, on the tabs a page had for several pieces of work: "I never understood those tabs anyway", and "This has never worked. I'd rather keep separate artifacts for each initiative." The tabs had shipped on 2026-11-06.
+
 ## Give each milestone its duration and, until it is done, an ETA.
 
 - `2026-12-20`, a desktop-and-phone agent product: a stage estimated at 5 to 7 hours closed in 44 minutes, and the owner's page kept the next stage at 9 to 14 hours until the owner asked; it took 94 minutes.

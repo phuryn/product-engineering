@@ -15,30 +15,30 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
-from urllib.parse import unquote
 
 HELP = ("STATUS.md of the initiative this build belongs to, or 'none' for a single handoff. "
         "Required for a new session that writes")
 INITIATIVE = re.compile(r"^\W*initiative\W*:\W*(\w.*)", re.IGNORECASE)
-BETWEEN = (re.compile(r"\s+[·•|]\s+"), re.compile(r"\s+[–—-]\s+"))  # a dash separates only where no dot or bar does
+REWRITTEN = re.compile(r"(.*)[·•|–—,-]\s+\W*rewritten\b", re.IGNORECASE)  # up to the last one: a name may hold the word
+STATE = re.compile(r"\s[·•|–—-]\s+\W*(running|shipped)\b", re.IGNORECASE)
 PAGE = re.compile(r"^\W*owner\S{0,2}\s+page(?:\s*\([^)]*\))?\W*?:(.*)", re.IGNORECASE)
 LINK = re.compile(r"https?://\w[\w-]*(\.[\w-]+)+", re.IGNORECASE)
-LOCAL = re.compile(r"\]\(<?([^)>]*OWNER\.md)|([^<>()\[\]`*\"']*OWNER\.md)")  # a Markdown link's target, else the path as written
 LAG_SECONDS = 3600
 NEXT = ("Load the flight-deck skill and send the owner the page's link before this build starts. "
         "For a single handoff, such as one small fix, pass --deck none.")
 
 
+def state_of(named: str) -> str | None:
+    """'running' or 'shipped': the last one before the time it was rewritten, since the name may hold either word."""
+    before = REWRITTEN.match(named)
+    states = STATE.findall(before[1] if before else named)
+    return states[-1].lower() if states else None
+
+
 def has_page(lines: list[str], status: Path) -> bool:
-    """The owner's page is a link on its own line, or an OWNER.md: the one that line names, else beside the status."""
-    for line in lines:
-        named = PAGE.search(line)
-        if named and LINK.search(named[1]):
-            return True
-        path = named and LOCAL.search(named[1])
-        if path:
-            return (status.parent / unquote(path[1] or path[2]).strip()).is_file()
-    return status.with_name("OWNER.md").is_file()
+    """The owner's page is a link on its own line, or an OWNER.md beside the status."""
+    named = filter(None, map(PAGE.search, lines))
+    return any(LINK.search(found[1]) for found in named) or status.with_name("OWNER.md").is_file()
 
 
 def problem(value: str | None) -> str | None:
@@ -58,16 +58,14 @@ def problem(value: str | None) -> str | None:
     if not named:
         return (f"--deck: nothing near the top of {status} says which initiative it is for. "
                 f"Add a line such as {example}. {NEXT}")
-    between = next((mark for mark in BETWEEN if mark.search(named)), BETWEEN[0])
-    states = [re.match(r"\W*(running|shipped)\b", part, re.IGNORECASE) for part in between.split(named)[1:]]
-    state = next((found[1].lower() for found in states if found), None)
+    state = state_of(named)
     if state == "shipped":
         return f"--deck: {status} belongs to work that has shipped ({named}). Archive it and start a fresh one. {NEXT}"
     if not state:
         return f"--deck: {status} doesn't say its initiative is running ({named}). Write it as {example}. {NEXT}"
     if not has_page(lines, status):
-        return (f"--deck: {status} gives no owner's page. Add a line 'Owner's page: <link>'; where there is no "
-                f"Artifact tool, name its OWNER.md there. {NEXT}")
+        return (f"--deck: {status} gives no owner's page. Add a line 'Owner's page: <link>', or keep OWNER.md beside "
+                f"it where there is no Artifact tool. {NEXT}")
     log = status.with_name("LOG.md")
     if not log.is_file():
         return f"--deck: no LOG.md beside {status}. A flight deck is the pair and the owner's page. {NEXT}"

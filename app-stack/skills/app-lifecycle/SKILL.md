@@ -75,7 +75,7 @@ Each stage in depth — what doing it well looks like, the owner's part, the tra
 
 **Close each stage from coordinator evidence while keeping phase checks together.** These rules apply during the build, never as a separate later task:
 
-- **Start a fresh flight deck before the first phase of each initiative.** Apply the `flight-deck` skill to set up its status, log and owner's page area, and send the owner the link, before background builders or reviews start.
+- **Start a fresh flight deck before the first phase of each initiative.** Apply the `flight-deck` skill to set up its status, log and owner's page, and send the owner the link, before background builders or reviews start.
 - **Project the plan's status through `flight-deck` for owner progress reports.** "Where are we" and status decks use its files and the owner's page, never a separate account.
 - **Prove an untested premise live before a stage builds on it.** A wrong premise found in review costs a redesign and another round. When the design rests on something nobody has seen work, such as an id that survives a restart, prove it in a probe of a few minutes first.
 - **Tests and docs land with the change.** Each stage implements end-to-end tests of journeys it adds or changes; the gate reruns older journeys. Apply `test-harness` for suite placement, including live or operator steps costing money or needing an inbox. A bug fix lands with a test failing before the fix; correct every doc line the change made false. Exceptions need the owner's recorded choice in the plan.
