@@ -49,6 +49,7 @@ grok --resume "$SID" --prompt-file "$S/turn-2.md" --cwd <repo> \
 
 - **Name the session with `--session-id <uuid>` and continue with `--resume <uuid>`.** Resume keeps its context: a word given in the first turn came back from the second (observed 2026-11-02). Save the id in a file beside the brief. Don't rely on `-c`: it continues whichever session ran most recently in the directory.
 - **`--always-approve` is what lets it read at all.** Without it, Grok can't approve its own reads and exits 0 after a sentence of preamble that reads like an answer. With the read-only allowlist above, approving everything approves only reading.
+- **A read-only peer's tools can't write, but hooks still run.** Hooks from the user's own settings and installed Claude Code plugins ran in such a run, and so did a trusted repository's (1.0.116, Windows 11, 2026-12-26). A hook runs any command with the user's rights, so use the reviewer's setup for a repository you don't control.
 - **Let a peer load the trusted folder's instructions and compatible skills.** In a folder Grok trusts, it reads the project's instruction files and skills found through Claude compatibility. `grok inspect` lists them. This suits a peer and is why the reviewer turns it off.
 
 ## Builder

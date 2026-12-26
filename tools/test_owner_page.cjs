@@ -222,6 +222,18 @@ const NOW = "2026-12-17T18:00:00Z";
     await asks.page.waitForFunction(() => testDb.data.answers.access);
     await asks.page.locator("h1").click();
     assert.equal(await access.locator("textarea").inputValue(), "A newer draft during Save");
+    // A note without the tick leaves the task waiting, and the page says so.
+    await access.locator("input[type=checkbox]").uncheck();
+    await access.locator("button").click();
+    await asks.page.clock.runFor(400);
+    await asks.page.waitForFunction(() => testDb.data.answers.access.done === false);
+    assert((await asks.text("#summary")).startsWith("3 things need you"));
+    assert.match(await access.locator(".saved").innerText(), /^Saved .*\. It stays here until you've done it\.$/);
+    await access.locator("input[type=checkbox]").check();
+    await access.locator("button").click();
+    await asks.page.clock.runFor(400);
+    await asks.page.waitForFunction(() => testDb.data.answers.access.done === true);
+    assert((await asks.text("#summary")).startsWith("2 things need you"));
     await asks.page.locator("#summary a").click();
     assert(await asks.page.locator("#waiting").evaluate((node) => Math.abs(node.getBoundingClientRect().top) < 40));
     // A page that held several initiatives: each card left on it still says which it was for.
