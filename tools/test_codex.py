@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regression checks for session handling in the delegation skill's Codex wrapper, without starting Codex.
+"""Regression checks for the delegation skill's Codex wrapper and its flight-deck check, without starting Codex.
 
 Run with `python -B tools/test_codex.py`.
 """
@@ -10,6 +10,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -19,9 +20,12 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "agent-teams/skills/delegation/scripts/codex.py"
+sys.path.insert(0, str(SCRIPT.parent))  # the wrapper imports deck_check from its own folder
 spec = importlib.util.spec_from_file_location("codex_wrapper", SCRIPT)
 codex = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(codex)
+
+import deck_check  # noqa: E402  (found through the path above)
 
 
 def fake_codex(cmd, work_dir):
@@ -80,7 +84,7 @@ class ResumeSandboxTests(unittest.TestCase):
         self.assertEqual(self.stdin, prompt)
 
     def test_resume_resends_the_sessions_sandbox(self):
-        self.run_wrapper("--new", "--sandbox", "danger-full-access")
+        self.run_wrapper("--new", "--deck", "none", "--sandbox", "danger-full-access")
         cmd, err = self.run_wrapper()
         self.assertEqual(cmd[1:3], ["exec", "resume"])
         self.assertIn('sandbox_mode="danger-full-access"', cmd)
@@ -88,7 +92,7 @@ class ResumeSandboxTests(unittest.TestCase):
         self.assertNotIn("warning", err)
 
     def test_a_sandbox_with_writable_roots_reads_as_its_first_word(self):
-        _, err = self.run_wrapper("--new", "--sandbox", "workspace-write")
+        _, err = self.run_wrapper("--new", "--deck", "none", "--sandbox", "workspace-write")
         self.assertIn("sandbox: workspace-write\n", err)
         self.assertNotIn("warning", err)
 
@@ -105,7 +109,7 @@ class ResumeSandboxTests(unittest.TestCase):
         self.assertIn('sandbox_mode="workspace-write"', cmd)
 
     def test_session_id_takes_the_markers_sandbox_only_for_its_own_session(self):
-        self.run_wrapper("--new", "--sandbox", "workspace-write")
+        self.run_wrapper("--new", "--deck", "none", "--sandbox", "workspace-write")
         cmd, _ = self.run_wrapper("--session", "s-1")
         self.assertIn('sandbox_mode="workspace-write"', cmd)
         cmd, err = self.run_wrapper("--session", "s-other")
@@ -139,10 +143,67 @@ class ResumeSandboxTests(unittest.TestCase):
         self.assertNotIn("resume", cmd)
 
     def test_a_narrower_reported_sandbox_warns(self):
-        self.run_wrapper("--new", "--sandbox", "workspace-write")
+        self.run_wrapper("--new", "--deck", "none", "--sandbox", "workspace-write")
         with mock.patch.object(codex, "_sandbox_args", return_value=[]):
             _, err = self.run_wrapper()
         self.assertIn("warning: requested sandbox workspace-write but codex ran under read-only", err)
+
+    def test_a_new_builder_waits_for_its_flight_deck(self):
+        for args in (("--new",), ()):
+            with self.subTest(args=args), self.assertRaises(SystemExit) as failure:
+                self.run_wrapper(*args, "--sandbox", "danger-full-access")
+            self.assertIn("needs --deck", str(failure.exception))
+            self.assertEqual(self.calls, [])
+
+    def test_a_peer_and_a_builders_next_turn_need_no_flight_deck(self):
+        self.run_wrapper("--new")
+        self.run_wrapper("--new", "--deck", "none", "--sandbox", "workspace-write")
+        self.run_wrapper()
+        self.run_wrapper("--session", "s-1", "--sandbox", "workspace-write")
+        self.assertEqual(len(self.calls), 4)
+
+
+class DeckCheckTests(unittest.TestCase):
+    READY = ("# Status\n\nInitiative: phone sign-in · running · rewritten 2026-10-25 14:10\n"
+             "Owner's page: https://example.com/page\n\n## RESUME\n")
+
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.status = Path(tmp.name) / "STATUS.md"
+
+    def check(self, text):
+        self.status.write_text(text, encoding="utf-8")
+        return deck_check.problem(str(self.status))
+
+    def test_a_current_pair_with_the_owners_page_is_ready(self):
+        self.assertIsNone(self.check(self.READY))
+        self.assertIsNone(deck_check.problem(str(self.status.parent)))
+        self.assertIsNone(self.check(self.READY.replace("Initiative:", "**Initiative:**").replace("Owner's", "- Owner\u2019s")))
+        self.assertIsNone(self.check(self.READY.replace("rewritten", "running (sign-up shipped 20 Oct), rewritten")))
+
+    def test_a_single_handoff_says_none(self):
+        self.assertIsNone(deck_check.problem("none"))
+
+    def test_what_is_missing_is_named(self):
+        for text, reason in ((self.READY.replace("running", "shipped"), "has shipped"),
+                             ("# Status\nOwner's page: https://example.com/page\n", "which initiative"),
+                             (self.READY.replace("https://example.com/page", "to do"), "no owner's page")):
+            with self.subTest(reason=reason):
+                self.assertIn(reason, self.check(text))
+        self.assertIn("no file at", deck_check.problem(str(self.status.with_name("missing.md"))))
+
+    def test_owner_md_stands_in_for_the_page(self):
+        self.status.with_name("OWNER.md").write_text("# What I need from you\n", encoding="utf-8")
+        self.assertIsNone(self.check(self.READY.replace("https://example.com/page", "OWNER.md")))
+
+    def test_a_status_the_log_left_behind_waits(self):
+        log = self.status.with_name("LOG.md")
+        log.write_text("a decision\n", encoding="utf-8")
+        self.assertIsNone(self.check(self.READY))
+        written = self.status.stat().st_mtime
+        os.utime(log, (written + 5 * 3600, written + 5 * 3600))
+        self.assertIn("5.0 hours after", deck_check.problem(str(self.status)))
 
 
 if __name__ == "__main__":

@@ -78,12 +78,18 @@ class EffortCeilingTests(unittest.TestCase):
         for mode in ("consult", "review"):
             with self.subTest(mode=mode):
                 self.assertIn("--tools Read,Grep,Glob ", self.dry_run("--mode", mode) + " ")
-        self.assertNotIn("--tools", self.dry_run("--mode", "build"))
+        self.assertNotIn("--tools", self.dry_run("--mode", "build", "--deck", "none"))
+
+    def test_a_new_builder_waits_for_its_flight_deck(self):
+        with self.assertRaises(SystemExit):
+            self.dry_run("--mode", "build")
+        saved = {"session": "synthetic", "mode": "build", "effort": "high"}
+        self.assertIn("--resume synthetic", self.dry_run(saved=saved))
 
     def test_every_mode_runs_at_xhigh_by_default(self):
         for mode in claude_agent.MODES:
             with self.subTest(mode=mode):
-                self.assertIn("--effort xhigh", self.dry_run("--mode", mode))
+                self.assertIn("--effort xhigh", self.dry_run("--mode", mode, "--deck", "none"))
 
     def test_a_session_saved_at_max_resumes_at_xhigh(self):
         saved = {"session": "synthetic", "mode": "consult", "effort": "max"}
@@ -98,7 +104,7 @@ class EffortCeilingTests(unittest.TestCase):
                     mock.patch.object(claude_agent, "read_state", return_value={}), \
                     mock.patch.object(claude_agent, "find_claude_bin", return_value="claude.exe"), \
                     mock.patch.object(claude_agent, "claude_version", return_value=(2, 1, 355)), \
-                    mock.patch.object(sys, "argv", ["claude_agent.py", "--mode", "build", "Hello"]), \
+                    mock.patch.object(sys, "argv", ["claude_agent.py", "--mode", "build", "--deck", "none", "Hello"]), \
                     mock.patch.dict(os.environ, {"CLAUDE_CODE_EFFORT_LEVEL": level}), \
                     contextlib.redirect_stderr(io.StringIO()):
                 with self.assertRaises(SystemExit):

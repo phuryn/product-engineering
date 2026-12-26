@@ -23,6 +23,9 @@ Flags:
     --sandbox MODE   read-only / workspace-write / danger-full-access (a new
                      session's default: read-only). Remembered for the session
                      and re-sent on every resume.
+    --deck FILE      STATUS.md of the initiative the build belongs to, or `none` for a
+                     single handoff. Required for a new session with a sandbox that
+                     writes (deck_check.py says what it reads).
     --cwd DIR        Working directory for the run (default: current directory)
     --raw            Pass through raw codex output (default strips the header)
 
@@ -99,6 +102,8 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+
+import deck_check
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -422,6 +427,7 @@ def main() -> None:
         "Sessions are scoped to this directory: a run here never resumes a "
         "conversation started elsewhere.",
     )
+    parser.add_argument("--deck", metavar="FILE", help=deck_check.HELP)
     parser.add_argument("--raw", action="store_true", help="Print raw codex output, keep header")
     args = parser.parse_args()
 
@@ -480,6 +486,11 @@ def main() -> None:
                 f"[codex.py] session marker missing {' and '.join(missing)}; "
                 "pass --session <id> (with --sandbox if needed) or --new"
             )
+
+    if not args.session and not auto_resume and (args.sandbox or "read-only") != "read-only":
+        waiting = deck_check.problem(args.deck)
+        if waiting:
+            sys.exit(f"[codex.py] {waiting}")
 
     codex_bin = find_codex_bin()
     if args.session:

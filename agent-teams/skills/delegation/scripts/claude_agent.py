@@ -36,6 +36,9 @@ Flags:
     --effort LEVEL   low / medium / high / xhigh. Default xhigh, which is the ceiling.
                      Remembered and re-sent on every resume: a resume does NOT keep the
                      effort (2026-10-24: a session started at low resumed at medium).
+    --deck FILE      STATUS.md of the initiative the build belongs to, or `none` for a
+                     single handoff. Required to start a build (deck_check.py says what
+                     it reads).
     --cwd DIR        directory the session works in (default: current). Sessions are
                      scoped to it.
     --add-dir DIR    extra directory the tools may reach (repeatable; re-sent on resume)
@@ -88,6 +91,8 @@ import sys
 import threading
 import time
 from pathlib import Path
+
+import deck_check
 
 if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -443,6 +448,7 @@ def main() -> None:
     p.add_argument("--cwd", metavar="DIR", help="Working directory (default: current)")
     p.add_argument("--add-dir", metavar="DIR", action="append", default=None,
                    help="Extra directory the tools may reach (repeatable)")
+    p.add_argument("--deck", metavar="FILE", help=deck_check.HELP)
     p.add_argument("--budget", type=float, metavar="USD", help="Stop at this estimated spend")
     p.add_argument("--max-turns", type=int, metavar="N", help="Stop after N agentic turns")
     p.add_argument("--schema", metavar="FILE", help="JSON Schema file for structured output")
@@ -550,6 +556,11 @@ def main() -> None:
     dirs = add_dirs if add_dirs is not None else ((state.get("add_dirs") or []) if same else [])
     if same and args.mode and state.get("mode") and args.mode != state.get("mode"):
         sys.stderr.write(f"{TAG} note: the session last ran as {state['mode']}; this turn runs as {mode}\n")
+
+    if mode == "build" and not resume_id:
+        waiting = deck_check.problem(args.deck)
+        if waiting:
+            die(waiting)
 
     env = dict(os.environ)
     if mode == "review":

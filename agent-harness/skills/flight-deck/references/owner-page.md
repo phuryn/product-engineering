@@ -103,7 +103,7 @@ Overview lists each area's name, location, kind, phase, at most three lines each
 2. Publish it with `capabilities: {db: {}}`. By default, everyone signed in who can open the page reads every document, people with Contributor access and up write and delete, and Viewers and Commenters never write (Claude's artifact runtime docs, read `2026-10-25`). So share the page only with people who may read every item on it.
 3. Write `status/current` and the first items with the artifact's database tool in one batch, after publishing. For several areas, write `status/<area>` for each and put its id in each item's `area`; with nothing for the owner yet, write the status documents alone. Never put them in the HTML.
 4. Send the owner the link. On first use, ask them to save one answer, then quote it back, so they know Save works.
-5. Keep the URL in `STATUS.md`. Put it in every chat message that mentions the page.
+5. Keep the URL in `STATUS.md`, as the line `Owner's page: <link>`. Put it in every chat message that mentions the page.
 
 Reuse the same artifact for the whole project, or for every area on the page, and republish to that URL when the page changes. The database survives a republish. With areas, each area's `STATUS.md` keeps the URL and its area id.
 
