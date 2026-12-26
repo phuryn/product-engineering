@@ -135,6 +135,15 @@ const NOW = "2026-12-17T18:00:00Z";
       [phases(["done", "done"], "now"), "On your go: Release", "ETA tomorrow 08:00 AM", null],
       [phases(["done", "done"], "done"), "Everything is done", null, null],
       [[{ name: "Only", state: "now" }], "Phase 1 of 1: Only", "No ETA yet", null],
+      // A go in the middle of the plan: before it, while it waits, once given, and with later work started meanwhile.
+      ...[["now", "next", "next", "Phase 1 of 2: Build", "Ready for your go, ETA today 03:00 PM", "Then it waits for your go: Pilot"],
+        ["done", "next", "next", "Waiting for your go: Pilot", null, null],
+        ["done", "now", "next", "On your go: Pilot", "ETA today 04:00 PM", null],
+        ["done", "next", "now", "Phase 2 of 2: Feedback", "Everything built, ETA today 05:00 PM", "Also waits for your go: Pilot"],
+      ].map(([build, pilot, feedback, ...shown]) => [[{ name: "Build", state: build, eta: "2026-12-17T20:00:00Z" }, { name: "Pilot", state: pilot, go: true, eta: "2026-12-17T21:00:00Z" }, { name: "Feedback", state: feedback, eta: "2026-12-17T22:00:00Z" }], ...shown]),
+      // Phases that overlap: a finished one gives no ETA, and of the rest the latest does.
+      [[{ name: "Review", state: "now", eta: "2026-12-17T22:00:00Z" }, { name: "Docs", state: "done", eta: "2026-12-17T10:00:00Z" }], "Phase 1 of 2: Review", "Everything built, ETA today 05:00 PM", null],
+      [[{ name: "Review", state: "now", eta: ["2026-12-17T20:00:00Z", "2026-12-17T22:00:00Z"] }, { name: "Docs", state: "now", eta: "2026-12-17T21:00:00Z" }], "Phase 1 of 2: Review", "Everything built, ETA today 03:00 PM–05:00 PM", null],
       [[], "Planning", null, null],
     ]) {
       await status({ percent: null, milestones, phase: "Planning" });
@@ -246,6 +255,11 @@ const NOW = "2026-12-17T18:00:00Z";
     const failed = await open(fixture(), { slow: "status" });
     assert((await failed.text("#status")).includes("The status couldn't load"));
     assert.equal(await failed.page.locator(".item").count(), 5);
+    await failed.page.evaluate(() => testDb.push("status", testDb.data.status));
+    assert.equal(await failed.text(".phase"), "Phase 2 of 3: Integration");
+    await failed.page.evaluate(() => testDb.fail("status")); // A status that stops updating doesn't pass for a current one.
+    assert((await failed.text("#status")).includes("The status couldn't load"));
+    assert.equal(await failed.text("#summary"), "4 things need you");
     await failed.page.evaluate(() => testDb.fail("answers"));
     assert((await failed.text("#root")).includes("The list couldn't load"));
     assert.equal(await failed.text("#summary"), "");

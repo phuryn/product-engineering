@@ -29,7 +29,10 @@ NEXT = ("Load the flight-deck skill and send the owner the page's link before th
 
 
 def state_of(named: str) -> str | None:
-    """'running' or 'shipped': the last one before the time it was rewritten, since the name may hold either word."""
+    """'running' or 'shipped': the last one before the time it was rewritten, since the name may hold either word.
+
+    A note in parentheses says more about the state and is never it."""
+    named = re.sub(r"\([^()]*\)", "", named)
     before = REWRITTEN.match(named)
     states = STATE.findall(before[1] if before else named)
     return states[-1].lower() if states else None

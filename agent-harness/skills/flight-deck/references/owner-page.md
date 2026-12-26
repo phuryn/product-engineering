@@ -31,7 +31,7 @@ The page (`assets/owner-page.html`) shows one initiative: its status, the owner'
 
 **The owner sees the short view first**: how many things need them, the phase, when everything is built, what they can see, and their asks. The phases, the three lists and the board open under "More".
 
-- **`milestones`** are the plan's own phases, not tasks. The page counts them itself ("Phase 3 of 4: Billing"), so never write that line. Without any, it shows the text in `phase`, such as "Planning".
+- **`milestones`** are the plan's own phases, not tasks. The page counts them itself ("Phase 3 of 4: Billing"), so never write that line. List them in the plan's order. Without any, it shows the text in `phase`, such as "Planning".
 - **`go: true`** marks a phase that starts only on the owner's go, such as a release. It isn't counted, nor in the time until everything is built, since only the owner knows when it starts. Its `state` becomes `now` once the go is given.
 - **`see`** is what the owner can look at: a preview, a before-and-after page, a proposal. With a `link` they can open it now; with an `eta` it is coming. At most three. Remove a line once they have reacted to it or it is out of date.
 - **`done`, `now` and `next`** are at most three lines each, in the owner's terms. A line says what the phases and the board don't; leave a list out rather than repeat a phase's name. `done` is what landed since the owner last looked, not a changelog: replace its lines, never append.
@@ -73,7 +73,15 @@ Write the document when a milestone changes or a line stops being true, not on e
 
 **Each initiative has its own page**, so its link always shows the same work. Publish a new one from the current `assets/owner-page.html` when an initiative starts, and leave the shipped one's page as its record. Republish a running page to its own URL when the file here has changed; the database survives.
 
-**A page that still holds several initiatives is split.** Give each running one its own page: move its `status/<area>` document there as `status/current`, and its items and answers with it. Leave the old page in place for the shipped ones.
+**Update an older page's data before you republish it.** This page reads only `status/current`, so a status kept in `status/<area>` moves there first. Mark each phase that waits for the owner's go with `go: true`, or its time counts as building time.
+
+**A page that still holds several initiatives is split.** Until it is, each session takes only its own initiative's answers from it.
+
+1. Stop the initiative's scheduled check: its prompt names the old page.
+2. Publish its own page. Copy its `status/<area>` there as `status/current`, with its items and their answers, and only then delete those from the old page.
+3. Put the new link in `STATUS.md` and in the check's prompt, start the check again, and send the owner the link.
+
+Never republish the old page from this file: it stays as the record of what shipped. An `OWNER.md` that several initiatives share is split the same way.
 
 ## The loop
 

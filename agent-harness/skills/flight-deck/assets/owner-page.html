@@ -243,20 +243,28 @@ function renderSummary() {
   summary.replaceChildren(...parts.flatMap((p, i) => i ? [" · ", p] : [p]));
 }
 
-// Where the work is: "Phase 3 of 5: billing". A phase that waits for the owner's go isn't counted, nor in the time
-// until everything is built, because only the owner knows when it starts. Once the go is given, its state is "now".
+// Where the work is, in the plan's order: "Phase 3 of 5: billing". A phase that waits for the owner's go isn't counted,
+// nor in the time before it, because only the owner knows when it starts. Once the go is given, its state is "now".
 function position(s) {
   const all = milestonesOf(s);
+  const open = all.filter((m) => m.state !== "done");
+  if (!all.length) return { title: s.phase };
+  if (!open.length) return { title: "Everything is done" };
+  const name = (m) => String(m.name ?? "");
+  const waiting = (m) => m.go && m.state !== "now";
+  const at = open.find((m) => m.state === "now") || open[0];
+  const waits = open.filter(waiting).map(name).join(", ");
+  if (waiting(at)) return open.every((m) => m.go) ? { title: "Everything is built", waits: "Waiting for your go: " + waits } : { title: "Waiting for your go: " + name(at) };
+  if (at.go) return { title: "On your go: " + name(at), until: at, prefix: "ETA " };
   const phases = all.filter((m) => !m.go);
-  const names = (list) => list.map((m) => String(m.name ?? "")).join(", ");
-  const waits = names(all.filter((m) => m.go && m.state !== "done" && m.state !== "now"));
-  const now = phases.findIndex((m) => m.state === "now");
-  const at = now >= 0 ? now : phases.findIndex((m) => m.state !== "done");
-  if (at >= 0) return { title: `Phase ${at + 1} of ${phases.length}: ${names([phases[at]])}`, until: phases[phases.length - 1], prefix: "Everything built, ETA ", waits: waits && "Then it waits for your go: " + waits };
-  const going = all.find((m) => m.go && m.state === "now");
-  if (going) return { title: "On your go: " + names([going]), until: going, prefix: "ETA " };
-  if (all.length) return { title: waits ? "Everything is built" : "Everything is done", waits: waits && "Waiting for your go: " + waits };
-  return { title: s.phase };
+  const here = open.indexOf(at);
+  const gate = open.findIndex((m, i) => i > here && waiting(m));   // the next phase that waits for the owner
+  const ahead = open.slice(0, gate < 0 ? open.length : gate).filter((m) => !m.go);
+  const end = (m) => instant([m.eta].flat().pop())?.getTime();
+  const until = ahead.reduce((a, b) => end(a) > end(b) ? a : b);   // phases may overlap: the one that ends last
+  return { title: `Phase ${phases.indexOf(at) + 1} of ${phases.length}: ${name(at)}`, until,
+    prefix: gate >= 0 && open.slice(gate).some((m) => !m.go) ? "Ready for your go, ETA " : "Everything built, ETA ",
+    waits: waits && (open.findIndex(waiting) < here ? "Also waits for your go: " : "Then it waits for your go: ") + waits };
 }
 
 function stepsTable(milestones) {
@@ -325,7 +333,7 @@ function seeSection(s) {
 
 function renderStatus() {
   const held = document.activeElement?.closest?.(".more > summary");   // a redraw under a keyboard user keeps their place
-  const note = state.failures.status && !state.status ? "The status couldn't load. Reload the page." : !state.status ? "No status yet." : "";
+  const note = state.failures.status ? "The status couldn't load. Reload the page." : !state.status ? "No status yet." : "";
   const card = note ? el("p", { class: "notice", text: note }) : statusCard(state.status);
   statusEl.replaceChildren(...[card, state.status && seeSection(state.status)].filter(Boolean));
   if (held) statusEl.querySelector(".more > summary")?.focus();
@@ -441,7 +449,7 @@ setInterval(() => document.querySelectorAll("[data-eta], [data-stamp]").forEach(
   state.db = db;
   const loaded = { status: false, items: false, answers: false };
   const ready = () => { if (loaded.status && loaded.items && loaded.answers) render(); };
-  const failed = (key) => () => { state.failures[key] = true; loaded[key] = true; ready(); };
+  const failed = (key) => () => { state.failures[key] = true; if (key === "status") state.status = null; loaded[key] = true; ready(); };   // an old status would pass for a current one
   db.collection("status").onSnapshot((snap) => { state.status = snap.docs.filter((x) => x.id === "current").map((x) => x.data())[0] || null; state.failures.status = false; loaded.status = true; ready(); }, failed("status"));
   db.collection("items").onSnapshot((snap) => { state.items = snap.docs.map((x) => ({ ...x.data(), id: x.id })); state.failures.items = false; loaded.items = true; ready(); }, failed("items"));
   db.collection("answers").onSnapshot((snap) => { const m = {}; snap.docs.forEach((x) => (m[x.id] = x.data())); state.answers = m; state.failures.answers = false; loaded.answers = true; ready(); }, failed("answers"));
