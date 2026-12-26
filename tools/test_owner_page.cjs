@@ -12,7 +12,7 @@ catch { ({ chromium } = require("playwright-core")); }
 const html = fs.readFileSync(path.join(__dirname, "../agent-harness/skills/flight-deck/assets/owner-page.html"), "utf8");
 
 // The harness is injected before the shipped script. No fixture or stub goes in the page.
-function inject({ data, remembered, storageBlocked, unavailable, slow }) {
+function inject({ data, remembered, storageBlocked, unavailable, slow, noStatus }) {
   if (storageBlocked) Object.defineProperty(window, "localStorage", { get() { throw new Error("Unavailable"); } });
   else if (remembered) localStorage.setItem("flight-deck-tab", remembered);
   const callbacks = {}, failures = {};
@@ -34,7 +34,7 @@ function inject({ data, remembered, storageBlocked, unavailable, slow }) {
         onSnapshot(success, failure) {
           testDb.subscriptions.push(name);
           callbacks[name] = success; failures[name] = failure;
-          if (!slow) queueMicrotask(() => testDb.push(name, data[name]));
+          if (!slow) queueMicrotask(() => noStatus && name === "status" ? testDb.fail(name) : testDb.push(name, data[name]));
         },
         doc(id) { return { async set(value) {
           testDb.writes.push({ name, id, value });
@@ -225,9 +225,10 @@ const fixture = () => ({
     assert.equal(await single.page.locator(".board-list li").count(), 10);
     assert.deepEqual(await single.page.locator(".board-group h3").allInnerTexts(), ["Next", "Done"]); // Empty groups are left out.
     assert.deepEqual(await single.page.locator(".board-group").first().locator(".board-title").allInnerTexts(), ["Work 0", "Work 1"]);
-    await single.page.evaluate(() => testDb.push("status", { current: { phase: "Phase 1", board: [{ title: "Links", column: "done", note: "See claude.ai/artifact/Abc123, https://example.com/a?b=1. And [the page](https://example.com/c). Not me@claude.ai/x or notclaude.ai/x or javascript:alert(1)" }] } }));
+    await single.page.evaluate(() => testDb.push("status", { current: { phase: "Phase 1", board: [{ title: "Links", column: "done", note: "See claude.ai/artifact/Abc123, https://example.com/a?b=1. And [the page](https://example.com/c). Or (https://example.org/report_(latest)), `https://example.org/d` and [a draft](https://example.org/e_(1)). Not me@claude.ai/x or notclaude.ai/x or javascript:alert(1)" }] } }));
     assert.deepEqual(await single.page.locator(".board-note a").evaluateAll((nodes) => nodes.map((n) => [n.innerText, n.getAttribute("href")])),
-      [["claude.ai/artifact/Abc123", "https://claude.ai/artifact/Abc123"], ["https://example.com/a?b=1", "https://example.com/a?b=1"], ["the page", "https://example.com/c"]]);
+      [["claude.ai/artifact/Abc123", "https://claude.ai/artifact/Abc123"], ["https://example.com/a?b=1", "https://example.com/a?b=1"], ["the page", "https://example.com/c"],
+       ["https://example.org/report_(latest)", "https://example.org/report_(latest)"], ["https://example.org/d", "https://example.org/d"], ["a draft", "https://example.org/e_(1)"]]);
 
     for (const extra of [{ remembered: "area:api" }, { remembered: "area:gone" }, { storageBlocked: true }]) {
       const opened = await open(fixture(), extra);
@@ -243,9 +244,14 @@ const fixture = () => ({
     }
     const loading = await open(fixture(), { slow: true });
     assert.equal((await loading.page.locator(".wrap").innerText()).trim().split(/\n+/).pop(), "Loading…"); // Nor while it loads.
+    const noStatus = await open(fixture(), { noStatus: true }); // Which layout it is isn't known, so no card can be answered for the wrong area.
+    assert((await noStatus.page.locator("#status").innerText()).includes("The status couldn't load"));
+    assert.equal(await noStatus.page.locator(".item").count(), 0);
+    assert.equal(await noStatus.page.locator("#summary").innerText(), "");
     const failed = await open();
     await failed.page.evaluate(() => testDb.fail("status"));
     assert((await failed.page.locator("#status").innerText()).includes("The status couldn't load"));
+    assert.equal(await failed.page.locator(".item").count(), 7); // Loaded once: the cards, and any draft in them, stay.
     await failed.page.evaluate(() => testDb.fail("answers"));
     assert((await failed.page.locator("#root").innerText()).includes("The list couldn't load"));
     assert(!/need/.test(await failed.page.locator("#summary").innerText()));

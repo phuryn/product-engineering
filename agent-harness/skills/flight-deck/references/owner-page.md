@@ -109,7 +109,7 @@ Reuse the same artifact for the whole project, or for every area on the page. Re
 
 ## The loop
 
-**Check for answers** at the fixed points in `SKILL.md`. Read the `answers` collection, or query `at` greater than the time of your last check, which you keep in `STATUS.md`.
+**Check for answers** at the fixed points in `SKILL.md`. Read the whole `answers` collection. An answer leaves it once you have recorded it, so what is there still needs handling. Never filter by `at`: it comes from the owner's own clock, which may run behind yours.
 
 **On a page with several areas, consume only your own area's answers**: those to items whose `area` is the one your `STATUS.md` names (a session working on several areas, each of theirs). Leave the others on the page for their own sessions. An item with no `area`, or one naming no area, is fixed by the session that wrote it: set its `area`.
 

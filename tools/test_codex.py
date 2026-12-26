@@ -11,6 +11,7 @@ import importlib.util
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -199,6 +200,15 @@ class DeckCheckTests(unittest.TestCase):
         self.assertIsNone(self.check(self.READY.replace("Initiative:", "**Initiative:**").replace("Owner's", "- Owner\u2019s")))
         self.assertIsNone(self.check(self.READY.replace("running ·", "**running** (sign-up shipped 20 Oct) ·")))
         self.assertIsNone(self.check(self.READY.replace("https://example.com/page", "[status](<https://example.com/page>)")))
+        self.assertIsNone(self.check(self.READY.replace("Owner's page:", "- **Owner's page (mobile tab)**:")))
+        self.assertIsNone(self.check(self.READY.replace("phone sign-in", "Reports - shipped orders")))
+        self.assertIsNone(self.check(self.READY.replace(" · ", " - ")))
+
+    def test_the_line_it_suggests_passes(self):
+        reason = self.check(self.READY.replace("Initiative: phone sign-in · running", "Phone sign-in"))
+        suggested = re.search(r"'(Initiative: [^']+)'", reason)[1]
+        self.assertTrue(suggested.isascii())
+        self.assertIsNone(self.check(suggested + "\nOwner's page: https://example.com/page\n"))
 
     def test_a_single_handoff_says_none(self):
         self.assertIsNone(deck_check.problem("none"))
@@ -220,10 +230,16 @@ class DeckCheckTests(unittest.TestCase):
         self.assertIn("no LOG.md", self.check(self.READY))
 
     def test_owner_md_stands_in_for_the_page(self):
-        for page, shared in (("OWNER.md", "../OWNER.md"), ("mobile/OWNER.md", "OWNER.md")):
+        wrong = self.status.parent / "Docs" / "OWNER.md"  # what "../Shared Docs/OWNER.md" gives when read from the space on
+        for page, line in (("OWNER.md", "[the owner's file](../OWNER.md)"), ("mobile/OWNER.md", "OWNER.md"),
+                           ("Shared Docs/OWNER.md", "../Shared Docs/OWNER.md"),
+                           ("Shared Docs/OWNER.md", "[the owner's file](../Shared%20Docs/OWNER.md)")):
             owner = self.status.parent.parent / page
-            with self.subTest(page=page):
-                text = self.READY.replace("https://example.com/page", f"[the owner's file]({shared})")
+            for folder in (owner.parent, wrong.parent):
+                folder.mkdir(exist_ok=True)
+            wrong.write_text("# Another project\n", encoding="utf-8")
+            with self.subTest(line=line):
+                text = self.READY.replace("https://example.com/page", line)
                 self.assertIn("no owner's page", self.check(text))
                 owner.write_text("# What I need from you\n", encoding="utf-8")
                 self.assertIsNone(self.check(text))

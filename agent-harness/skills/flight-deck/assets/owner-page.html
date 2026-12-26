@@ -172,7 +172,7 @@ const el = (tag, attrs = {}, ...kids) => {
 // Text with links: [label](https://…), a bare https://… address, or a bare claude.ai/… one; nothing else becomes a link.
 function rich(text, tag = "p", attrs = {}) {
   const n = el(tag, attrs);
-  const re = /\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)|(https?:\/\/|(?<![\w.\/@-])claude\.ai\/)[^\s<>"]*[^\s<>".,;:!?)\]]/g;
+  const re = /\[([^\]]+)\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)|(https?:\/\/|(?<![\w.\/@-])claude\.ai\/)(?:[^\s<>"`()]|\([^\s<>"`()]*\))*(?:[^\s<>"`().,;:!?*\]]|\([^\s<>"`()]*\))/g;
   let last = 0, m;
   const s = String(text || "");
   while ((m = re.exec(s))) {
@@ -189,7 +189,8 @@ const groupOf = (item) => (GROUPS.some((g) => g.key === item.group) ? item.group
 const isWaiting = (item) => item.kind === "gate" || !state.answers[item.id]; // a gate waits until the go in chat
 const waitingCount = (items = state.items) => items.filter(isWaiting).length;
 const waitingText = (n) => n === 0 ? "Nothing needs you" : n === 1 ? "1 thing needs you" : `${n} things need you`;
-const known = () => !state.failures.items && !state.failures.answers;   // a count is a claim: none while its list couldn't load
+const layoutKnown = () => !state.failures.status || state.statusSeen;   // one project or several areas
+const known = () => layoutKnown() && !state.failures.items && !state.failures.answers;   // a count is a claim: none while its list couldn't load
 const areaName = (area) => String(area.name || area.id);
 const areaItems = (area) => state.items.filter((i) => i.area === area.id);
 const byOrder = (x, y) => (x.order ?? 99) - (y.order ?? 99);
@@ -347,7 +348,7 @@ function itemCard(item, showArea = false) {
     box.addEventListener("change", () => { (state.drafts[item.id] ||= {}).done = box.checked; });
     form.append(el("label", { class: "check" }, box, "I've done this"));
   }
-  const ta = el("textarea", { "aria-label": "Your note", placeholder: "Anything I should know: what you found, what you'd change, a question." });
+  const ta = el("textarea", { maxlength: 8000, "aria-label": "Your note", placeholder: "Anything I should know: what you found, what you'd change, a question." });
   ta.value = d.note ?? (a && a.note) ?? "";
   ta.addEventListener("input", () => { (state.drafts[item.id] ||= {}).note = ta.value; });
   form.append(ta);
@@ -364,7 +365,7 @@ async function save(item, kind) {
   if (!state.db || state.saving[item.id]) return;
   const a = state.answers[item.id] || {};
   const d = { ...(state.drafts[item.id] || {}) };
-  const body = { at: new Date().toISOString(), note: String(d.note ?? a.note ?? "").slice(0, 8000) };
+  const body = { at: new Date().toISOString(), note: String(d.note ?? a.note ?? "") };
   if (kind === "decision") body.choice = d.choice ?? a.choice ?? ((item.options || []).find((o) => o.recommended) || {}).id ?? "";
   if (kind === "task") body.done = d.done ?? !!a.done;
   state.saving[item.id] = true; delete state.errors[item.id]; render();
@@ -472,6 +473,7 @@ function render(force) {
     const board = boardSection(area);
     if (board) root.append(board);   // what needs the owner comes before the list of work
   }
+  if (!layoutKnown()) root.replaceChildren();   // without the areas, their cards could be answered for the wrong one
   if (state.failures.items || state.failures.answers) root.replaceChildren(el("p", { class: "notice", text: "The list couldn't load. Reload the page." }));
 }
 root.addEventListener("focusout", () => setTimeout(() => { if (state.pending) render(); }, 0));
@@ -492,7 +494,7 @@ setInterval(() => document.querySelectorAll("[data-eta], [data-stamp]").forEach(
   const loaded = { status: false, items: false, answers: false };
   const ready = () => { if (loaded.status && loaded.items && loaded.answers) render(); };
   const failed = (key) => () => { state.failures[key] = true; loaded[key] = true; ready(); };
-  db.collection("status").onSnapshot((snap) => { state.statuses = snap.docs.map((x) => ({ ...x.data(), id: x.id })); state.failures.status = false; loaded.status = true; ready(); }, failed("status"));
+  db.collection("status").onSnapshot((snap) => { state.statuses = snap.docs.map((x) => ({ ...x.data(), id: x.id })); state.failures.status = false; state.statusSeen = true; loaded.status = true; ready(); }, failed("status"));
   db.collection("items").onSnapshot((snap) => { state.items = snap.docs.map((x) => ({ ...x.data(), id: x.id })); state.failures.items = false; loaded.items = true; ready(); }, failed("items"));
   db.collection("answers").onSnapshot((snap) => { const m = {}; snap.docs.forEach((x) => (m[x.id] = x.data())); state.answers = m; state.failures.answers = false; loaded.answers = true; ready(); }, failed("answers"));
 })();

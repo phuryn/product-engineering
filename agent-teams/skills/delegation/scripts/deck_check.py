@@ -15,14 +15,15 @@ from __future__ import annotations
 import re
 import sys
 from pathlib import Path
+from urllib.parse import unquote
 
 HELP = ("STATUS.md of the initiative this build belongs to, or 'none' for a single handoff. "
         "Required for a new session that writes")
 INITIATIVE = re.compile(r"^\W*initiative\W*:\W*(\w.*)", re.IGNORECASE)
-BETWEEN = re.compile(r"\s+[·•|–—-]\s+")  # the name, then the state, then when it was rewritten
-PAGE = re.compile(r"^\W*owner\S{0,2}\s+page\W*:(.*)", re.IGNORECASE)
+BETWEEN = (re.compile(r"\s+[·•|]\s+"), re.compile(r"\s+[–—-]\s+"))  # a dash separates only where no dot or bar does
+PAGE = re.compile(r"^\W*owner\S{0,2}\s+page(?:\s*\([^)]*\))?\W*?:(.*)", re.IGNORECASE)
 LINK = re.compile(r"https?://\w[\w-]*(\.[\w-]+)+", re.IGNORECASE)
-LOCAL = re.compile(r"[^\s<>()\[\]`*\"']*OWNER\.md")
+LOCAL = re.compile(r"\]\(<?([^)>]*OWNER\.md)|([^<>()\[\]`*\"']*OWNER\.md)")  # a Markdown link's target, else the path as written
 LAG_SECONDS = 3600
 NEXT = ("Load the flight-deck skill and send the owner the page's link before this build starts. "
         "For a single handoff, such as one small fix, pass --deck none.")
@@ -34,8 +35,9 @@ def has_page(lines: list[str], status: Path) -> bool:
         named = PAGE.search(line)
         if named and LINK.search(named[1]):
             return True
-        if named and any((status.parent / path).is_file() for path in LOCAL.findall(named[1])):
-            return True
+        path = named and LOCAL.search(named[1])
+        if path:
+            return (status.parent / unquote(path[1] or path[2]).strip()).is_file()
     return status.with_name("OWNER.md").is_file()
 
 
@@ -51,12 +53,13 @@ def problem(value: str | None) -> str | None:
     if not status.is_file():
         return f"--deck: no file at {status}. {NEXT}"
     lines = status.read_text(encoding="utf-8", errors="replace").splitlines()
-    example = "'Initiative: phone sign-in · running · rewritten 2026-10-25 14:10'"
+    example = "'Initiative: phone sign-in | running | rewritten 2026-10-25 14:10'"  # ASCII: a Windows console garbles a dot
     named = next((found[1].strip() for found in map(INITIATIVE.search, lines[:15]) if found), None)
     if not named:
         return (f"--deck: nothing near the top of {status} says which initiative it is for. "
                 f"Add a line such as {example}. {NEXT}")
-    states = [re.match(r"\W*(running|shipped)\b", part, re.IGNORECASE) for part in BETWEEN.split(named)[1:]]
+    between = next((mark for mark in BETWEEN if mark.search(named)), BETWEEN[0])
+    states = [re.match(r"\W*(running|shipped)\b", part, re.IGNORECASE) for part in between.split(named)[1:]]
     state = next((found[1].lower() for found in states if found), None)
     if state == "shipped":
         return f"--deck: {status} belongs to work that has shipped ({named}). Archive it and start a fresh one. {NEXT}"
