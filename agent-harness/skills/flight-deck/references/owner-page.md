@@ -78,8 +78,9 @@ Write the document when a milestone changes or a line stops being true, not on e
 **A page that still holds several initiatives is split.** Until it is, each session takes only its own initiative's answers from it.
 
 1. Stop the initiative's scheduled check: its prompt names the old page.
-2. Publish its own page. Copy its `status/<area>` there as `status/current`, with its items and their answers, and only then delete those from the old page.
-3. Put the new link in `STATUS.md` and in the check's prompt, start the check again, and send the owner the link.
+2. Consume its saved answers on the old page (§ The loop). Never copy an answer.
+3. Publish its own page, with its `status/<area>` as `status/current` and its open items. Put the new link in `STATUS.md` and in the check's prompt, and send the owner the link.
+4. Delete those items from the old page. Consume any answer saved there meanwhile, and delete its item on the new page too. Then start the check again.
 
 Never republish the old page from this file: it stays as the record of what shipped. An `OWNER.md` that several initiatives share is split the same way.
 

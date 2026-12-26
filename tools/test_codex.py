@@ -207,7 +207,7 @@ class DeckCheckTests(unittest.TestCase):
                             ("Billing | API - running - rewritten 2026-12-26", "running"),
                             ("Docs - rewritten guides · running · rewritten 2026-12-26", "running"),
                             ("Sign-in · **running** (sign-up shipped 20 Oct), rewritten 2026-12-26 - shipped part one", "running"),
-                            ("Reports | shipped (API - running in production) | rewritten 2026-12-26 10:30", "shipped"),
+                            ("Reports | shipped (API - (still) running in production) | rewritten 2026-12-26 10:30", "shipped"),
                             ("Long-running jobs · shipped", "shipped"), ("Sign-in — running", "running"),
                             ("Running shoes shop", None), ("Sign-in · running-in period", "running"), ("Sign-in", None)):
             with self.subTest(line=line):

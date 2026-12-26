@@ -243,6 +243,17 @@ function renderSummary() {
   summary.replaceChildren(...parts.flatMap((p, i) => i ? [" · ", p] : [p]));
 }
 
+// When all of these phases are done: the last one's ETA, or later where an overlapping phase ends later.
+function lastEta(phases) {
+  const etas = phases.map((m) => [m.eta].flat().slice(0, 2));
+  const timed = (parts) => parts.every((v) => instant(v));
+  const last = etas[etas.length - 1];
+  if (!timed(last)) return last;
+  const latest = (list) => list.reduce((a, b) => instant(a) > instant(b) ? a : b);
+  const times = etas.filter(timed);
+  return [latest(times.map((t) => t[0])), latest(times.map((t) => t[t.length - 1]))];
+}
+
 // Where the work is, in the plan's order: "Phase 3 of 5: billing". A phase that waits for the owner's go isn't counted,
 // nor in the time before it, because only the owner knows when it starts. Once the go is given, its state is "now".
 function position(s) {
@@ -260,9 +271,7 @@ function position(s) {
   const here = open.indexOf(at);
   const gate = open.findIndex((m, i) => i > here && waiting(m));   // the next phase that waits for the owner
   const ahead = open.slice(0, gate < 0 ? open.length : gate).filter((m) => !m.go);
-  const end = (m) => instant([m.eta].flat().pop())?.getTime();
-  const until = ahead.reduce((a, b) => end(a) > end(b) ? a : b);   // phases may overlap: the one that ends last
-  return { title: `Phase ${phases.indexOf(at) + 1} of ${phases.length}: ${name(at)}`, until,
+  return { title: `Phase ${phases.indexOf(at) + 1} of ${phases.length}: ${name(at)}`, until: { eta: lastEta(ahead) },
     prefix: gate >= 0 && open.slice(gate).some((m) => !m.go) ? "Ready for your go, ETA " : "Everything built, ETA ",
     waits: waits && (open.findIndex(waiting) < here ? "Also waits for your go: " : "Then it waits for your go: ") + waits };
 }

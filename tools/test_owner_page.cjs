@@ -141,9 +141,11 @@ const NOW = "2026-12-17T18:00:00Z";
         ["done", "now", "next", "On your go: Pilot", "ETA today 04:00 PM", null],
         ["done", "next", "now", "Phase 2 of 2: Feedback", "Everything built, ETA today 05:00 PM", "Also waits for your go: Pilot"],
       ].map(([build, pilot, feedback, ...shown]) => [[{ name: "Build", state: build, eta: "2026-12-17T20:00:00Z" }, { name: "Pilot", state: pilot, go: true, eta: "2026-12-17T21:00:00Z" }, { name: "Feedback", state: feedback, eta: "2026-12-17T22:00:00Z" }], ...shown]),
-      // Phases that overlap: a finished one gives no ETA, and of the rest the latest does.
+      // Phases that overlap: a finished one gives no ETA. Of the rest, nothing is promised before the latest start and end.
       [[{ name: "Review", state: "now", eta: "2026-12-17T22:00:00Z" }, { name: "Docs", state: "done", eta: "2026-12-17T10:00:00Z" }], "Phase 1 of 2: Review", "Everything built, ETA today 05:00 PM", null],
-      [[{ name: "Review", state: "now", eta: ["2026-12-17T20:00:00Z", "2026-12-17T22:00:00Z"] }, { name: "Docs", state: "now", eta: "2026-12-17T21:00:00Z" }], "Phase 1 of 2: Review", "Everything built, ETA today 03:00 PM–05:00 PM", null],
+      [[{ name: "Review", state: "now", eta: ["2026-12-17T20:00:00Z", "2026-12-17T22:00:00Z"] }, { name: "Docs", state: "now", eta: "2026-12-17T21:00:00Z" }], "Phase 1 of 2: Review", "Everything built, ETA today 04:00 PM–05:00 PM", null],
+      [[["2026-12-17T20:00:00Z", "2026-12-18T00:00:00Z"], "after translation", ["2026-12-17T22:00:00Z", "2026-12-17T23:00:00Z"]].map((eta) => ({ name: "Work", state: "next", eta })), "Phase 1 of 3: Work", "Everything built, ETA today 05:00 PM–07:00 PM", null],
+      [["2026-12-17T20:00:00Z", "after translation"].map((eta) => ({ name: "Work", state: "next", eta })), "Phase 1 of 2: Work", "Everything built, ETA after translation", null],
       [[], "Planning", null, null],
     ]) {
       await status({ percent: null, milestones, phase: "Planning" });
