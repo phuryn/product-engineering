@@ -364,6 +364,7 @@ def run_codex_resume_or_new(
     prompt: str,
     work_dir: Path,
     effort: str | None = None,
+    deck: str | None = None,
 ) -> tuple[subprocess.CompletedProcess, bool]:
     """Resume the marker's session; the caller handles a failure. Fall back to
     a new session only when codex could not open the old one: it prints the
@@ -384,6 +385,9 @@ def run_codex_resume_or_new(
         sys.stderr.write(proc.stderr)
         if not proc.stderr.endswith("\n"):
             sys.stderr.write("\n")
+    waiting = deck_check.problem(deck) if sandbox != "read-only" else None
+    if waiting:
+        sys.exit(f"[codex.py] {waiting}")  # the fresh session would be a new builder
     return run_codex_new(codex_bin, model, sandbox, prompt, work_dir, effort), True
 
 
@@ -511,7 +515,7 @@ def main() -> None:
         model = args.model or marker["model"]
         sandbox = args.sandbox or marker["sandbox"]
         proc, started_new = run_codex_resume_or_new(
-            codex_bin, marker["session"], model, sandbox, msg, work_dir, args.effort
+            codex_bin, marker["session"], model, sandbox, msg, work_dir, args.effort, args.deck
         )
 
     # The marker names the last session codex opened here, failed run or not: it

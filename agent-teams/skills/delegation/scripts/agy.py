@@ -1314,7 +1314,7 @@ def run_main(args):
         raise Failure("review forbids user --add-dir; copy each required input with --attach FILE")
     if mode == "review" and args.session:
         raise Failure("review always starts fresh; --session is invalid")
-    if mode == "build" and not session:
+    if mode == "build" and not session and not args.dry_run:
         waiting = deck_check.problem(args.deck)
         if waiting:
             raise Failure(waiting)

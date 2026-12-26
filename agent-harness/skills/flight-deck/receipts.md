@@ -5,6 +5,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Give each milestone its duration and, until it is done, an ETA.
 
 - `2026-12-20`, a desktop-and-phone agent product: a stage estimated at 5 to 7 hours closed in 44 minutes, and the owner's page kept the next stage at 9 to 14 hours until the owner asked; it took 94 minutes.
+- `2026-12-26`, an agent product: its page listed seven steps, and none of the three still ahead had an ETA. The durations read "on dev 25 Dec 22:19" and "your go". The page then hid the whole ETA column, and the owner noticed first: "I see no eta". The page now says "No ETA yet" on each such step.
 
 ## Read each new timestamp from the clock when you write it.
 
@@ -25,6 +26,8 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-10-27`: of two sessions that ran this skill the same day, one read only this file, called the page overkill for a test, and built it only when the owner asked for it as an artifact.
 
 - `2026-12-14`, the owner noticed sessions checking their artifacts' renders at several widths and themes, and polishing pages built only to report or ask. A page reporting the work's status, never a product's own status page, only has to be readable; a proposal for a new product or a larger initiative stays polished, since the owner shares those with readers and organizations share them with stakeholders. The Artifacts tool's own guide asks every page to look like a studio's work, which is the push this rule answers.
+
+- `2026-12-26`, the owner asked for the design rules on this page itself, once, since every project's page is a copy of it. Six lines about Save had stood above the status even with nothing waiting, asks sat below a half-empty board, a link in a board note couldn't be tapped, and the page claimed "0 things wait on you" while it was still loading. A page built from an older copy gets the fixes when it is republished.
 
 ## A progress report starts here.
 

@@ -9,7 +9,7 @@ Usage:
     python claude_agent.py --new "<message>"      # force a new session
     python claude_agent.py --session ID "<msg>"   # resume that session; no fallback
     python claude_agent.py --read FILE            # message from FILE ("-" for stdin)
-    python claude_agent.py --mode build --read brief.md
+    python claude_agent.py --new --mode build --deck STATUS.md --read brief.md
     python claude_agent.py --status               # this directory's session
     python claude_agent.py --reset                # forget it (next call starts fresh)
     python claude_agent.py --check                # binary, version, state file; runs nothing
@@ -557,7 +557,7 @@ def main() -> None:
     if same and args.mode and state.get("mode") and args.mode != state.get("mode"):
         sys.stderr.write(f"{TAG} note: the session last ran as {state['mode']}; this turn runs as {mode}\n")
 
-    if mode == "build" and not resume_id:
+    if mode == "build" and not resume_id and not args.dry_run:
         waiting = deck_check.problem(args.deck)
         if waiting:
             die(waiting)
@@ -588,6 +588,9 @@ def main() -> None:
     if resume_id and from_state and could_not_open(run):
         sys.stderr.write(f"{TAG} session {resume_id} could not be opened (no transcript for it); "
                          "starting a new session\n")
+        waiting = deck_check.problem(args.deck) if mode == "build" else None
+        if waiting:
+            die(waiting)
         cmd = build_command(binary, mode, model, effort, None, dirs, args)
         run = run_claude(cmd, msg, work_dir, env, args.timeout, args.log)
         started_new, prev_total = True, None

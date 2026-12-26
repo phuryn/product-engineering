@@ -162,6 +162,21 @@ class ResumeSandboxTests(unittest.TestCase):
         self.run_wrapper("--session", "s-1", "--sandbox", "workspace-write")
         self.assertEqual(len(self.calls), 4)
 
+    def test_a_builder_whose_old_session_is_gone_is_new_again(self):
+        gone = mock.Mock(returncode=1, stdout="", stderr="no rollout found")
+        for deck, starts in (((), 0), (("--deck", "missing.md"), 0), (("--deck", "none"), 1)):
+            self.marker.write_text(json.dumps({"cwd": str(ROOT), "session": "s-1", "sandbox": "workspace-write"}),
+                                   encoding="utf-8")
+            with self.subTest(deck=deck), mock.patch.object(codex, "run_codex_resume", return_value=gone):
+                before = len(self.calls)
+                if starts:
+                    self.run_wrapper(*deck)
+                else:
+                    with self.assertRaises(SystemExit) as failure:
+                        self.run_wrapper(*deck)
+                    self.assertIn("--deck", str(failure.exception))
+                self.assertEqual(len(self.calls) - before, starts)
+
 
 class DeckCheckTests(unittest.TestCase):
     READY = ("# Status\n\nInitiative: phone sign-in · running · rewritten 2026-10-25 14:10\n"
@@ -170,7 +185,9 @@ class DeckCheckTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.status = Path(tmp.name) / "STATUS.md"
+        self.status = Path(tmp.name) / "mobile" / "STATUS.md"
+        self.status.parent.mkdir()
+        self.status.with_name("LOG.md").write_text("a decision\n", encoding="utf-8")
 
     def check(self, text):
         self.status.write_text(text, encoding="utf-8")
@@ -180,26 +197,40 @@ class DeckCheckTests(unittest.TestCase):
         self.assertIsNone(self.check(self.READY))
         self.assertIsNone(deck_check.problem(str(self.status.parent)))
         self.assertIsNone(self.check(self.READY.replace("Initiative:", "**Initiative:**").replace("Owner's", "- Owner\u2019s")))
-        self.assertIsNone(self.check(self.READY.replace("rewritten", "running (sign-up shipped 20 Oct), rewritten")))
+        self.assertIsNone(self.check(self.READY.replace("running ·", "**running** (sign-up shipped 20 Oct) ·")))
+        self.assertIsNone(self.check(self.READY.replace("https://example.com/page", "[status](<https://example.com/page>)")))
 
     def test_a_single_handoff_says_none(self):
         self.assertIsNone(deck_check.problem("none"))
 
     def test_what_is_missing_is_named(self):
         for text, reason in ((self.READY.replace("running", "shipped"), "has shipped"),
+                             (self.READY.replace("phone sign-in · running", "Long-running jobs · shipped"), "has shipped"),
+                             (self.READY.replace(" · running · rewritten 2026-10-25 14:10", ""), "doesn't say"),
+                             (self.READY.replace("phone sign-in · running", "running late"), "doesn't say"),
+                             (self.READY.replace("https://example.com/page", "https://"), "no owner's page"),
+                             (self.READY.replace("https://example.com/page", "to do")
+                              + "Update the owner's page after deploying https://example.com/app\n", "no owner's page"),
                              ("# Status\nOwner's page: https://example.com/page\n", "which initiative"),
                              (self.READY.replace("https://example.com/page", "to do"), "no owner's page")):
             with self.subTest(reason=reason):
                 self.assertIn(reason, self.check(text))
         self.assertIn("no file at", deck_check.problem(str(self.status.with_name("missing.md"))))
+        self.status.with_name("LOG.md").unlink()
+        self.assertIn("no LOG.md", self.check(self.READY))
 
     def test_owner_md_stands_in_for_the_page(self):
-        self.status.with_name("OWNER.md").write_text("# What I need from you\n", encoding="utf-8")
-        self.assertIsNone(self.check(self.READY.replace("https://example.com/page", "OWNER.md")))
+        for page, shared in (("OWNER.md", "../OWNER.md"), ("mobile/OWNER.md", "OWNER.md")):
+            owner = self.status.parent.parent / page
+            with self.subTest(page=page):
+                text = self.READY.replace("https://example.com/page", f"[the owner's file]({shared})")
+                self.assertIn("no owner's page", self.check(text))
+                owner.write_text("# What I need from you\n", encoding="utf-8")
+                self.assertIsNone(self.check(text))
+            owner.unlink()
 
     def test_a_status_the_log_left_behind_waits(self):
         log = self.status.with_name("LOG.md")
-        log.write_text("a decision\n", encoding="utf-8")
         self.assertIsNone(self.check(self.READY))
         written = self.status.stat().st_mtime
         os.utime(log, (written + 5 * 3600, written + 5 * 3600))
