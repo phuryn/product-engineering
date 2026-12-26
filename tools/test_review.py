@@ -219,6 +219,7 @@ class GrokIsolationTests(unittest.TestCase):
                         review.main()
                     self.assertTrue(failure.exception.code)
                     self.assertIn(refused, str(failure.exception.code))
+                    self.assertNotIn("secret", str(failure.exception.code))
                     self.assertEqual(run.call_count, 2)
                 else:
                     review.main()
@@ -226,6 +227,11 @@ class GrokIsolationTests(unittest.TestCase):
                     self.assertIn("Synthetic report.", output.getvalue())
                     self.assertIn("hooks: none; plugins: none", errors.getvalue())
                 self.assertEqual(run.call_args_list[1].args[0], ["grok-bin", "inspect", "--json"])
+                for call in run.call_args_list[1:]:  # an empty home, where Grok finds no installed plugin
+                    env = call.kwargs["env"]
+                    self.assertEqual(env["HOME"], env["USERPROFILE"])
+                    self.assertEqual(list(Path(env["HOME"]).iterdir()), [])
+                    self.assertEqual(env["GROK_HOME"], os.environ.get("GROK_HOME") or str(Path.home() / ".grok"))
 
     def test_grok_refuses_active_or_unverified_hooks_and_plugins(self):
         for document, exit_code, refused in (
@@ -239,6 +245,33 @@ class GrokIsolationTests(unittest.TestCase):
                 result = subprocess.CompletedProcess(["grok-bin", "inspect"], exit_code,
                                                      stdout=json.dumps(document), stderr="")
                 self.run_with_inspection(result, refused)
+
+    # As Grok 1.0.116 lists them: a hook carries no "disabled" mark even when its compatibility cell is off.
+    @staticmethod
+    def listed(folder, kind="project", enabled=False, plugins=()):
+        cells = [{"vendor": vendor, "surface": "hooks", "enabled": enabled} for vendor in ("claude", "cursor")]
+        source = {"type": kind, "path": folder, **({"plugin_name": "example"} if kind == "plugin" else {})}
+        return {"hooks": [{"event": "session_start", "target": "run --token secret", "source": source}],
+                "plugins": list(plugins), "externalCompat": {"cells": cells}}
+
+    def test_grok_refuses_listed_hooks_that_would_run(self):
+        for document, named in (
+            (self.listed("C:\\repo\\.grok\\hooks"), "C:\\repo\\.grok\\hooks"),
+            (self.listed("/repo/.claude", enabled=True), "/repo/.claude"),
+            (self.listed("/home/me/.claude", kind="plugin"), "example"),
+            ({"hooks": [], "plugins": [{"name": "example", "enabled": True}]}, "example"),
+        ):
+            with self.subTest(document=document):
+                result = subprocess.CompletedProcess(["grok-bin"], 0, stdout=json.dumps(document), stderr="")
+                self.run_with_inspection(result, named)
+
+    def test_grok_runs_when_listed_hooks_are_switched_off(self):
+        for folder, kind in (("C:\\repo\\.claude", "project"), ("/repo/packages/app/.cursor/", "project"),
+                             ("/home/me/.claude", "user")):
+            with self.subTest(folder=folder):
+                document = self.listed(folder, kind, plugins=[{"name": "example", "enabled": False}])
+                self.run_with_inspection(
+                    subprocess.CompletedProcess(["grok-bin"], 0, stdout=json.dumps(document), stderr=""))
 
     def test_grok_runs_when_inspection_confirms_hooks_and_plugins_are_disabled(self):
         disabled = {"compatibilityStatus": "disabled"}
