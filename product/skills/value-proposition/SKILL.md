@@ -89,7 +89,7 @@ description: "Creating or testing a value proposition: the 6-part form (Who, Why
 6. Compare against competitive alternatives.
 7. Create a concise value prop statement (1-2 sentences).
 8. Develop a positioning statement for marketing use.
-9. Record it in the product's brief, where one exists, with the segment marked chosen or assumed.
+9. Once the owner accepts it, record it in the product's brief, where one exists, marked chosen or assumed. Until then it stays in the research or the proposal.
 
 ### Domain context
 

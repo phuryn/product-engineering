@@ -74,8 +74,9 @@ SCREEN_QUESTIONS = """Answer in your role:
 CLOSING_QUESTIONS = """The journey is over. Still in your role, answer:
 1. Answer the question you came with. Quote the words on the screens that told
    you, or say that nothing did.
-2. Did you get done what you came for, by your own measure of success? Name the
-   screen where it happened, or what stopped you.
+2. Did you get done what you came for, by your own measure of success? If these
+   screens only help you decide, can you decide now? Name the screen where it
+   happened, or what stopped you.
 3. What does the product do, in your own words? On which screen did you first
    see what it is worth to you, if you did?
 4. What would you do first, second and third if you started on your own?

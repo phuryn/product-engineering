@@ -19,7 +19,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 ## Write the personas before anyone reads the page, and never from its known faults.
 
-- `2026-12-27`, the monitoring product's session wrote both personas after reading the pages and, for the first, the code of the check in question. The persona's incident closely followed a line on the landing page. The gap was real, but "0 of 4, then 2 of 2" after a fix written for that question says nothing about how often blind personas find one.
+- `2026-12-27`, the monitoring product's session wrote both personas after reading the pages and, for the first, the code of the check in question. The persona's incident closely followed a line on the landing page. Later that day a persona written blind from the value proposition arrived with the same question and couldn't answer it either, so the gap was real, but "0 of 4, then 2 of 2" after a fix written for that question says nothing about how often blind personas find one.
 
 ## List the secondary jobs a flow needs on the way, and check each has a way.
 
@@ -28,6 +28,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Judge a page by the persona's own question, never by "would you continue?"
 
 - `2026-12-27`, the monitoring product: all 12 readings, by two models and two personas over three versions of the pages, said they would continue. Only the personas' own questions separated the versions.
+
+## On a page, success is the decision the persona can now make.
+
+- `2026-12-27`, three products' home and pricing pages, nine readers with personas written blind from each value proposition. Five got their question answered: all three on an e-signature product, two on a live Q&A product, none on the monitoring product. The scorer still marked readers who had their answer as not succeeding, since nobody ran a workshop by reading a page.
 
 ## State a result as "N found, M confirmed", and say by whom.
 

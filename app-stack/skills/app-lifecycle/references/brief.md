@@ -25,7 +25,7 @@ Who the product is for and what it does for them: segments, value propositions, 
 
 ## Value propositions
 
-<One bullet per actor: the outcome they get, the alternative they use today, and why this product is worth choosing.>
+<One bullet per actor: the outcome they get, the alternative they use today, and why this product is worth choosing. Mark each *chosen* or *assumed*, as above.>
 
 ## Personas
 

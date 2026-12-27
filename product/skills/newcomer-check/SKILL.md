@@ -9,7 +9,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 ## When to run it
 
-- **Check new copy before the owner sees it, while it is still a plan or a mock.** Wrong copy costs least to fix there, and the owner shouldn't be the first newcomer. This covers a new or rewritten landing page, pricing page, onboarding step or teaching text. A changed sentence doesn't need it.
+- **Check new copy before the owner sees it, while it is still a plan or a mock.** Wrong copy costs least to fix there, and the owner shouldn't be the first newcomer. This covers a new or rewritten landing page, pricing page, onboarding step or teaching text. On a landing or pricing page a changed sentence doesn't need it; a rewritten instruction on an onboarding or teaching step does.
 - **Check new or materially changed journeys at phase close**, after the visual checks and before the review series, as a step of its own. Run it before any earlier preview of a stage with new onboarding or teaching copy too, even when reviews and tests are deferred.
 - **Run it whenever the owner asks** whether a page or a flow is clear.
 
@@ -43,9 +43,11 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 4. **Read today's version too when copy is rewritten**: the same persona, the same screens. Only a problem the new version fixed counts as fixed, and a new one shows.
 5. **Score in another separate session.** Whoever wrote the copy, the fix or the personas doesn't score.
 
-**List the secondary jobs a flow needs on the way, and check each has a way.** The scripted path hides them, and builders miss them: creating the thing a list has you pick from when it's empty, opening an object from the place that shows its name, correcting what someone else entered, coming back to finish later. Walk the ones the main job depends on. Every reader is also asked what they wanted to open, create, change or undo and couldn't. A missing one is above Low when many people meet it or the main job can't finish without it; with a reasonable way around, it is a Low for a later version.
+**List the secondary jobs a flow needs on the way, and check each has a way.** The scripted path hides them, and builders miss them: creating the thing a list has you pick from when it's empty, opening an object from the place that shows its name, correcting what someone else entered, coming back to finish later. Walk the ones the main job depends on. Every reader is also asked what they wanted to open, create, change or undo and couldn't. A missing one is above Low when many people meet it or the main job can't finish without it. It is a Low for a later version only when few meet it and there is a reasonable way around.
 
 **Judge a page by the persona's own question, never by "would you continue?"** A model reader is polite and nearly always continues. Ask it to answer the question and quote the words that told it, or to say that nothing did.
+
+**On a page, success is the decision the persona can now make.** A page can't return a signed contract, so score whether they know if it would, and what they'd do next.
 
 **Judge a flow by the job.** Did the reader reach the result by their own measure of success, on which screen did they first see what the product is worth to them, where did they take a wrong turn, and which secondary job had no way?
 
@@ -68,4 +70,4 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-Every persona's question has an answer quoted from the screens, each job was reached by the persona's own measure, and the findings table says who confirmed each finding and what was fixed.
+Every persona's question has an answer quoted from the screens, each persona could make their decision from the page or finish their job in the flow, and the findings table says who confirmed each finding and what was fixed.
