@@ -13,7 +13,7 @@ claude plugin install product@product-engineering
 
 Codex, Cursor and other agents: see the collection's root `README.md`.
 
-## Skills (8)
+## Skills (9)
 
 **You start it:**
 
@@ -27,9 +27,10 @@ Codex, Cursor and other agents: see the collection's root `README.md`.
 - **beachhead-segment** — The first segment to win, scored on burning pain, willingness to pay, winnable share and referral potential (Geoffrey Moore's *Crossing the Chasm*).
 - **value-curve** — Your product against competitors and substitutes, scored on the 5-7 needs one segment cares about most, price among them: where to be far ahead, where parity is enough, and what you deliberately don't compete on.
 - **value-proposition** — The 6-part value proposition (Who, Why, What before, How, What after, Alternatives) by Paweł Huryn and Aatir Abdul Rauf, ending in a statement ready for marketing, sales and onboarding.
+- **newcomer-check** — Before the owner sees a new or rewritten landing, pricing or onboarding screen, blind readers go through it as your product's personas and say what they understood, what they'd press and whether they got their job done. Findings go in one table that says who confirmed each one. Personas come from the value proposition, and you confirm them once.
 - **growth-loops** — Growth loops (flywheels) that compound: viral, usage, collaboration, user-generated and referral.
 
-Five of these began in the free [pm-skills](https://github.com/phuryn/pm-skills) collection and stay MIT; `start-here`, `propose` and `value-curve` are new. If you also have pm-skills installed, its copies of the five carry the same guidance, so your agent may see each one twice.
+Five of these began in the free [pm-skills](https://github.com/phuryn/pm-skills) collection and stay MIT; `start-here`, `propose`, `value-curve` and `newcomer-check` are new. If you also have pm-skills installed, its copies of the five carry the same guidance, so your agent may see each one twice.
 
 For additional discovery, prioritization, experimentation and go-to-market techniques, see the free [PM Skills collection](https://github.com/phuryn/pm-skills).
 

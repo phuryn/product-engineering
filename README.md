@@ -4,7 +4,7 @@
 
 # Product Engineering
 
-38 agent skills from shipping four live products: decide what to build, build it with Claude Code or Codex, have a second model review it, release it.
+39 agent skills from shipping four live products: decide what to build, build it with Claude Code or Codex, have a second model review it, release it.
 
 **Lost at any point?** Type `/product:start-here` (Codex: `$product:start-here`) and say what you have. It tells you where the work stands and what's next. [Install](#install) first.
 
@@ -45,7 +45,7 @@ A change you can check in a minute skips to step 4. Each step with an example, f
 | **2. Proposal** | Click through the key journeys first. Then read the research and key assumptions, make the open decisions, and accept or say what to change. It goes round until you accept. | Research what you didn't share: the alternatives people use and, while it's open, the segment. Propose a direction with every claim's source, the jobs map, high-fidelity screens on sample data, clickable key journeys, and the open decisions with recommendations. | `propose`, with `competitor-analysis`, `market-segments`, `beachhead-segment`, `value-proposition`, `value-curve`, `growth-loops`; `ui-design` for the screens |
 | **3. Plan**, complex changes only | Review its key assumptions (how it read your ask, where it disagrees with you, what it needs you to decide) and the clickable journeys and open choices in the artifact. Question the ones that look wrong, decide, and say "build it"; it goes round until you do, or back to the proposal when the plan shows the proposal was wrong. | Open with the key assumptions, then plan whatever the build needs: phases and releases, a rough size in builder hours, the files and modules to change, how to test it, the acceptance criteria. Offer simpler versions where the plan adds a mechanism. Key journeys that change and choices left open go in the artifact. | `start-here` carries the prompt; `app-lifecycle` for a SaaS |
 | **4. Build** | Pick when a stage offers options, such as a design direction. When the app needs accounts, keys or a domain, set them up as the agent walks you through: keys go where the agent asks, never into the chat, and production's only when it asks for them. | One session coordinates and another builds; no session reviews its own work. Tests and docs land with the change, and every fix with a test that failed before it. Before the first stranger is asked for anything, the legal pages are drafted from the code for you to approve. | `delegation` (with Codex, Claude Code and Grok as partners), `test-harness`, `code-review`, `ui-design`, `legal-pages` |
-| **5. Review** | You don't review the code line by line. The low-severity findings the reviewer lists come to you. You can agree to skip the round for eligible wording, label or link changes. | Run a fresh review after the full gate, applicable visual checks, newcomer pass for new or materially changed journeys, and docs check. Review before deploying pushes, subject to the wording exception. Repeat after each fix until no introduced finding above Low and no High or Critical of any age remains. Use the reviewer your instructions name. By default the wrapper starts a fresh session with the first installed of Codex, Claude Code and Grok. | `independent-review`, `release-gate` § Stage and phase close; `ui-design` for the visual checks and newcomer pass |
+| **5. Review** | You don't review the code line by line. The low-severity findings the reviewer lists come to you. You can agree to skip the round for eligible wording, label or link changes. | Run a fresh review after the full gate, applicable visual checks, a newcomer check for new or materially changed journeys, and docs check. Review before deploying pushes, subject to the wording exception. Repeat after each fix until no introduced finding above Low and no High or Critical of any age remains. Use the reviewer your instructions name. By default the wrapper starts a fresh session with the first installed of Codex, Claude Code and Grok. | `independent-review`, `release-gate` § Stage and phase close; `ui-design` for the visual checks; `newcomer-check` |
 | **6. Click-through** | When a phase changed what you see, click through its key user flows on a link. Allow 15 to 20 minutes for a mid-size app. The agent offers an early look when the screens run and their tests pass, and suggests stopping to use the product once it does its key job. | Send a link, actions and expected results. After phase close and any closing deploy, name the cleared state in the closing preview. Record unbuilt work. Fold feedback in before review when it arrives in time, and make later feedback stages of the phase in flight. Coding continues while you look. | `start-here`, `release-gate` § The owner's preview |
 | **7. Release**, where the plan put one, not after every phase | On the first release the security, performance and legal audits run; after it, pick which deeper checks run, if any. Decide where a doc, the coverage map and the code disagree, because a doc rewritten to match faulty code blesses the bug. Check what the stage promised. Explore changed screens and shared surfaces, with a full sweep at go-live and for broad UI changes, then say go. Silence is not go. | On the first release, run the three audits once the review is clean, then review their fixes. Propose the deeper checks: the docs and the legal pages against the code, the coverage map, and on later releases the audits. Run the ones you pick. Review everything unreleased again until a round finds nothing introduced above Low and nothing High or Critical of any age. Collect the evidence for every precondition, promote and verify that the reviewed build is serving. | `release-gate`, `static-audit`; when you pick them, `document-app` and `derive-tests` in check mode, `intended-vs-implemented` |
 | **8. Real users** | Bring what people did: analytics, payments, support notes. | Run production: data, sign-in, payments, email, monitoring, and analytics that read back what people did without cookies. Weigh the new evidence against each hypothesis and propose the next round. | `product-analytics`, `environments`, `supabase-production`, `clerk-production`, `saas-authorization`, `transactional-email`, `uptime-monitoring`; `propose` |
@@ -78,6 +78,7 @@ Most start themselves when the work matches what they're for. You start four, ma
 - `beachhead-segment`: The first segment to win
 - `value-curve`: You against the alternatives, need by need
 - `value-proposition`: The 6-part value proposition
+- `newcomer-check`: Blind readers as your personas: do they get the page, and get their job done?
 - `growth-loops`: Growth loops that compound
 
 **ai-shipping**: Shipping an AI-built app you would sign
@@ -130,7 +131,7 @@ Each pack's `README.md` says more about every skill.
 <details>
 <summary>What the skills cost your agent</summary>
 
-Your agent always carries the descriptions of the 34 skills that start themselves, about 2,350 tokens in Claude Code. A skill's full text loads only when it runs.
+Your agent always carries the descriptions of the 35 skills that start themselves, about 2,500 tokens in Claude Code. A skill's full text loads only when it runs.
 
 </details>
 
@@ -222,7 +223,7 @@ Collections written for engineers who own their code do what they are for well: 
 
 Some skills ship scripts: wrappers for Codex, Claude Code and reviews, and hook templates. They need Python 3.9+ and the CLI they drive; each skill says which. Nothing runs unless your agent runs it.
 
-[`newcomer_pass.py`](app-stack/skills/ui-design/scripts/newcomer_pass.py) gives a blind reader one screen per turn and saves the predictions and closing answers. Install Pillow to tile full-page screenshots.
+[`newcomer_check.py`](product/skills/newcomer-check/scripts/newcomer_check.py) gives a blind reader one screen per turn and saves the predictions and closing answers. Install Pillow to tile full-page screenshots.
 
 ## Related
 
