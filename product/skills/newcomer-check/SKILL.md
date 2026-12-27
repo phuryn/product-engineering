@@ -1,6 +1,6 @@
 ---
 name: newcomer-check
-description: "'Review our landing', 'is onboarding clear', 'would a stranger get this': before the owner sees new or rewritten landing, pricing, onboarding or teaching screens, mocks too, and at phase close for changed journeys. Blind readers, as the product's personas, say what they understood and would do."
+description: "'Review our landing', 'is onboarding clear', 'would a stranger get this': before the owner sees new or rewritten landing, pricing, onboarding or teaching screens or copy, a plan or mock included, and at phase close for changed journeys. Blind readers play the product's personas."
 ---
 
 # Newcomer check
