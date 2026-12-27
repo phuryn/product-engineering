@@ -5,8 +5,9 @@ Pass --journey with a JSON array in journey order. Each entry has an
 screen labels it, with its place where the label repeats, or saying no control
 was pressed; never a secret it shows) and "screenshots" (a path or a list of
 paths relative to the JSON file). Set "tiled": true for pre-cut images in
-reading order. Otherwise use full-page captures and install Pillow with
-`python -m pip install Pillow` to tile them.
+reading order. Otherwise use full-page captures, or the viewport alone when a
+menu, dialog or other overlay is open, since a full-page capture can close it.
+Install Pillow with `python -m pip install Pillow` to tile them.
 
 Pass the persona as a text file (who they are, the job, the question they arrive
 with, how they'd know it worked) and the key's terms as a separate text file; the

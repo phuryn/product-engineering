@@ -48,8 +48,8 @@ Who the product is for and what it does for them: segments, value propositions, 
 
 For a live Q&A product:
 
-- **Segments:** solo educators and creators running cohorts and webinars (the first customer); small teams running all-hands, community calls and conference tracks; the audience — anyone with a phone and a code, never the customer.
-- **A value proposition:** for the host, every question in one ranked list instead of a chat scroll, moderation before anything reaches the screen, nothing lost when the session ends — against the incumbent tool, the same core for less, with an API the host's agent can use.
+- **Segments:** solo educators and creators running cohorts and webinars (the first customer; chosen, with its date); small teams running all-hands, community calls and conference tracks (assumed; no team has paid yet, and three that decline would change it); the audience — anyone with a phone and a code, never the customer.
+- **A value proposition (assumed; hosts who stay with the chat would change it):** for the host, every question in one ranked list instead of a chat scroll, moderation before anything reaches the screen, nothing lost when the session ends — against the incumbent tool, the same core for less, with an API the host's agent can use.
 - **A job:** *When I'm presenting, I want questions collected and ranked without watching a chat, so I answer the ones that matter in the time I have.* Success: the top questions answered before the session ends, without a helper.
 - **A persona (assumed; five interviews with hosts would change it):** a trainer who runs a weekly webinar alone, reads the chat between slides today, comes to collect questions for Thursday, and arrives asking "Do my attendees need an account?" It worked if nobody writes in to ask how to join.
 - **A use case:** *1. A host opens a room → the audience joins by code on their phones → asks and upvotes → the projector shows the top questions, ranked.*

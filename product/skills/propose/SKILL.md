@@ -101,7 +101,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
   - Look at the render.
 
   Draw the value curve, segment scores and impact-and-effort grid. The grid weighs § 5's first-version parts and next builds by what people will see against cost. Mark "do first".
-- **Fresh eyes before the owner: a fresh session reads the page first.** It gets only the page's screenshots (a tall page cut into ordered parts) and a reader's role, never the brief or the code. Ask what the page is, what the reader would decide from it and what is unclear, then fix what they cannot explain. This checks the page itself: no app crawl or sign-in. For landing, pricing or onboarding screens in it, apply the `newcomer-check` skill to those screens as well, captured without the page around them.
+- **Fresh eyes before the owner: a fresh session reads the page first.** It gets only the page's screenshots (a tall page cut into ordered parts) and a reader's role, never the brief or the code. Ask what the page is, what the reader would decide from it and what is unclear, then fix what they cannot explain. This checks the page itself: no app crawl or sign-in. For landing, pricing, onboarding or teaching screens in it, apply the `newcomer-check` skill to those screens as well, captured without the page around them.
 - **Name key screens and what to inspect before any plan.** Give the owner that preview.
 - **Define the customer experiment and what would change the recommendation.** Include hypothesis ID, participants, task, observed behaviour and the decisive result. Building the first version and putting it before paying users is often the experiment.
 

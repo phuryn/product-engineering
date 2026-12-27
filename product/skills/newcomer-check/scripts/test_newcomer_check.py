@@ -132,6 +132,7 @@ class NewcomerPassTest(unittest.TestCase):
         text = " ".join(closing.split())
         self.assertIn("Answer the question you came with. Quote the words on the screens that told you, or say that nothing did.", text)
         self.assertIn("by your own measure of success", text)
+        self.assertIn("If these screens only help you decide, can you decide now?", text)
         self.assertNotIn("Would you continue", text)
 
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow is not installed")
