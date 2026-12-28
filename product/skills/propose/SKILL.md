@@ -27,7 +27,7 @@ description: "'I have an idea', 'is this worth building', 'what next': research 
 
 **Before researching a new idea, ask up to three questions about what only the owner knows.** Research and screens built on a wrong guess about them are wasted.
 
-- **Ask only what changes the research and what nothing shared already answers.** Often that is one question, or none. Good ones: "Is this for yourself, for people you work with, or for people who will pay?" and "Who has this problem, and what happened the last time?" The first sets how much to do: for something only the owner will use, leave the segment, the value proposition, the value curve and pricing out of the research, the page and the brief.
+- **Ask only what changes the research and what nothing shared already answers.** Often that is one question, or none. Good ones: "Is this for yourself, for people you work with, or for people who will pay?" and "Who has this problem, and what happened the last time?" The first sets how much to do: for something only the owner will use, leave the segment, the value proposition, the value curve and pricing out of the research, the page and the brief, and skip `newcomer-check`, since nobody new will read its screens.
 - **Leave out anything that needs options compared.** A segment, a price or a design is a decision, and it waits for the evidence (§ 7).
 - **Send them in one message, in plain words, and say they can skip any.** A question skipped, or a run with nobody to answer, becomes a stated assumption, and the work goes on.
 - **Record the answers as the owner's view, by the kinds in § 3.** They open the proposal's research, so the owner can correct them.
