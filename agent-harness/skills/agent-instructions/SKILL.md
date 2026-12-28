@@ -122,7 +122,7 @@ Read `references/router.md` for the pattern in depth and a starter router for an
 Each has a receipt (`references/working-rules.md`):
 
 - **Read the instruction file before the first plan.**
-- **Apply skill defaults without asking.** Ask only if a default's builder or other non-reviewer model or CLI is missing or out of usage, with no runnable product fallback. Reviewers always fall back as the `independent-review` skill requires. Get the owner's clear go each time before anything irreversible or outward-facing, such as production, publishing, spend or deleting anything public. Questions about what the product should do are still the owner's.
+- **Apply skill defaults without asking.** Ask only if a default's builder or other non-reviewer model or CLI is missing or out of usage, with no runnable product fallback. Reviewers always fall back as the `independent-review` skill requires. Get the owner's clear go each time before anything irreversible or outward-facing, such as production, publishing, spend or deleting anything public. Updating a test site under the early previews the owner agreed to once needs no new go (`release-gate` § The owner's preview); a tunnel does. Questions about what the product should do are still the owner's.
 - **No play-by-play.** Plan, build, summarize once.
 - **Commit messages go through a heredoc (`git commit -F -`), never `-m "…"`.** A backtick inside `-m` is command substitution, and the text vanishes silently.
 - **A fix that carries an exclusion says, in its comment, why the excluded case does not need it.**

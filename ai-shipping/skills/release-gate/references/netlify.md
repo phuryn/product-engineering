@@ -8,7 +8,7 @@ For the host choice itself, apply the `app-lifecycle` skill's hosting comparison
 
 ## The site
 
-- **Turn off automatic builds from the product branch by default.** Use the site's build settings and read the setting back. Update the test site on demand. At go-live, connect the GitHub integration to the production branch named in the release doc and verify production pushes still deploy.
+- **Turn off automatic builds from the product branch by default.** Use the site's build settings and read the setting back. Update the test site on demand. At go-live, create production's own site and connect its GitHub integration to the production branch named in the release doc and verify production pushes still deploy.
 - **Per-branch values are deploy contexts, and every plan has them; scopes are another feature.** A variable can hold a different value for production, deploy previews, branch deploys or one named branch on any plan; limiting a variable to *Builds*, *Functions*, *Runtime* or *Post processing* is the scopes feature, Pro and Enterprise only (Netlify's docs, read 2026-10-25). So giving the product branch development's values never needs a paid plan. The simpler shape is still two sites, each building only its own branch, with deploy previews and branch deploys off; Netlify was seen ignoring `skip_prs` and `allowed_branches` when a site was created through its API, so set them right after creation and read them back. (`2026-10-23`, a monitoring product created both its sites that way.)
 - **Keep the build recipe in `netlify.toml`, out of the dashboard** — command `npm run build`, publish `.next`, the Node major the app runs on — so a fresh site cannot come up unconfigured.
 - **`@netlify/plugin-nextjs` is the adapter** that turns the build into functions and edge functions. **Whether to pin it is a release decision**, recorded in the backlog: unpinned, every rebuild may re-derive the edge chain, and a control you did not touch can change behaviour with no diff to show for it (`SKILL.md § Verify`).
@@ -22,7 +22,7 @@ For the host choice itself, apply the `app-lifecycle` skill's hosting comparison
   Confirm in the deploy log that the Next.js handler deployed. Run `GET /` against that deploy and check for the expected app response before calling it green. Netlify documents automatic setup for new Next.js sites (read on `2026-12-04`). [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/)
 
   (`2026-12-03`, an API-linked site for an e-signature product reported ready without a Next.js handler. `GET /` returned the host's 404. The explicit adapter declaration fixed the deploy.)
-- **Netlify does not read `.env`.** Every variable in the variables doc has to be set in the site's own environment, and `NEXT_PUBLIC_*` values are needed **at build time**, because they are compiled into the browser bundle (`environments`, `references/variables.md`).
+- **Netlify does not read `.env`.** Every variable the deployed app reads at build or run time has to be set in the site's own environment, never an operator value (a provider token, a database connection string for migrations) or a test variable, and `NEXT_PUBLIC_*` values are needed **at build time**, because they are compiled into the browser bundle (`environments`, `references/variables.md`).
 - **The build is not gated on hosted CI** (`go-live.md § Guards and hosted CI`).
 
 ## Functions and database regions
