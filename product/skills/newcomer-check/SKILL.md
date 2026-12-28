@@ -19,17 +19,21 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 **Take two or three personas from the value proposition, not from your imagination.** Its Who, Why and What before give the person, the problem and what they use today. Read them in the product's brief. Where the brief has none, draft them with the `value-proposition` skill, and with `market-segments` while the segment is open.
 
-**Each persona arrives with a job, a question and their own measure of success.**
+**Each persona arrives with a job and their own measure of success; on a page, with objections too.**
 
 | Part | Example, for a tool that signs agreements |
 |---|---|
 | Who, and what they know | runs a four-person agency; has signed online, never sent anything to sign |
 | What they do today | emails a PDF, then chases a scan |
 | Job, by name | get a client's contract signed |
-| Question they arrive with | "Does my client need an account?" |
 | Success, by their measure | the signed contract is back today, without a phone call |
+| Objections, on a landing or pricing page | "Does my client need an account?" (deal-breaker); "Is it legally valid?" (deal-breaker); "Can I send the Word file I already have?" (minor) |
 
-**Write the personas before anyone reads the page, and never from its known faults.** A persona built around a gap you already suspect confirms the suspicion and finds nothing. If you have read the page, give a fresh session the value proposition alone and let it write them.
+**Write three to five objections for each persona on a page, and mark one or two as deal-breakers.** They are the doubts this person has before choosing the product: what it costs, what could go wrong, what they use today. Take them from real sales calls, support messages and reviews where they exist. A deal-breaker makes them leave; a doubt they would settle by trying the product is minor. A flow inside the product needs none: the job and the measure of success carry it, and the reader says at each screen what they need next. Give a flow objections only when its job is itself a decision, such as choosing a plan.
+
+**The reader sees the objections only after the last screen.** Shown earlier, they tell the reader what to look for, and the check becomes a search. First the reader says unprompted what would still stop them. Keep both turns, since each finds gaps the other misses.
+
+**Write the personas and their objections before anyone reads the page, and never from its known faults.** A persona built around a gap you already suspect confirms the suspicion and finds nothing. If you have read the page, give a fresh session the value proposition alone and let it write them.
 
 **The owner confirms the personas once per product.** Keep them in the brief beside the value proposition, each marked chosen or assumed, with what would change it. An unconfirmed persona doesn't hold a run: use it, call it a draft, and show it with the result. Where some users read English as a second language, one persona does too.
 
@@ -45,7 +49,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 **List the secondary jobs a flow needs on the way, and check each has a way.** The scripted path hides them, and builders miss them: creating the thing a list has you pick from when it's empty, opening an object from the place that shows its name, correcting what someone else entered, coming back to finish later. Walk the ones the main job depends on. Every reader is also asked what they wanted to open, create, change or undo and couldn't. A missing one is above Low when many people meet it or the main job can't finish without it. It is a Low for a later version only when few meet it and there is a reasonable way around.
 
-**Judge a page by the persona's own question, never by "would you continue?"** A model reader is polite and nearly always continues. Ask it to answer the question and quote the words that told it, or to say that nothing did.
+**Judge a page by the persona's deal-breakers, never by "would you continue?"** A model reader is polite and nearly always continues. Ask it to answer each objection and quote the words that told it, or to say that nothing did. The page passes when every deal-breaker is answered right, there or one obvious click away. The objections are a test, not a list of copy to add: a doubt only use can settle, such as whether their audience will take to it, is no finding. A doubt the reader raised unprompted can be one even when every objection is answered.
 
 **On a page, success is the decision the persona can now make.** A page can't return a signed contract, so score whether they know if it would, and what they'd do next.
 
@@ -60,14 +64,14 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 - **Triage by consequence**, as `independent-review` § Triage does. Fix findings above Low before the owner's look or the review series, and list the Lows. Then run a fresh reader for that persona on the changed screens.
 - **State a result as "N found, M confirmed", and say by whom.** The owner or a real user confirms; a scoring model's agreement is not confirmation. Give no share of all issues, since nobody knows the total.
-- **A fix that answers one question for one reader proves only that.** It says nothing about how often the check finds such gaps.
+- **A fix that answers one objection for one reader proves only that.** It says nothing about how often the check finds such gaps.
 
 ## What it can't tell you
 
-**It finds what the screens fail to explain, not whether people will buy or stay.** Model readers know idioms, forgive clutter and read every word. They miss steps taught in the wrong order, reasons a method needs and matters of taste. So it never replaces the owner's look or real users: a few of them on the same screens, with the same questions, show what it missed.
+**It finds what the screens fail to explain, not whether people will buy or stay.** Model readers know idioms, forgive clutter and read every word. They miss steps taught in the wrong order, reasons a method needs and matters of taste. So it never replaces the owner's look or real users: a few of them on the same screens, with the same jobs and objections, show what it missed.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 
 ## How you can tell it worked
 
-Every persona's question has an answer quoted from the screens, each persona could make their decision from the page or finish their job in the flow, and the findings table says who confirmed each finding and what was fixed.
+On a page, every deal-breaker has a right answer quoted from the screens or one obvious click away, and each persona could decide. In a flow, each persona finished their job. In both, the findings table says who confirmed each finding and what was fixed.

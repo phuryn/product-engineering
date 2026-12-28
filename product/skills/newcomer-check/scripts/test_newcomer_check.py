@@ -40,8 +40,9 @@ class NewcomerPassTest(unittest.TestCase):
                    for number in range(1, count + 1)]
         self.journey.write_text(json.dumps(screens), encoding="utf-8")
 
-    def options(self, agent="codex"):
+    def options(self, agent="codex", objections=None):
         return argparse.Namespace(journey=self.journey, persona=self.persona, terms=self.terms,
+                                  objections=objections,
                                   out=self.out, agent=agent, model="test-model", effort="medium")
 
     def fake_codex(self, command, *, cwd, input, **kwargs):
@@ -130,10 +131,33 @@ class NewcomerPassTest(unittest.TestCase):
         self.assertIn("From screen 2 on, did this screen match what you expected after the action above? Use last turn's predictions where they apply.", " ".join(second.split()))
         self.assertEqual(closing, f"{driver.CLOSING_QUESTIONS}\n\n{driver.TERMS_QUESTION}\nReservation\nWaitlist")
         text = " ".join(closing.split())
-        self.assertIn("Answer the question you came with. Quote the words on the screens that told you, or say that nothing did.", text)
+        self.assertIn("What would still stop you or make you hesitate?", text)
         self.assertIn("by your own measure of success", text)
-        self.assertIn("If these screens only help you decide, can you decide now?", text)
+        self.assertIn("If these screens only help you decide, can you decide now, and what do you decide?", text)
         self.assertNotIn("Would you continue", text)
+
+    def test_objections_come_only_in_a_last_turn(self):
+        self.write_journey(2)
+        objections = self.root / "objections.txt"
+        objections.write_text("Can I cancel the seat?\nWhat does it cost?", encoding="utf-8")
+        driver.run_pass(self.options(objections=objections), "codex", self.fake_codex)
+        prompts = [prompt for _, _, prompt in self.calls]
+        self.assertEqual(len(prompts), 4)
+        for prompt in prompts[:3]:
+            self.assertNotIn("cancel the seat", prompt)
+        self.assertEqual(prompts[3], f"{driver.OBJECTIONS_QUESTIONS}\n\nCan I cancel the seat?\nWhat does it cost?")
+        self.assertNotIn("-i", self.calls[3][0])
+        transcript = (self.out / "transcript.md").read_text(encoding="utf-8")
+        self.assertLess(transcript.index("## Closing turn"), transcript.index("## Objections turn"))
+        self.assertIn("Answer 4", transcript)
+
+    def test_empty_objections_are_refused_before_any_turn(self):
+        self.write_journey(1)
+        objections = self.root / "objections.txt"
+        objections.write_text(" \n", encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "objections file"):
+            driver.run_pass(self.options(objections=objections), "codex", self.fake_codex)
+        self.assertEqual(self.calls, [])
 
     @unittest.skipUnless(importlib.util.find_spec("PIL"), "Pillow is not installed")
     def test_tiles_keep_width_and_overlap_in_order(self):
