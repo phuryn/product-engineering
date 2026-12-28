@@ -117,17 +117,17 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 ### 8. Write the record
 
-**Keep the HTML file as the one durable proposal record.** Use the repository's existing location, else `docs/product/proposal.html`, and read `references/proposal.md` for its sections. Keep key screens in the record and link any large journey prototype beside it. Create no Markdown duplicate, since restating the record elsewhere loses decisions.
+**Keep the HTML file as the one durable proposal record.** Use the repository's existing location, else `docs/product/proposal.html`. In a public repository keep it somewhere private, since it names competitors and prices, and have the brief say that it exists, with its date. Read `references/proposal.md` for its sections. Keep key screens in the record and link any large journey prototype beside it. Create no Markdown duplicate, since restating the record elsewhere loses decisions.
 
 **Publish from the HTML file and republish it each iteration.** Where the host publishes pages, keep the published page aligned with this file; in Claude, publish a claude.ai artifact.
 
 | Record | Holds |
 |---|---|
 | The proposal artifact | research with claim kinds and sources, alternatives, segment, value proposition and curve, jobs, screens, decisions, hypotheses and experiments |
-| The brief (or the product's refined idea) | the accepted segments, value propositions, personas, jobs and use cases, each segment, value proposition and persona marked chosen or assumed |
+| The brief (or the product's refined idea) | the accepted segments, value propositions, personas, competitive position, jobs and use cases; all but the jobs and use cases marked chosen or assumed |
 | The decision log, if there is one | the choices made, their reasons, what would reopen them |
 
-**After the owner accepts, copy who it is for and why into the brief.** Segments, value propositions, personas and jobs live in the repository, because a published page is out of the next agent's reach. Mark each segment, value proposition and persona chosen or assumed, with what would change it: before real use, the first segment is usually a guess. Link the page as evidence for the research and scores. Update the decision log where needed too. Keep the brief to these; the proposal holds the reasoning, so don't restate it. For a SaaS, apply the `app-lifecycle` skill with the accepted artifact.
+**After the owner accepts, copy who it is for and why into the brief.** Segments, value propositions, personas, jobs and the value curve's result (each factor's position and scores) live in the repository, because a published page is out of the next agent's reach. Mark each segment, value proposition, persona and position chosen or assumed, with what would change it: before real use, the first segment is usually a guess. Link the page as evidence for the research and scores. From then on, where the two differ, the brief is current. Update the decision log where needed too. Keep the brief to these; the proposal holds the reasoning, so don't restate it. For a SaaS, apply the `app-lifecycle` skill with the accepted artifact.
 
 **Plan complex changes next, opening with assumptions the owner must review.** After acceptance, the next step for a complex change in any product is a plan. Explain what the ask means in this product, any wrong number or word the owner supplied, and what needs their decision.
 
@@ -140,6 +140,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 **Rerun the proposal using what real users did and paid for.** Collect what they used, returned to and abandoned, and record its origin: analytics, payments, support or interviews.
 
 - **Update and republish the same HTML file.** Append evidence, update conclusions, and place each dated observation under the hypothesis it bears on, by ID. Update each hypothesis's status: supported, weakened, refuted or untested. Replace the recommendation; keeping old and new together leaves the builder choosing between them.
+- **Between reruns, only add dated observations.** A competitor's new price or a customer's remark goes in when it is seen, under its hypothesis or claim. Conclusions and the recommendation change at the next rerun.
 - **What people say they did counts; what they say they would do is a hypothesis again.** Test what people say they would do.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.

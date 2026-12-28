@@ -53,7 +53,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 ## What you hand over
 
-**Record every finding in one table, with who confirmed that it is real.** Keep it with the product's docs, so each run adds to the last.
+**Record every finding in one table, with who confirmed that it is real.** Keep it with the product's docs, in `docs/product/newcomer-findings.md` by default, so each run adds to the last.
 
 | # | Screen | Persona | The reader's words | What they couldn't tell or got wrong | Severity | Confirmed real by | Fixed |
 |---|---|---|---|---|---|---|---|

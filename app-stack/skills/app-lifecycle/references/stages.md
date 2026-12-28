@@ -8,7 +8,7 @@ On the stack these were learned on, *the identity provider* is Clerk, *the datab
 
 ## 0 — Brief *(optional)*
 
-**Produces:** the product section of the agent instructions — short, because every session reads it — with the shape declared, and the brief behind it (segments, value propositions, personas, jobs to be done, use cases). Whatever the idea leaves open becomes an **open entry** in the decision log. No code, no design, no `.env`.
+**Produces:** the product section of the agent instructions — short, because every session reads it — with the shape declared, and the brief behind it (segments, value propositions, personas, how it competes, jobs to be done, use cases). Whatever the idea leaves open becomes an **open entry** in the decision log. No code, no design, no `.env`.
 
 **Done when:** the product section and the brief describe the product in words the owner agrees with, the shape is declared, and every question the idea left open is an open entry in the decision log.
 
