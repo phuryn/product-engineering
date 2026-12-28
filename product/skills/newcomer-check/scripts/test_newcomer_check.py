@@ -166,6 +166,16 @@ class NewcomerPassTest(unittest.TestCase):
                          ["screen-01-tile-01.png", "screen-01-tile-02.png", "screen-02-tile-01.png"])
         self.assertEqual([path.read_bytes() for path in kept], [b"stub image", b"stub detail", b"stub detail"])
 
+    def test_a_failed_turn_leaves_no_images_for_the_scorer(self):
+        self.write_journey(1)
+
+        def failing(command, **kwargs):
+            return subprocess.CompletedProcess(command, 0, json.dumps({"type": "turn.failed"}), "")
+
+        with self.assertRaisesRegex(ValueError, "Turn 1"):
+            driver.run_pass(self.options(), "codex", failing)
+        self.assertFalse((self.out / "tiles").exists())
+
     def test_empty_objections_are_refused_before_any_turn(self):
         self.write_journey(1)
         objections = self.root / "objections.txt"

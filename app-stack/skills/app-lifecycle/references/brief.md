@@ -33,7 +33,7 @@ Who the product is for and what it does for them: segments, value propositions, 
 
 ## Personas
 
-<Two or three, from the value propositions, for the newcomer check (the `newcomer-check` skill). Each: who they are and what they know about the problem, what they do today, the job they come for, how they would know it worked, three to five objections to choosing the product, one or two marked as deal-breakers, and *chosen* or *assumed*. All are new to the product, so experience with it is no trait.>
+<Two or three, from the value propositions, for the newcomer check (the `newcomer-check` skill). Each: who they are and what they know about the problem, what they do today, the job they come for, how they would know it worked, three to five objections to choosing the product, one or two marked as deal-breakers (whether it can do that job is always one), and *chosen* or *assumed*. All are new to the product, so experience with it is no trait.>
 
 ## How we compete
 
@@ -63,5 +63,5 @@ For a live Q&A product:
 - **A value proposition (assumed, from the owner's own sessions; fewer than 5 of the first 20 hosts opening a second room within 30 days, from the production totals, would change it):** for the host, every question in one ranked list instead of a chat scroll, moderation before anything reaches the screen, nothing lost when the session ends — against the incumbent tool, the same core for less, with an API the host's agent can use.
 - **A row of how we compete (0–100):** find the questions that matter without watching a chat | lead | 80, assumed | the incumbent tool 70, the meeting's own chat 20 | <date> | assumed from reviews; 5 of 10 interviewed hosts calling the chat good enough would change it.
 - **A job:** *When I'm presenting, I want questions collected and ranked without watching a chat, so I answer the ones that matter in the time I have.* Success: the top questions answered before the session ends, without a helper.
-- **A persona (assumed, from the owner's own webinars; 3 of 5 interviewed hosts having a helper would change it):** a trainer who runs a weekly webinar alone, reads the chat between slides today, and comes to collect questions for Thursday. It worked if nobody writes in to ask how to join. Objections: "Do my attendees need an account?" and "What does it cost for 80 people?" (deal-breakers); "Can I use my own logo?" (minor).
+- **A persona (assumed, from the owner's own webinars; 3 of 5 interviewed hosts having a helper would change it):** a trainer who runs a weekly webinar alone, reads the chat between slides today, and comes to collect questions for Thursday. It worked if nobody writes in to ask how to join. Objections: "Can I collect questions without reading the chat between slides?" (the job) and "What does it cost for 80 people?" (deal-breakers); "Do my attendees need an account?" (minor).
 - **A use case:** *1. A host opens a room → the audience joins by code on their phones → asks and upvotes → the projector shows the top questions, ranked.*

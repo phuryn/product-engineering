@@ -400,13 +400,13 @@ def run_pass(args, binary, invoke=None):
                 try:
                     with tempfile.TemporaryDirectory(prefix="screen-", dir=image_root) as image_dir:
                         images = prepare_images(screen, Path(image_dir)) if screen else []
-                        for image in images:
-                            tiles = out / "tiles"
-                            tiles.mkdir(exist_ok=True)
-                            shutil.copyfile(image, tiles / f"screen-{number:02d}-{image.name}")
                         run["session_id"], problem = run_turn(
                             args, binary, reader, images, prompt, answer, run["session_id"], invoke,
                         )
+                        for image in images if problem is None else []:
+                            tiles = out / "tiles"
+                            tiles.mkdir(exist_ok=True)
+                            shutil.copyfile(image, tiles / f"screen-{number:02d}-{image.name}")
                 except (OSError, ValueError, subprocess.SubprocessError) as error:
                     problem = str(error)
                 run["seconds_per_turn"].append(round(time.monotonic() - started, 3))

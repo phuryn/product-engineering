@@ -27,7 +27,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 | What they do today | emails a PDF, then chases a scan |
 | Job, by name | get a client's contract signed |
 | Success, by their measure | the signed contract is back today, without a phone call |
-| Objections, for a page check | "Does my client need an account?" (deal-breaker); "Is it legally valid?" (deal-breaker); "Can I send the Word file I already have?" (minor) |
+| Objections, for a page check | "Can my client sign it today without printing anything?" (deal-breaker: the job); "What does it cost for a few contracts a month?" (deal-breaker); "Can I send the Word file I already have?" (minor) |
 
 **Write three to five objections for each persona on a page, and mark one or two as deal-breakers.** They are the doubts this person has before choosing the product: what it costs, what could go wrong, what they use today. Take them from real sales calls, support messages and reviews where they exist. A deal-breaker makes them leave. **Whether the product can do the job they came for is always a deal-breaker**, even when only a trial would prove it for their own case: the page has to say whether it can, and what they would have to do. For someone who pays, the price is often the other. Any other doubt they would settle by trying the product is minor. One doubt per question, and one a page could answer: "what do we pay for five moderators?", not "will it be cheaper than our contract?". A flow inside the product needs none: the job and the measure of success carry it, and the reader says at each screen what they need next. Give a flow objections only when its job is itself a decision, such as choosing a plan.
 
@@ -35,13 +35,13 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 **Write the personas and their objections before anyone reads the page, and never from its known faults.** A persona built around a gap you already suspect confirms the suspicion and finds nothing. If you have read the page, give a fresh session the value proposition alone and let it write them.
 
-**The owner confirms the personas once per product.** Keep them in the brief beside the value proposition, each marked chosen or assumed, with what would change it. An unconfirmed persona doesn't hold a run: use it, call it a draft, and show it with the result. Where some users read English as a second language, one persona does too.
+**The owner confirms the personas once per product.** Keep them in the brief beside the value proposition, each marked chosen or assumed, with what would change it. Before a page check, see that each has objections and that its job is marked as a deal-breaker; have a fresh session add what's missing. An unconfirmed persona doesn't hold a run: use it, call it a draft, and show it with the result. Where some users read English as a second language, one persona does too.
 
 ## Run it
 
 **Follow `references/run.md` for the captures, the answer key, the blind reader and the scoring.** `scripts/newcomer_check.py` runs the reader. In short:
 
-1. **Choose the screens.** A page check takes the pages in the order a visitor meets them. A flow check takes one job from its first screen to the result the persona came for. On a product that had screens before its first check, that first run also walks the main signed-in journey from its empty first screen, since a check of changed screens alone never reaches it.
+1. **Choose the screens.** A page check takes the pages in the order a visitor meets them. A flow check takes one job from its first screen to the result the persona came for. On a product that had screens before its first check, also walk the main signed-in journey from its empty first screen that first time, as a flow check of its own with fresh readers, since a check of changed screens alone never reaches it.
 2. **Write the answer key from the code and docs in a separate session**, before any reader starts.
 3. **Give one fresh reader each persona and one screen at a time.** Readers get no brief, docs or code.
 4. **Read today's version too when copy is rewritten**: the same persona, the same screens. Only a problem the new version fixed counts as fixed, and a new one shows.
