@@ -119,7 +119,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 **Keep the HTML file as the one durable proposal record.** Use the repository's existing location, else `docs/product/proposal.html`. Read `references/proposal.md` for its sections. Keep key screens in the record and link any large journey prototype beside it. Create no Markdown duplicate, since restating the record elsewhere loses decisions.
 
-**In a public repository, the proposal stays private.** It names competitors and prices, so this overrides the lines here on where it is kept, converted, published and linked. Keep the file outside the repository and any published page restricted to the owner. The brief says only that a proposal exists, with its date, and carries no link.
+**In a public repository, or one that may become public, the proposal stays private.** It names competitors and prices, so this overrides the lines here on where it is kept, converted, published and linked. Keep the file outside the repository and any published page restricted to the owner. The brief says only that a proposal exists, with its date, and carries no link. Moving a committed proposal out leaves it in git's history, so settle visibility before the first commit: private, unless the owner says otherwise. A repository whose history holds a proposal isn't made public, or pushed to a public one, until the owner has decided what to do about it.
 
 **Publish from the HTML file and republish it each iteration.** Where the host publishes pages, keep the published page aligned with this file; in Claude, publish a claude.ai artifact.
 
