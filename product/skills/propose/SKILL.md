@@ -117,7 +117,9 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 ### 8. Write the record
 
-**Keep the HTML file as the one durable proposal record.** Use the repository's existing location, else `docs/product/proposal.html`. In a public repository keep it somewhere private, since it names competitors and prices, and have the brief say that it exists, with its date. Read `references/proposal.md` for its sections. Keep key screens in the record and link any large journey prototype beside it. Create no Markdown duplicate, since restating the record elsewhere loses decisions.
+**Keep the HTML file as the one durable proposal record.** Use the repository's existing location, else `docs/product/proposal.html`. Read `references/proposal.md` for its sections. Keep key screens in the record and link any large journey prototype beside it. Create no Markdown duplicate, since restating the record elsewhere loses decisions.
+
+**In a public repository, the proposal stays private.** It names competitors and prices, so this overrides the lines here on where it is kept, converted, published and linked. Keep the file outside the repository and any published page restricted to the owner. The brief says only that a proposal exists, with its date, and carries no link.
 
 **Publish from the HTML file and republish it each iteration.** Where the host publishes pages, keep the published page aligned with this file; in Claude, publish a claude.ai artifact.
 
