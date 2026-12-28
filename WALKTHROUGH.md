@@ -57,7 +57,7 @@ By default, every stage lands end-to-end tests of its changed journeys. The coor
 
 One session coordinates. Before the first builder starts, it sets up `flight-deck`'s status board and, on Claude, your page. Another session builds when one is available: Codex through `delegation`'s Codex reference, or a Claude subagent briefed through `delegation`. No session reviews its own work. A fresh reviewer that never saw the build reviews each completed phase and deploying push, subject to step 5's wording exception. It reviews again after each fix to what a round found, until the bar holds.
 
-The coordinator chooses phases containing related stages, sized for a few hours of builder turns and one state you can try. Two to four usually fit a first version; the plan message gives the split, cadence and rough builder-hour estimate. For the SaaS stages, 0–3, 4–7 and 8–9 are a suggested grouping. Stage 3 keeps its sample-data click-through done-when; the first deploy closes the next phase, and go-live reviews the whole product.
+The coordinator chooses phases containing related stages, sized for a few hours of builder turns and one state you can try. Two to four usually fit a first version; the plan message gives the split, cadence and rough builder-hour estimate. For the SaaS stages, 0–3, 4–7 and 8–9 are a suggested grouping. Stage 3 keeps its sample-data click-through done-when; the reviewed version on the test site closes the next phase, and go-live reviews the whole product.
 
 You don't review the code line by line. Two rules apply instead, and step 5's reviewer:
 - **Every change lands with its tests and docs.**
@@ -65,7 +65,7 @@ You don't review the code line by line. Two rules apply instead, and step 5's re
 
 Before the first stranger is asked for anything (a sign-up, an email address, a payment), the agent drafts the terms and the privacy policy from what the code collects and sends, asks you for the facts only you have, and you approve the text (`legal-pages`).
 
-When the app needs accounts, keys or a domain, the agent asks you to set them up and walks you through it. Keys you copy from a dashboard go where the agent asks, put there by you, never into the chat (a key that touched the chat is rotated). Production's come at go-live or later, only when the agent asks, and never where the app's development runs would read them, nor in the agent's environment, which everything it starts inherits: not the development checkout's `.env` files. Production's database connection string and a key made for the setup go into a production operator file outside the development checkout, never committed, under names the app doesn't read, such as `PROD_DB_URL`, loaded only into the one command that uses it (`supabase-production`, `environments`); the host's values at go-live step 3 (`release-gate`). A secret nobody issues, such as a cookie-signing secret, the agent generates; a webhook's signing secret comes from its dashboard, like any other key.
+After you approve the proposal, the first plan message asks which accounts you have and offers guided setup now or later. Screens on sample data continue either way. You sign up and approve access one service at a time. The agent creates and tests development resources. Choose the host now and sign up when the app first goes online. Keys you copy from a dashboard go where the agent asks, put there by you, never into the chat (a key that touched the chat is rotated). Production's come at go-live or later, only when the agent asks, and never where the app's development runs would read them, nor in the agent's environment, which everything it starts inherits: not the development checkout's `.env` files. Production's database connection string and a key made for the setup go into a production operator file outside the development checkout, never committed, under names the app doesn't read, such as `PROD_DB_URL`, loaded only into the one command that uses it (`supabase-production`, `environments`); the host's values at go-live step 3 (`release-gate`). A secret nobody issues, such as a cookie-signing secret, the agent generates; a webhook's signing secret comes from its dashboard, like any other key.
 
 ## 5. Review
 
@@ -73,7 +73,9 @@ When the app needs accounts, keys or a domain, the agent asks you to set them up
 
 ## 6. Your click-through
 
-The agent offers a look as soon as the phase's screens run and its tests pass. Once you say yes, it opens a development tunnel or makes a push that does not deploy and names the pending review. After the phase checks and any closing push, it offers a preview that names the state that cleared the gate. Both offers give you a link and key flows as actions with expected results.
+You can try localhost for free, though the agent rebuilds it as needed. Agree once to a public test site and early previews. A product branch push saves code. When the screens run and their tests pass, the agent updates the site and tells you what changed since your last look. It names the version and pending review, then keeps working. Nothing changes on the site while you test. Each tunnel needs your yes.
+
+After phase checks and any closing deploy, the agent sends the version that cleared the gate. Both previews include a link and key flows as actions with expected results.
 
 ```
 1. Sign up as a tutor and add Tuesday 4-6 pm: a student's booking page shows those slots in the student's time zone.
@@ -82,7 +84,7 @@ The agent offers a look as soon as the phase's screens run and its tests pass. O
 Not built yet: the monthly plan's limits.
 ```
 
-At phase close, the full gate runs first, then coordinator exploration and visual checks. For new or materially changed journeys and kit changes, `ui-design` adds screenshot critique and a scored audit to the rendered check. For those journeys, the `newcomer-check` skill comes next. Fix visual defects and newcomer findings above Low before the series. The docs check and review follow. If fixes followed the last full gate, the gate runs again before the closing push where hosting exists. Expect 15 to 20 minutes for a mid-size app. Your click-through can catch movement or brief states that screenshots miss. Feedback before review joins the phase before the series. Later feedback becomes stages of the phase in flight and receives review. Coding continues while you try the preview. Skip the click-through when only code behind a screen changed.
+At phase close, the full gate runs first, then coordinator exploration and visual checks. For new or materially changed journeys and kit changes, `ui-design` adds screenshot critique and a scored audit to the rendered check. For those journeys, the `newcomer-check` skill comes next. Fix visual defects and newcomer findings above Low before the series. The docs check and review follow. If fixes followed the last full gate, the gate runs again before the closing preview and any deploying push. Expect 15 to 20 minutes for a mid-size app. Your click-through can catch movement or brief states that screenshots miss. Feedback before review joins the phase before the series. Later feedback becomes stages of the phase in flight and receives review. Coding continues while you try the preview. Skip the click-through when only code behind a screen changed.
 
 ## 7. Release
 
@@ -167,7 +169,7 @@ The coordinator needs the skills, and so does a builder whose brief names one: i
 - accept the proposal;
 - review a complex change's key assumptions;
 - pick and approve the design;
-- set up accounts and keys in dashboards, put each key where the agent asks (never in the chat), and paste the few commands the agent gives you into your own terminal;
+- create accounts, approve access, put any dashboard key where the agent asks (never in the chat), and paste the few commands the agent gives you into your own terminal;
 - try visible phases when available; your absence does not block the next phase;
 - decide where a doc and the code disagree;
 - before a release, perform what the stage promised. Explore changed screens and affected shared surfaces across the relevant states, themes, widths and roles, signed out where applicable. Walk the whole product at go-live and on broad UI changes;

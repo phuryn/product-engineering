@@ -75,7 +75,12 @@ The rules come from two kinds of product, named here only by kind. The web-app h
 
 - `2026-10-23`, a monitoring product: a review round observed `db push --linked --project-ref <production ref>` write to the linked project. On CLI 2.122.0, read 2026-10-25, a probe with dummy refs saw the typed ref used for the first request, so the precedence of that pair is not something to rely on across versions; a connection string names one database on every version.
 
-## Offer the owner a look as soon as a phase's screens run and its tests pass.
+## Agree once on early previews when setting up the test site.
+
+- `2026-08-21`, a coding-agent client. Four review rounds missed loading screens covering the open conversation on reconnect. The owner saw it within a minute on a phone.
+- `2026-12-28`, the same product's owner said early previews there already arrive without asking and he prefers it.
+
+## Check new or rewritten landing, pricing, onboarding and teaching copy before previews.
 
 - `2026-12-17`, an evals product's five-step practice went through two of the owner's test rounds without a newcomer pass. The owner caught an idiom ("jot down") and a "you" that could mean the example or the reader's own product. A group step never named the group, and explanations came after the options. One pass over 11 screens with two personas took about five minutes.
 - `2026-12-17`, an evals product: newcomer passes shaped a rebuilt teaching flow, and the owner judged it better. A screens-only preview, built without reviews, surfaced seven problems missed by the newcomer passes, reviews and visual checks. Two options looked like the same choice. A button gave no destination. An example's name clashed with its story. Faint bold made the Formatted/Raw switch seem ineffective, and spacing beneath it was off. One of two compared labels was a badge and the other plain text. The practice skipped the method's first step. The owner said a person catches what reviews and visual passes miss, and brings experience and taste.
@@ -98,7 +103,7 @@ The rules come from two kinds of product, named here only by kind. The web-app h
 
 - `2026-09-19` and `2026-09-21`, a live Q&A product: a chunk-hash probe that could never move, then a removal probe that could never reach zero.
 
-## A push deploys one runtime; every other keeps its last bundle.
+## An app deploy leaves other runtimes on their last bundle.
 
 - `2026-10-23` and `2026-10-24`, a monitoring product: its probes ran a build without a new check type for a day while every monitor of that type alerted; a release that changed a shared module but no probe folder left every box behind; and a deploy from a detached operator checkout shipped the previous release while its status read current.
 

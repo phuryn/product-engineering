@@ -13,7 +13,7 @@ Find out, write the answer in the environments doc with the date it was read, an
 
 ## Applying before the push opens a window
 
-Between applying a migration and the new build going live, **the old code calls the new database.** "The old code" is **every build still serving**: the app's, and each runtime deployed separately from it (a Worker, a worker box, a scheduled job on another host). A push redeploys only the app; every other runtime keeps the bundle it was last deployed with until someone deploys it (`release-gate`). So every pending migration is written to survive all of them:
+Between applying a migration and the new build going live, **the old code calls the new database.** "The old code" is **every build still serving**: the app's, and each runtime deployed separately from it (a Worker, a worker box, a scheduled job on another host). When the app deploys, other runtimes keep their old bundles until deployed separately (`release-gate`). So every pending migration is written to survive all of them:
 
 - **A replaced function keeps every parameter the deployed call passes**, with defaults for the new ones.
 - **A new refusal is keyed to a state no existing row can hold**, so the old code never meets it.

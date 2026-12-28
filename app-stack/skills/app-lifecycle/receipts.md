@@ -42,7 +42,9 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `Undated`: A set of prompts walked a live Q&A product through stages 0–8, one per stage. Each told the agent where it sat in the lifecycle, not how to do its job, because the instructions already held the how.
 
-## An owner away from the machine can still sign a CLI in by device code.
+## Show a CLI device code beside its link when supported.
+
+- `2026-12-28`, provider setup on Windows. A new account could lose the code in the approval link and need it typed at the end. Railway CLI 5.91.2 also allowed approval by phone.
 
 - `2026-10-31`, an evals product signed its reviewer CLI in this way.
 
@@ -56,7 +58,13 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-12-13`, owner: a coordinator's context fills from the review rounds alone, so even a one-phase delegated build needs the status board; "a long build" left that to the agent's judgement.
 - `2026-12-26`: the rule moved up from the end of the skill, which Claude Code cuts at 20,000 characters after a compaction, so long sessions had been losing it.
 
+## Offer guided setup in the first plan message after proposal approval.
+
+- `2026-12-28`, owner decision. Offer development setup in the first plan message and leave hosting sign-up until the app goes online. The owner creates accounts and the agent provisions development.
+
 ## Offer phase previews without making owner absence a coding dependency.
+
+- `2026-12-28`, owner decision. Product branch pushes save work. The test site shows tested screens by agreement at setup and stays unchanged during testing.
 
 - `2026-11-16`, owner: "Once you’ve reviewed everything and the phase is complete, I may look at the software and provide feedback … most of the time I’m not here, and that shouldn’t block coding agents."
 

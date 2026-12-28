@@ -6,10 +6,10 @@ A split to copy into the product's environments doc:
 
 | | Development | Production |
 |---|---|---|
-| App | `next dev` on `localhost:3000`, and a development site if the owner tests on a deployed URL | Netlify, from the production branch (`release-gate`) |
-| Identity | the identity provider's **development** instance (on Clerk, `pk_test_…` keys) | its production instance, with its own keys (`clerk-production`) |
-| Data | a database project `<dev-ref>` of its own (or, by the owner's choice, a branch of production) | the production project `<prod-ref>` |
-| Configuration | `.env`, never committed | the host's site environment variables (Netlify does not read `.env`) |
+| App | the agent's `next dev` on `localhost:3000` and the owner's hosted test site | Netlify, from the production branch (`release-gate`) |
+| Identity | the development instance (on Clerk, `pk_test_…` keys) | its production instance, with its own keys (`clerk-production`) |
+| Data | the development database in its own project `<dev-ref>` (or, by the owner's choice, a branch of production) | the production project `<prod-ref>` |
+| Configuration | uncommitted `.env` locally, development keys on the test site | the host's site environment variables (Netlify does not read `.env`) |
 
 - **The app refuses a partial configuration**: the env schema fails the build and the boot when a required value is missing (`variables.md`).
 - **Never pair one environment's identity instance with the other's database**, even for a day. Each sign-in writes rows keyed to that instance's user ids, and they mean nothing to the other one. (`2026-10-23`, a monitoring product: while its production site ran on development identity keys, nobody was allowed to sign in there.)
@@ -32,8 +32,8 @@ A split to copy into the product's environments doc:
 ## Branches
 
 - **The product branch** (`<product>`) is where stage work lands. **The production branch** (`<product>-prod`) — fast-forward only, after the local gate, the independent review and a human **go** — is what the host deploys to production (`release-gate`).
-- **Until the production branch exists, the host deploys the product branch itself**, so every push to it needs a review round first (`release-gate` § Deploying pushes and production promotions, which names the one exception).
-- **At go-live the product branch becomes a branch deploy: scope its environment to the development values**, or it starts writing to production. Pin it before production's values go in, and deploy production again after they do (`release-gate`, go-live step 3). On Netlify that is a per-branch value (the *Branch deploys* deploy context, or a value for one named branch), which every plan has; only *scopes* (Builds, Functions, Runtime) are a paid feature (Netlify's environment-variable docs, read 2026-10-25).
+- **A product branch push saves code and builds nothing by default.** Turn off automatic builds from that branch in the site's build settings and read the setting back. Until the production branch exists, even the host's default site must serve only development values. If a push still deploys, apply `release-gate` § Deploying pushes and production promotions before pushing.
+- **At go-live pin the product branch to development values**, or it starts writing to production. Pin it before production's values go in, and deploy production again after they do (`release-gate`, go-live step 3). On Netlify that is a per-branch value (the *Branch deploys* deploy context, or a value for one named branch), which every plan has; only *scopes* (Builds, Functions, Runtime) are a paid feature (Netlify's environment-variable docs, read 2026-10-25).
 - **Or run two sites, each building only its own branch**, with deploy previews and branch deploys off: then no build of the product branch can ever exist on the production site. Netlify ignored `skip_prs` and `allowed_branches` when a site was created through its API, so set them right after creation and read them back. (`2026-10-23`, a monitoring product chose two sites; both were created through the API, with those settings applied after creation.)
 - **The names are written once**, in the product's release doc, at the first push.
 - **If the repository is itself a starter that products are copied from**, its `main` is the reusable starter and never a product's production line; in a product made from it, `main` is usually the product branch.
@@ -51,7 +51,11 @@ The scripts an operator runs against an environment (migrate, deploy a Worker, p
 
 ## Showing development to the owner
 
-For the owner's preview (`release-gate` § The owner's preview), when the change is not on a deployed development URL: **a Cloudflare quick tunnel to your `next dev`.**
+**Localhost is the agent's workspace.** Rebuild it as often as needed. The owner can use it for free, with no promise of stability. The hosted test site is for the owner and anyone they invite. Both use the development instance, development database and development keys. Neither is a release.
+
+**Ask once before giving the test site its first public address.** Agree then to early previews. Update it when there's something to show, the owner asks or you need them to check something. Apply `release-gate` § The owner's preview. Change nothing on the test site while they test, including shared data or settings that affect their session.
+
+**Ask before opening each tunnel.** When the test site lacks the change, a Cloudflare quick tunnel can share `next dev` with the owner.
 
 ```sh
 cloudflared tunnel --no-autoupdate --url http://localhost:<port>

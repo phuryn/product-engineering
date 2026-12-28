@@ -39,7 +39,7 @@ description: "Mandatory for any product's screens, a builder's too, and any mock
 
 **Give new landing, pricing, onboarding or teaching screens to a newcomer before the owner sees them.** A rewritten instruction on an existing onboarding or teaching screen counts as new. A plan or a mock counts too, since wrong copy costs least to fix there; so does a stage preview with reviews and tests deferred. Run it for new or materially changed journeys too, as their own phase-close step after the visual checks. Apply the `newcomer-check` skill (the `product` pack). Without it, give a fresh session only the ordered screenshots, every credential in them masked or revoked first, with a persona and the job they came to do, and ask what each screen is for and what they would press. Fix findings above Low before the owner looks or the review series starts.
 
-**Offer the owner a look as soon as a phase's screens run and its tests pass.** Apply `release-gate` § The owner's preview and keep building while the owner decides whether to look.
+**Show running screens once their tests pass.** Apply `release-gate` § The owner's preview for the agreed test site update. Keep building while the owner decides whether to look.
 
 ## Which collection leads, stage by stage
 

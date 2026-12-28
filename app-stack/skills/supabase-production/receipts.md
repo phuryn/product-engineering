@@ -54,7 +54,9 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-12-03`, an e-signature product's defaults put the database in Oregon and functions in Ohio. The first byte took 1.6–1.9 seconds, a measurement of the full request path before the response began.
 
-## The CLI is never linked, and needs no token.
+## Use management access for provisioning and never link the CLI.
+
+- `2026-12-28`, Windows, Supabase CLI 3.8.0 refused an agent-started login and directed the owner to their own terminal. The browser login grants full account access. The project and key commands were read in the CLI docs, untried after login.
 
 - `2026-10-31`, an evals product's owner, asked for a token so the CLI could be linked: "what for?". Every command its build needed took `--db-url`.
 

@@ -76,7 +76,7 @@ Session recordings and heatmaps on a standalone static landing document by defau
 
 ### Legal pages + legal consent at sign-up
 Terms and privacy checked against the code, with the identity provider's express consent at sign-up. When another product by the same company already has legal pages, start from them: the company's boilerplate kept (controller, rights, authority, law, accounts, acceptable use, payment, liability), everything about processing rewritten from this product's code, and a unit test that pins the pages to it — it fails when the code reaches a provider the policy does not name, or when an area the policy calls unbuilt ships.
-- **When:** before the first stranger is asked for anything — with the front door (stage 8), the deploy URL shared with nobody until then.
+- **When:** before the first stranger is asked for anything — with the front door (stage 8), the test site limited to the owner's testers until then.
 - **Owner:** supply the controller, contact and actual provider details; approve the legal text; enable the provider's legal-consent setting.
 - **How:** the `legal-pages` skill; `stages.md` § 8; `default-choices.md` (legal pages); the `ui-design` skill (what a screen may claim); the `environments` skill (data that expires — no page promises a deletion no job performs — and what is held about people). The gap between a promise and a job that does not exist yet is logged in the backlog.
 

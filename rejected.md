@@ -256,3 +256,12 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Evidence:** a search of every pack found the capability's one row and section, and no other skill that used it.
 - **Reopen when:** the owner wants simplified evaluation skills of our own.
 - **Decided by:** the owner.
+
+## Stripe Projects for opening provider accounts
+
+- **2026-12-28 · rejected.**
+- **Request** — Recommend one hub, Stripe Projects, to open provider accounts for the owner.
+- **Reason** — Business and identity setup took about ten minutes before work could start. Both environments shared one email key. The hub supplied no Supabase server key and only a development Clerk app. Its files told agents to accept provider terms without asking the owner.
+- **Evidence** — A test that day with four providers on free plans.
+- **Reopen when** the hub needs no business details and gives separate keys per environment.
+- **Decided by** the owner.

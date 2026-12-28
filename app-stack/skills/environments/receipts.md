@@ -6,6 +6,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `Undated`: The rules were learned on Next.js (App Router) + Supabase + Clerk + Netlify, by several products: a live Q&A product, a monitoring product that also runs Workers and worker boxes, and others, named here only by kind.
 
+## The owner signs up and approves access for development setup.
+
+- `2026-12-28`, owner decision after Windows CLI trials. For a new or single-product account the owner signs in and the agent provisions development. Shared accounts get a choice. Full access ends before real customers.
+
 ## The target is stated, never inferred.
 
 - `2026-09-16`, an MCP configuration named production while the product's instructions still blessed migration writes through it.

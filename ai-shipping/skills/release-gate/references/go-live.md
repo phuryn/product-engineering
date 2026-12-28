@@ -4,15 +4,15 @@ The first promotion, the monitor that watches it, the two rules about guards and
 
 ## Go live
 
-The first promotion to production, once: the product moves from a URL shared with nobody to one strangers use. Enter it when the owner says the product is ready for a real audience — after the front door and its legal pages are live (`app-lifecycle` has where this sits on the path).
+**Go-live is the first promotion to production.** The product opens to customers beyond the owner's test site. Enter it when the owner says the product is ready for a real audience — after the front door and its legal pages are live (`app-lifecycle` has where this sits on the path).
 
-1. **Production resources, separate from development** (`environments`):
-   - the domain, set up in its order (where one site still deploys the product branch, it goes on the host in step 3), and the agent's provider tokens scoped and recorded (`environments`, `references/domain-and-provider-access.md`);
+1. **Separate production resources from development.** Propose signing out or revoking full development logins now. Apply `environments` for scoped, time-boxed access.
+   - the domain, set up in its order (where one site still serves the test build, it goes on the host in step 3), and the agent's provider tokens scoped and recorded (`environments`, `references/domain-and-provider-access.md`);
    - an identity provider **production** instance with its own keys, its email DNS records, and express consent to the legal documents required at sign-up (on Clerk, *Require express consent to legal documents* — `clerk-production`);
    - a real payment account connected to the billing provider when the product bills;
    - **Choose both production regions in the go-live plan.** Choose compute and database regions that meet the product's data residency requirements. Verify that the host plan supports the functions region and record both choices and their costs. For Netlify, check `netlify.md` § Functions and database regions.
    - a production database project, created empty. Its migrations wait for the go, like every production migration, and are applied in step 3 (checklist § 3);
-   - the production values ready for the host, with **generated secrets generated afresh, never copied from development** (`environments`, `references/variables.md`). They go into the host's production environment only in step 3, after the product branch is pinned to development values and the production branch exists: until then the host deploys the product branch to production, so values set early make its next push read and write the production database.
+   - the production values ready for the host, with **generated secrets generated afresh, never copied from development** (`environments`, `references/variables.md`). They go into the host's production environment only in step 3, after the product branch is pinned to development values and the production branch exists: a shared site could otherwise connect its next test build to the production database.
 
    Each dashboard change gets its screenshot.
 2. **Review the whole product before creating the production branch.** Follow the checklist's § 1–2. Start the review with `--subject HEAD`, which includes the first commit (`independent-review` § The subject). Its brief says nothing is live yet, so every finding is INTRODUCED. Once the review series meets its bar, run all three audits on the whole repository and give their fixes a fresh independent review round.
@@ -21,14 +21,14 @@ The first promotion to production, once: the product moves from a URL shared wit
 3. **On the owner's go, creating the production branch is the promotion.** In this order, from a clean checkout at `<cleared>`, the commit the round cleared:
 
    1. **Apply every migration**, checklist § 3's apply, and read the ledger again. A new project takes every file in one push.
-   2. **Pin the product branch to development values** — on Netlify, its branch deploy-context values, or a development site of its own that builds only that branch (`netlify.md § The site`). From here it never builds with production's values, or it starts writing to production.
+   2. **Pin the product branch to development values** — on Netlify, its branch deploy-context values, or a separate test site building only that branch on demand (`netlify.md § The site`). From here it never builds with production's values, or it starts writing to production.
    3. **Create the production branch**, a push of `<cleared>` and nothing else, and point the host's production deploys at it:
 
       ```sh
       git push --no-follow-tags origin <cleared>:refs/heads/<product>-prod && git branch <product>-prod <cleared>
       ```
 
-   4. **Put the production values in the host's production environment, then start a fresh production deploy.** A variable change takes effect only on a new deploy, and a public build-time value only on a rebuild (`environments`, `references/variables.md`), so the deploy that creating the branch started was built without them. The fresh deploy is the build that goes live; check that it is the one serving before § 4 (a failed build leaves the previous deploy live).
+   4. **Put the production values in the host's production environment, then start a fresh production deploy.** A variable change takes effect only on a new deploy, and a public build-time value only on a rebuild (`environments`, `references/variables.md`), so any deploy started by branch creation lacks them. The fresh deploy is the build that goes live; check that it is the one serving before § 4 (a failed build leaves the previous deploy live).
    5. **Attach the custom domain to the production site** if it isn't there yet, wait for its certificate, and check the fresh deploy serves on it (`environments`, `references/domain-and-provider-access.md`, step 3). Repointing a record that already serves something (the apex, `www`, a host the owner's site or mail uses) is named in the go/no-go and waits for that go.
 
    Then the checklist's § 4. (Both branch names were written into the release doc at the first push.)
@@ -63,7 +63,7 @@ A test fails while anything sold or promised as live is unbuilt. It runs **outsi
 
 **Each runtime has its own way back, planned before it is needed, and a rollback never rehearsed is named in the go/no-go** of a release that might need it: its first use is its test. Fixing forward through the checklist is the default. (`2026-10-24`, a monitoring product: none of its rollbacks — the app, the schema, the probe boxes, the status edge, the workers — had been rehearsed.)
 
-- **Code:** redeploy the previous deploy from the host's deploy list **once it is known to run against the current schema**. Migrations are forward-only, so if one removed a column or function signature the older build calls, a forward migration tested on development restores it first. Then fix forward on the product branch. Read the deploy list after the next push: whether a hand-published deploy survives it is the host's behaviour, not yours.
+- **Code:** redeploy the previous deploy from the host's deploy list **once it is known to run against the current schema**. Migrations are forward-only, so if one removed a column or function signature the older build calls, a forward migration tested on development restores it first. Then fix forward on the product branch. Read the deploy list after the next production push: whether a hand-published deploy survives it is the host's behaviour, not yours.
 - **A runtime the push does not build** (a worker box, an edge, a serverless worker): often only a revert, released through the checklist and then deployed. A box may keep no previous bundle, and a deploy guard that accepts only the release tip refuses an older commit by design — lift it deliberately, for one deploy, or release the revert. A worker platform's own rollback (Wrangler's `wrangler rollback`, for one) returns the previous version without a build.
 - **Schema:** forward-only. Never edit an applied migration; write a compensating one (`supabase-production`).
 - **Configuration:** restore the last known-good value, and **rebuild when it is a `NEXT_PUBLIC_*` or other build-time value** — it was compiled into the bundle, so changing the variable alone changes nothing. A screenshot records the intended configuration, not the live value.

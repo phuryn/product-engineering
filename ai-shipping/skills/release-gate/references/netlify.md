@@ -8,9 +8,9 @@ For the host choice itself, apply the `app-lifecycle` skill's hosting comparison
 
 ## The site
 
-- **Connected through the GitHub integration on the production branch** named in the release doc.
+- **Turn off automatic builds from the product branch by default.** Use the site's build settings and read the setting back. Update the test site on demand. At go-live, connect the GitHub integration to the production branch named in the release doc and verify production pushes still deploy.
 - **Per-branch values are deploy contexts, and every plan has them; scopes are another feature.** A variable can hold a different value for production, deploy previews, branch deploys or one named branch on any plan; limiting a variable to *Builds*, *Functions*, *Runtime* or *Post processing* is the scopes feature, Pro and Enterprise only (Netlify's docs, read 2026-10-25). So giving the product branch development's values never needs a paid plan. The simpler shape is still two sites, each building only its own branch, with deploy previews and branch deploys off; Netlify was seen ignoring `skip_prs` and `allowed_branches` when a site was created through its API, so set them right after creation and read them back. (`2026-10-23`, a monitoring product created both its sites that way.)
-- **Build settings live in `netlify.toml`, not the dashboard** — command `npm run build`, publish `.next`, the Node major the app runs on — so a fresh site cannot come up unconfigured.
+- **Keep the build recipe in `netlify.toml`, out of the dashboard** — command `npm run build`, publish `.next`, the Node major the app runs on — so a fresh site cannot come up unconfigured.
 - **`@netlify/plugin-nextjs` is the adapter** that turns the build into functions and edge functions. **Whether to pin it is a release decision**, recorded in the backlog: unpinned, every rebuild may re-derive the edge chain, and a control you did not touch can change behaviour with no diff to show for it (`SKILL.md § Verify`).
 - **Declare the Next.js adapter explicitly for a site linked through the API.** Put this block beside the build settings in `netlify.toml`.
 
@@ -35,7 +35,7 @@ Netlify lists Ohio as the default Functions region for new sites and custom regi
 
 ## File transfers
 
-**Send large uploads directly from the browser to private storage.** Authorize a signed upload for one object. Have the server verify ownership, size and file contents before finalizing the record. For downloads, stream under the host's response cap when the route supports it. Use a short-lived signed download URL if the route cannot stream or the file exceeds its cap. Apply the `supabase-production` skill's private storage rules on Supabase. Set the input cap during upload design and leave headroom for anything that grows the output. Check the largest accepted file on hosted development (`preview.md` § Hosted development check).
+**Send large uploads directly from the browser to private storage.** Authorize a signed upload for one object. Have the server verify ownership, size and file contents before finalizing the record. For downloads, stream under the host's response cap when the route supports it. Use a short-lived signed download URL if the route cannot stream or the file exceeds its cap. Apply the `supabase-production` skill's private storage rules on Supabase. Set the input cap during upload design and leave headroom for anything that grows the output. Check the largest accepted file on the test site (`preview.md` § Hosted development check).
 
 Netlify documents 6 MB for each buffered request and response, and 20 MB for a streamed response (read on `2026-12-04`). A binary request uses Base64 and effectively has about 4.5 MB. The same overhead applies to a buffered binary response that uses Base64. [Functions payload limits](https://docs.netlify.com/build/functions/configuration/#default-values) · [Netlify's Functions guide](https://www.netlify.com/knowledge-base/how-to-add-a-backend-api-endpoint-with-netlify-functions/)
 
