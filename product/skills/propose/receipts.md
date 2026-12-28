@@ -7,10 +7,6 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - `2026-10-27`, the owner had rejected an interview skill: another collection's users found "10+ questions at once" unbearable, and decisions got lost between the interview, the spec and the tickets.
 - `2026-12-28`, the owner reopened it: "maybe interviewing user is not about making decisions, it's about understanding his point of view, and decisions are more formal and can happen later". The same day a blind reader in the role of a piano teacher stopped at a proposal that assumed they wanted to sell. So the questions are few, come before the effort, and leave decisions on the page.
 
-## List the services the first version needs, with the monthly cost and whatever is slow to get.
-
-- `2026-12-28`, the owner asked that existing accounts come up before the build starts, not one by one during it.
-
 ## When the product implements a published method, write its steps before the use cases.
 
 - `2026-11-03`, an evals product's accepted proposal, brief and UX replan all began with production traces although the method starts earlier; the owner's article had been read only to check quotes, never compared with the plan.
