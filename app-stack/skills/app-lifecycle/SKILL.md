@@ -35,7 +35,7 @@ description: "Planning a SaaS stage, 'what's next', 'where are we', calling a st
 | 10 | Every release after | the checklist, the review, the audits proposed on the release's changes, promotion, the checks after it | the post-promotion checks pass |
 | 11 | What comes next | the agent proposes the next capability when its trigger fires; once people use the product, the `propose` skill runs again with what they did; the next phases go into the plan | — |
 
-**Skip stages 0–1 when the accepted proposal settled brief and options.** The brief still gets the accepted segments, value propositions, personas, competitive position, jobs and use cases; all but the jobs and use cases marked chosen or assumed. Point to the artifact as `references/brief.md` says: a public repository gets no link. Every other stage applies to any product through its shape: **a part of a stage the shape does not have is skipped; skipping the stage itself is the owner's recorded call.** Later phases depend on the product, so nothing after the front door has a default stage.
+**Skip stages 0–1 when the accepted proposal settled brief and options.** The brief still gets the accepted segments, value propositions, personas, competitive position, jobs and use cases; all but the jobs and use cases marked chosen or assumed. Point to the artifact as `references/brief.md` says. Every other stage applies to any product through its shape: **a part of a stage the shape does not have is skipped; skipping the stage itself is the owner's recorded call.** Later phases depend on the product, so nothing after the front door has a default stage.
 
 **Find the first stage whose done-when does not hold, leaving out what finishes beside the next stage.** The plan keeps those open until they finish:
 
