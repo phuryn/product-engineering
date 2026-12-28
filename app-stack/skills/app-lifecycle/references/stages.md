@@ -164,7 +164,7 @@ The backlog exists and the product section of the agent instructions points to i
 
 ## 7 — Publish
 
-**Produces:** the private repository, the hosted test site and `/health`. The test site uses the development instance, development database and development keys, with no custom domain. The owner chooses who else tests. Warn them that sign-up is open and legal pages are placeholders until stage 8. Until then other people use test accounts you make for them; before anyone but the owner signs up with their own address, bring the legal pages and the consent at sign-up forward (`legal-pages`).
+**Produces:** the private repository, the hosted test site and `/health`. The test site uses the development instance, development database and development keys, with no custom domain. Sign-up is open and the legal pages are placeholders until stage 8, so until then its address goes to the owner alone. To invite someone sooner, bring the legal pages and the consent at sign-up forward (`legal-pages`). Never hand out one of the suite's test accounts: its verification code opens all of them.
 
 **Done when:** the full gate (both browser suites included) and the phase review series passed. The deploy succeeded, the test site serves the cleared build and `/health` reports the database. The owner can sign in and use the app from a phone that has never seen their laptop. Before the owner's phone try, the agent has run a journey on the test site and recorded key screen timings against a stated ceiling, naming any miss to the owner. For products with uploads, the run uses a fixture at the largest accepted size. What of this holds stage 8 is in `SKILL.md` § Find the stage you are in.
 

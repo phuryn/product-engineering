@@ -51,7 +51,7 @@ The scripts an operator runs against an environment (migrate, deploy a Worker, p
 
 ## Showing development to the owner
 
-**Localhost is the agent's workspace.** Rebuild it as often as needed. The owner can use it for free, with no promise of stability. The hosted test site is for the owner and anyone they invite. Both use the development instance, development database and development keys. Neither is a release.
+**Localhost is the agent's workspace.** Rebuild it as often as needed. The owner can use it for free, with no promise of stability. The hosted test site is for the owner, and for anyone they invite once the legal pages and the consent at sign-up are up (`legal-pages`). Both use the development instance, development database and development keys. Neither is a release.
 
 **Ask once before giving the test site its first public address.** Agree then to early previews. Update it when there's something to show, the owner asks or you need them to check something. Apply `release-gate` § The owner's preview. Change nothing on the test site while they test, including shared data or settings that affect their session.
 
