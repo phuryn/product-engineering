@@ -27,7 +27,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 | What they do today | emails a PDF, then chases a scan |
 | Job, by name | get a client's contract signed |
 | Success, by their measure | the signed contract is back today, without a phone call |
-| Objections, on a landing or pricing page | "Does my client need an account?" (deal-breaker); "Is it legally valid?" (deal-breaker); "Can I send the Word file I already have?" (minor) |
+| Objections, for a page check | "Does my client need an account?" (deal-breaker); "Is it legally valid?" (deal-breaker); "Can I send the Word file I already have?" (minor) |
 
 **Write three to five objections for each persona on a page, and mark one or two as deal-breakers.** They are the doubts this person has before choosing the product: what it costs, what could go wrong, what they use today. Take them from real sales calls, support messages and reviews where they exist. A deal-breaker makes them leave; a doubt they would settle by trying the product is minor. A flow inside the product needs none: the job and the measure of success carry it, and the reader says at each screen what they need next. Give a flow objections only when its job is itself a decision, such as choosing a plan.
 

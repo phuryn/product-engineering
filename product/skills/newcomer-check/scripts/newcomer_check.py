@@ -11,9 +11,9 @@ Install Pillow with `python -m pip install Pillow` to tile them.
 
 Pass the persona as a text file (who they are, the job, how they'd know it
 worked) and the key's terms as a separate text file; the last turn asks the
-reader to explain them back. For a landing or pricing page, or a flow whose job
-is a decision, pass the persona's objections as --objections, one per line
-without their marks. The reader sees both only in that last turn, after saying
+reader to explain them back. For a page check, or a flow whose job is a
+decision, pass the persona's objections as --objections, one per line without
+their marks. The reader sees both only in that last turn, after saying
 unprompted what would stop them, so keep them out of the persona file. Use a mid-tier model, such as
 GPT-6.1 Terra at medium effort (observed 2026-12-17). Select your model explicitly.
 
