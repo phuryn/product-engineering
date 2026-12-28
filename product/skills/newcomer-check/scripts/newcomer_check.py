@@ -7,7 +7,8 @@ was pressed; never a secret it shows) and "screenshots" (a path or a list of
 paths relative to the JSON file). Set "tiled": true for pre-cut images in
 reading order. Otherwise use full-page captures, or the viewport alone when a
 menu, dialog or other overlay is open, since a full-page capture can close it.
-Install Pillow with `python -m pip install Pillow` to tile them.
+Install Pillow with `python -m pip install Pillow` to tile them. The images the
+reader saw stay in the output folder's "tiles", for the scorer.
 
 Pass the persona as a text file (who they are, the job, how they'd know it
 worked) and the key's terms as a separate text file; the last turn asks the
@@ -364,7 +365,7 @@ def run_pass(args, binary, invoke=None):
     out.mkdir(parents=True, exist_ok=True)
     transcript = out / "transcript.md"
     record = out / "run.json"
-    if transcript.exists() or record.exists() or any(out.glob("turn-*.md")):
+    if transcript.exists() or record.exists() or any(out.glob("turn-*.md")) or (out / "tiles").exists():
         raise ValueError("Choose an output directory without a previous newcomer run.")
 
     walked = screens[:MAX_SCREENS]
@@ -399,6 +400,10 @@ def run_pass(args, binary, invoke=None):
                 try:
                     with tempfile.TemporaryDirectory(prefix="screen-", dir=image_root) as image_dir:
                         images = prepare_images(screen, Path(image_dir)) if screen else []
+                        for image in images:
+                            tiles = out / "tiles"
+                            tiles.mkdir(exist_ok=True)
+                            shutil.copyfile(image, tiles / f"screen-{number:02d}-{image.name}")
                         run["session_id"], problem = run_turn(
                             args, binary, reader, images, prompt, answer, run["session_id"], invoke,
                         )

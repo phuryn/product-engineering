@@ -29,7 +29,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 | Success, by their measure | the signed contract is back today, without a phone call |
 | Objections, for a page check | "Does my client need an account?" (deal-breaker); "Is it legally valid?" (deal-breaker); "Can I send the Word file I already have?" (minor) |
 
-**Write three to five objections for each persona on a page, and mark one or two as deal-breakers.** They are the doubts this person has before choosing the product: what it costs, what could go wrong, what they use today. Take them from real sales calls, support messages and reviews where they exist. A deal-breaker makes them leave; a doubt they would settle by trying the product is minor. A flow inside the product needs none: the job and the measure of success carry it, and the reader says at each screen what they need next. Give a flow objections only when its job is itself a decision, such as choosing a plan.
+**Write three to five objections for each persona on a page, and mark one or two as deal-breakers.** They are the doubts this person has before choosing the product: what it costs, what could go wrong, what they use today. Take them from real sales calls, support messages and reviews where they exist. A deal-breaker makes them leave. **Whether the product can do the job they came for is always a deal-breaker**, even when only a trial would prove it for their own case: the page has to say whether it can, and what they would have to do. For someone who pays, the price is often the other. Any other doubt they would settle by trying the product is minor. One doubt per question, and one a page could answer: "what do we pay for five moderators?", not "will it be cheaper than our contract?". A flow inside the product needs none: the job and the measure of success carry it, and the reader says at each screen what they need next. Give a flow objections only when its job is itself a decision, such as choosing a plan.
 
 **The reader sees the objections only after the last screen.** Shown earlier, they tell the reader what to look for, and the check becomes a search. First the reader says unprompted what would still stop them. Keep both turns, since each finds gaps the other misses.
 
@@ -41,7 +41,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 **Follow `references/run.md` for the captures, the answer key, the blind reader and the scoring.** `scripts/newcomer_check.py` runs the reader. In short:
 
-1. **Choose the screens.** A page check takes the pages in the order a visitor meets them. A flow check takes one job from its first screen to the result the persona came for.
+1. **Choose the screens.** A page check takes the pages in the order a visitor meets them. A flow check takes one job from its first screen to the result the persona came for. On a product that had screens before its first check, that first run also walks the main signed-in journey from its empty first screen, since a check of changed screens alone never reaches it.
 2. **Write the answer key from the code and docs in a separate session**, before any reader starts.
 3. **Give one fresh reader each persona and one screen at a time.** Readers get no brief, docs or code.
 4. **Read today's version too when copy is rewritten**: the same persona, the same screens. Only a problem the new version fixed counts as fixed, and a new one shows.
@@ -49,7 +49,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 **List the secondary jobs a flow needs on the way, and check each has a way.** The scripted path hides them, and builders miss them: creating the thing a list has you pick from when it's empty, opening an object from the place that shows its name, correcting what someone else entered, coming back to finish later. Walk the ones the main job depends on. Every reader is also asked what they wanted to open, create, change or undo and couldn't. A missing one is above Low when many people meet it or the main job can't finish without it. It is a Low for a later version only when few meet it and there is a reasonable way around.
 
-**Judge a page by the persona's deal-breakers, never by "would you continue?"** A model reader is polite and nearly always continues. Ask it to answer each objection and quote the words that told it, or to say that nothing did. The page passes when every deal-breaker is answered right, there or one obvious click away. The objections are a test, not a list of copy to add: a doubt only use can settle, such as whether their audience will take to it, is no finding. A doubt the reader raised unprompted can be one even when every objection is answered.
+**Judge a page by the persona's deal-breakers, never by "would you continue?"** A model reader is polite and nearly always continues. Ask it to answer each objection and quote the words that told it, or to say that nothing did. The page passes when every deal-breaker is answered right, there or one obvious click away on a page that does answer it. Where the full answer needs a fact only the visitor holds, giving the product's side of it is enough. The objections are a test, not a list of copy to add: a doubt only use can settle, such as whether their audience will take to it, is no finding. A doubt the reader raised unprompted can be one even when every objection is answered.
 
 **On a page, success is the decision the persona can now make.** A page can't return a signed contract, so score whether they know if it would, and what they'd do next.
 
@@ -68,7 +68,7 @@ description: "'Review our landing', 'is onboarding clear', 'would a stranger get
 
 ## What it can't tell you
 
-**It finds what the screens fail to explain, not whether people will buy or stay.** Model readers know idioms, forgive clutter and read every word. They miss steps taught in the wrong order, reasons a method needs and matters of taste. So it never replaces the owner's look or real users: a few of them on the same screens, with the same jobs and objections, show what it missed.
+**It finds what the screens fail to explain, not whether people will buy or stay.** Model readers know idioms, forgive clutter and read every word. They take the product's own objects as given, so whether one of them is needed at all stays the owner's question. They miss steps taught in the wrong order, reasons a method needs and matters of taste. So it never replaces the owner's look or real users: a few of them on the same screens, with the same jobs and objections, show what it missed.
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 

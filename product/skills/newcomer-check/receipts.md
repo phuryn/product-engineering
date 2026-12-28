@@ -23,6 +23,10 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 - The same day, inside two products, all six readers answered the question they were given, and the problems above Low came from elsewhere, such as a pinned topic with 3 votes standing above one with 5. So a flow carries no question.
 - `2026-12-28`, nine readers of three products' saved home and pricing pages, five objections each, written by a session that saw neither product nor pages and was free to mark any number as deal-breakers. It marked 30 of 45, among them "Will people actually use it?", which no page can answer. No page then passed for any persona, though five of the nine readers could decide to try the product or take their next step. Asked again with this rule's limit, it marked 15 of 35.
 
+## Whether the product can do the job they came for is always a deal-breaker
+
+- `2026-12-28`, a monitoring product, the rule's first use after its release: the objection writer took "a doubt they would settle by trying the product is minor" at its word, so for three personas the only deal-breaker was the price, and "How can I tell whether it checks that a booking actually saves?" was minor. By the written marks the pages passed. All six readers, two models on three personas, named that doubt unprompted as what they still couldn't settle. With this rule, eight fresh writings of the objections marked the job for all 24 personas.
+
 ## The reader sees the objections only after the last screen.
 
 - `2026-12-28`, the same nine readings. A separate session merged the problems above Low into 43. Of the 14 it called High, ten came up both unprompted and through the objections, and four only through the objections: for example, when a second signer is invited if the first hasn't signed. Of the 29 Medium ones, 13 came up only unprompted, 9 only through the objections and 7 both ways. One model scored them and no person has confirmed them. The objections turn took 11 to 18 seconds a reader.

@@ -155,6 +155,17 @@ class NewcomerPassTest(unittest.TestCase):
         self.assertLess(transcript.index("## Closing turn"), transcript.index("## Last turn"))
         self.assertIn("Answer 4", transcript)
 
+    def test_the_readers_images_stay_for_the_scorer(self):
+        self.journey.write_text(json.dumps([
+            {"action": "You opened a page.", "screenshots": ["screen.png", "detail.png"], "tiled": True},
+            {"action": "You opened settings.", "screenshots": "detail.png", "tiled": True},
+        ]), encoding="utf-8")
+        driver.run_pass(self.options(), "codex", self.fake_codex)
+        kept = sorted((self.out / "tiles").iterdir())
+        self.assertEqual([path.name for path in kept],
+                         ["screen-01-tile-01.png", "screen-01-tile-02.png", "screen-02-tile-01.png"])
+        self.assertEqual([path.read_bytes() for path in kept], [b"stub image", b"stub detail", b"stub detail"])
+
     def test_empty_objections_are_refused_before_any_turn(self):
         self.write_journey(1)
         objections = self.root / "objections.txt"
