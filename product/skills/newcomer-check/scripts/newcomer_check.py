@@ -10,11 +10,11 @@ menu, dialog or other overlay is open, since a full-page capture can close it.
 Install Pillow with `python -m pip install Pillow` to tile them.
 
 Pass the persona as a text file (who they are, the job, how they'd know it
-worked) and the key's terms as a separate text file; the closing turn asks the
-reader to explain them back. For a page, or a flow whose job is a decision, pass
-the persona's objections as --objections, one per line. The reader sees them only
-in a last turn, after saying unprompted what would stop them, so keep them out of
-the persona file. Use a mid-tier model, such as
+worked) and the key's terms as a separate text file; the last turn asks the
+reader to explain them back. For a landing or pricing page, or a flow whose job
+is a decision, pass the persona's objections as --objections, one per line
+without their marks. The reader sees both only in that last turn, after saying
+unprompted what would stop them, so keep them out of the persona file. Use a mid-tier model, such as
 GPT-6.1 Terra at medium effort (observed 2026-12-17). Select your model explicitly.
 
 Codex runs with user config, execpolicy rules, apps, plugins, tool suggestions,
@@ -351,12 +351,14 @@ def run_pass(args, binary, invoke=None):
     terms = args.terms.read_text(encoding="utf-8-sig").strip()
     if not terms:
         raise ValueError("The terms file needs the answer key's terms, one per line.")
-    last_turns = [("Closing turn", f"{CLOSING_QUESTIONS}\n\n{TERMS_QUESTION}\n{terms}")]
+    last = f"{TERMS_QUESTION}\n{terms}"
     if args.objections:
         objections = args.objections.read_text(encoding="utf-8-sig").strip()
         if not objections:
             raise ValueError("The objections file needs the persona's objections, one per line.")
-        last_turns.append(("Objections turn", f"{OBJECTIONS_QUESTIONS}\n\n{objections}"))
+        last = f"{OBJECTIONS_QUESTIONS}\n\n{objections}\n\n{last}"
+    # Terms and objections name subjects, so they follow the reader's own doubts.
+    last_turns = [("Closing turn", CLOSING_QUESTIONS), ("Last turn", last)]
 
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
