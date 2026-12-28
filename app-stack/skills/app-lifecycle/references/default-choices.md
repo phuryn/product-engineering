@@ -165,7 +165,7 @@ On the shared App Router, `/` is not static, and this rule does not make it so (
 
 ## Legal pages before the first stranger is asked for anything
 
-Every sentence on them checked against the code — including that they describe only what runs today, never a tag or a job still to come. The pages land with the front door (stage 8). Until then keep the test site within the owner's testing group.
+Every sentence on them checked against the code — including that they describe only what runs today, never a tag or a job still to come. The pages land with the front door (stage 8). Until the pages and the consent at sign-up are up, the test site's address stays with the owner alone (`stages.md`, stage 7).
 
 - **Reason:** a page that promises a deletion the code does not do is the one a customer's counsel reads.
 - **Reopen:** check the promises again whenever the behaviour they describe changes.
