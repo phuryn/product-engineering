@@ -22,7 +22,7 @@ The same command answers "where are we?" at any point later. Bring whatever you 
 
 ## 2. Research, then one proposal artifact
 
-Say "go ahead". The `propose` skill takes over. It is not an interview: questions come last, and only the ones the evidence can't decide.
+Say "go ahead". The `propose` skill takes over. It may ask up to three questions first, about what only you know, such as whether this is for you or for people who will pay. Decisions come last, and only the ones the evidence can't settle.
 
 **What the agent does:**
 - **Reads what you shared**: notes, links, screenshots, competitor names. Then it researches what is missing: up to five alternatives tutors actually use, including substitutes such as a spreadsheet and a payment link, and doing nothing. When the segment is still open, it works on that too. It sets the value proposition and the value curve against the alternatives. If you want it, it also reads what people say in reviews and forums.

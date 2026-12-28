@@ -212,7 +212,7 @@ Collections written for engineers who own their code do what they are for well: 
 | | Written for engineers | Product Engineering |
 |---|---|---|
 | **Starts from** | Your idea, sharpened by an interview | Evidence: research on the alternatives and the segment, then a proposal with every claim's source |
-| **Questions** | About your idea; no market research | A few, after the research, each with a recommended answer |
+| **Questions** | About your idea; no market research | Up to three before the research, only what you alone know; the decisions after it, each with a recommended answer |
 | **The spec** | A document, then tasks or tickets | One artifact with research, key screens and decisions; no tickets |
 | **You check** | The code, line by line | Your decisions, in the proposal, the plan and one page of what waits on you; the release's evidence; and the product, clicking through every change you can see |
 | **Tests** | Written first | Land with the change; every fix with a test that failed before it |

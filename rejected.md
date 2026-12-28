@@ -48,6 +48,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 
 ## An interview ("grilling") skill
 
+- **2026-12-28 · partly reopened by the owner.** `propose` now asks up to three questions before researching a new idea, about what only the owner knows, and interviews at length when asked. New evidence: a blind reader stopped at a proposal that assumed they wanted to sell. Still rejected: a skill of its own, and deciding things in an interview.
 - **2026-10-27 · rejected, in favour of `propose`.**
 - **Request:** a skill that interviews the builder about the open decisions before anything is built.
 - **Reason:** questions sharpen what the builder already thinks; they don't bring in what the builder doesn't know. Here the agent researches first and asks only what the evidence can't decide, inside `propose` (step 7).

@@ -21,7 +21,7 @@ Updated <YYYY-MM-DD>. Status: <draft | reviewed by the owner on <date> | accepte
 
 ## Research
 
-<What the owner shared and what research found, each claim with kind, source and date read.>
+<What the owner shared, their answers to the opening questions included, and what research found, each claim with kind, source and date read.>
 
 | # | Claim | Kind | Source, date read |
 |---|---|---|---|
@@ -43,7 +43,7 @@ Updated <YYYY-MM-DD>. Status: <draft | reviewed by the owner on <date> | accepte
 
 ## Recommendation
 
-<One direction, or two or three when the choice is real: who it is for, the value proposition, what the first version does and deliberately doesn't do, the trade-off, its rough size in builder hours and what it adds to run. Then the one recommended, and why. Rewritten, never appended to.>
+<One direction, or two or three when the choice is real: who it is for, the value proposition, what the first version does and deliberately doesn't do, the trade-off, its rough size in builder hours and what it adds to run, with the services it needs, their monthly cost and whatever is slow to get. Then the one recommended, and why. Rewritten, never appended to.>
 
 <For each agent in the recommended direction, its card: the job, who talks to it, what it sees; its tools, each marked reads, shows, writes or proposes; what it must never do; what code enforces, what its instructions ask and what is left to it; what waits for a person's click, and for how long; its limits. Leave this out when there is no agent.>
 

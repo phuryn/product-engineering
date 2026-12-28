@@ -9,7 +9,7 @@ description: "'I have an idea', 'is this worth building', 'what next': research 
 
 **Every claim is a hypothesis with a source until people use and pay.** What comes out is informed hypotheses, never findings.
 
-**This is not an interview.** Questions come last, and only the ones the evidence cannot decide. An interview sharpens what the owner already thinks; this brings in what the owner doesn't know yet.
+**Understand the owner first, research second, ask for decisions last.** A few opening questions keep the research from answering the wrong idea (§ 1). They never replace it: questions sharpen what the owner already thinks, and research brings in what the owner doesn't know yet.
 
 **Not for an agreed change, a bug or a small UI change.** Those go straight to a plan or a build, as does anything the owner has already decided and asks to have built.
 
@@ -24,6 +24,14 @@ description: "'I have an idea', 'is this worth building', 'what next': research 
 **Use the repository's existing equivalent of a proposal.** Duplicated proposals lose decisions between them. Rewrite an existing Markdown proposal once as HTML in the same place, removing the Markdown in that change while git keeps its history. On a rerun, start from the existing proposal (§ Running it again).
 
 **When the product implements a published method, write its steps before the use cases.** Put those steps in the brief, above its use cases. Use the `app-lifecycle` skill's brief or the product's equivalent. Give each step a source, have the owner identify the authority and any simplification, then order the use cases accordingly. Check the first use case against the authoritative document as the first thing a new user does.
+
+**Before researching a new idea, ask up to three questions about what only the owner knows.** Research and screens built on a wrong guess about them are wasted.
+
+- **Ask only what changes the research and what nothing shared already answers.** Often that is one question, or none. Good ones: "Is this for yourself, for people you work with, or for people who will pay?" and "Who has this problem, and what happened the last time?" The first sets how much to research: something for the owner alone needs no segment, pricing or value curve.
+- **Leave out anything that needs options compared.** A segment, a price or a design is a decision, and it waits for the evidence (§ 7).
+- **Send them in one message, in plain words, and say they can skip any.** A question skipped, or a run with nobody to answer, becomes a stated assumption, and the work goes on.
+- **Record the answers as the owner's view, by the kinds in § 3.** They open the proposal's research, so the owner can correct them.
+- **Interview at length only when the owner asks for it.** Then ask one question at a time, each following from the last answer, and stop when they say so.
 
 ### 2. Research what is missing
 
@@ -66,6 +74,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 - **One direction when the evidence clearly favours it; two or three, with their trade-offs, when the choice is real.** Inventing alternatives hides the recommendation.
 - **Show rough builder-hour size and lasting obligations beside every option.** Label size as an estimate; lines of code can help when useful. Name what it adds to run: each service, store, job or vendor the product keeps. Put this beside directions and open decisions, so the owner sees the cost while choosing. Use the measured-turn guidance in `references/proposal.md`.
+- **List the services the first version needs, with the monthly cost and whatever is slow to get.** A domain, a payment account's checks or a store's review can take days. Name them here and ask for no account yet: screens on sample data need none.
 - **Explain each direction's audience, value proposition, scope and advantage over alternatives.** State what its first version does and deliberately leaves out.
 - **For a new product, optimize the time to learn, not completeness.** A first user stays for a few key jobs done well, not for fifty features. Build the fewest jobs that make the value proposition true, polish their common path, and put them in front of real users as soon as they work. Everything else waits for what those users do.
 - **A product charges its first real users unless the owner makes it free.** Whether people pay is part of what the first version learns, and a free product is an exception the owner names.
@@ -109,7 +118,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 **Keep questions in the artifact and record every answer durably.** Ask only the few questions evidence cannot decide, about the owner's values, segment or scope. Put each in open decisions with options, a recommendation and its reason. Each option shows its rough builder-hour estimate and what it adds to run (§ 5).
 
-**Support both saved page picks and choices copied into chat.** Where the host saves viewer picks, let the person pick on the page and read those picks next iteration. Claude.ai artifacts can save picks. For local files and other hosts without saved picks, provide a button copying choices as text for chat; direct chat answers also work. The same file supports both paths.
+**Support both saved page picks and choices copied into chat.** Where the host saves viewer picks, let the person pick on the page and read those picks next iteration. Claude.ai artifacts can save picks. For local files and other hosts without saved picks, provide a button copying choices as text for chat; direct chat answers also work. The same file supports both paths. When the owner can't open the page, for example on a phone, send its open decisions in one chat message: numbered, options lettered, the recommended one marked, so "1 yes, 2b" answers them.
 
 **Write each pick into HTML and the decision log immediately.** Do this in the same turn whichever way it arrives, then republish. Host-only page storage loses choices to the next session and other agents.
 
@@ -149,7 +158,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-The owner can trace every claim, saw key screens before planning, made decisions on the page or in chat, and answered only questions requiring their judgement. They know which hypothesis the first users will test and what result changes the plan.
+The owner can trace every claim, saw key screens before planning, made decisions on the page or in chat, and answered only questions that needed them: a few at most before the research, the rest after it. They know which hypothesis the first users will test and what result changes the plan.
 
 ## Files
 
