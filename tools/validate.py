@@ -247,6 +247,7 @@ def check_skill(skill_md):
         errors.append(f"{rel}: an agent can load it, so its description is always in context: "
                       f"{len(desc)} characters (max {MAX_LISTED_EACH})")
     check_receipts(rel, text, skill_md.parent / "receipts.md")
+    check_reference_stories(skill_md.parent)
 
 
 DATED = re.compile(r"(?<![\dA-Za-z])(?:19|20)\d\d[-/](?:0[1-9]|1[0-2])(?![\dA-Za-z])")   # a date or a month: 2026-11-07, 2026-10
@@ -257,8 +258,8 @@ def check_receipts(rel, text, receipts):
     """AGENTS.md rules 2 and 3. A SKILL.md carries no date or month at all: a story ("(`2026-09-16`, a review
     round found ...)"), an owner's preference ("(author preference, `2026-10-22`, ...)") and the evidence for a
     platform fact ("observed `2026-11-07`", "read on `2026-10-29`", "Known on `2026-12-07`:") all belong in
-    the skill's receipts.md, under the rule they support. Files under references/ keep theirs inline. Where a
-    receipts.md exists, every heading there is a rule the skill states in bold, in SKILL.md or in a file under
+    the skill's receipts.md, under the rule they support. A file under references/ keeps the date of a platform
+    fact, and a story there moves too (check_reference_stories). Where a receipts.md exists, every heading there is a rule the skill states in bold, in SKILL.md or in a file under
     its references, and the last line before '## How you can tell it worked' names the file."""
     for m in DATED.finditer(text):
         line = text.count("\n", 0, m.start()) + 1
@@ -280,6 +281,28 @@ def check_receipts(rel, text, receipts):
         if not before or "`receipts.md`" not in before[-1]:
             errors.append(f"{rel}: the line before '## How you can tell it worked' does not point to "
                           "`receipts.md` (AGENTS.md, rule 2)")
+
+
+# A long parenthesis that opens with its date: "(`2026-09-16`, a review round found ...)". A fact opens with how it
+# is known: "(observed `2026-09-16`: ...)", "(measured ...)", "(read ...)". One level of nested parentheses.
+STORY = re.compile(r"\(`?20\d\d-\d\d-\d\d`?(?:[^()\n]|\([^()\n]*\))*\)")
+MAX_STORY = 110
+
+
+def reference_stories(text):
+    """(line number, story) for each long dated story in a reference file's text."""
+    return [(n, m.group()) for n, line in enumerate(text.splitlines(), 1)
+            for m in STORY.finditer(line) if len(m.group()) > MAX_STORY]
+
+
+def check_reference_stories(skill_dir):
+    """AGENTS.md rule 2: a story in a reference file belongs in the skill's receipts.md."""
+    for d in ("references", "reference"):
+        for p in sorted((skill_dir / d).rglob("*.md")):
+            for n, story in reference_stories(p.read_text(encoding="utf-8")):
+                errors.append(f"{p.relative_to(ROOT).as_posix()}:{n}: {story[:60]!r} is a dated story; move it to the "
+                              "skill's receipts.md, or open a fact with how it is known: observed, measured, read "
+                              "(AGENTS.md, rule 2)")
 
 
 def check_listing():

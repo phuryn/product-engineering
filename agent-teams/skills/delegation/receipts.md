@@ -116,6 +116,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## A builder's objection that is a product decision goes to the owner.
 
 - `2026-11-01`, an evals product: a builder found that the brief's sample above a spending cap contradicted the brief's own overshoot bound; it was right, and which to keep was the owner's call.
+- `2026-10-23`, a monitoring product's builder handoffs: one's spec correction — the payment provider's events API names no endpoint and no first-failure time — was carried out the next day; another's release follow-through, "this check code changed: redeploy the probes", was done that night; a third reported an icon bug it could not reproduce as a blocker rather than a fix, and the coordinator's own run with the original bytes did not reproduce it either. `2026-11-01`, an evals product: a builder working from a brief written before three review rounds repeated three mistakes those rounds had fixed, and another's objection, that two of its brief's rules contradicted each other, was a product decision with no section to go in.
 
 ## When you take a handoff over, put a dated status line at its top.
 
@@ -163,6 +164,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## A test-running build runs without a sandbox, bounded by its instructions.
 
 - `2026-11-14`, the owner chose builder-run tests with instructions as the boundary, rather than an enforced sandbox. Observed on macOS, Codex CLI 0.166.0 and Playwright 1.64.1: `workspace-write` denied Chromium's `mach-register` and DNS failed; `danger-full-access` started the browser and the network answered. Earlier sandboxed builders had handed test failures back to the session agent instead of fixing their own tests.
+- `2026-12-16`, a fix round on Windows mapped a drive and made a junction inside a worktree to isolate test projects, then removed both. A junction inside a worktree is what a worktree removal deleted through before Git for Windows 2.54.0.
 
 ## Name `$app-stack:ui-design` in a build that adds or changes screens.
 
@@ -362,3 +364,15 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-08-22`, measured: Agent-tool spawns inherited parent effort at every tier.
 - `2026-10-24`, read in Claude Code's changelog: 2.1.310 added an Agent-tool `effort` field.
+
+## Give builders network access for development tests by default.
+
+- `2026-12-03`, in a sandboxed Gemini build for an e-signature product, the session agent installed dependencies, applied migrations, ran suites and relayed failures. The owner later approved development access.
+
+## Check each candidate builder's remaining quota against the phase estimate.
+
+- `2026-12-03`, a builder for an e-signature product had 15% left. At roughly one percentage point every seven minutes, that suggested about 100 minutes against a phase estimated at 3–8 hours. The coordinator switched builders after the first stage.
+
+## A test-running build runs without the sandbox, bounded by its brief.
+
+- `2026-12-04`, the owner chose test-running builds over offline Gemini builds, after a sandboxed build's suites ran through the session agent.

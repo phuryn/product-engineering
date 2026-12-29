@@ -1,6 +1,6 @@
 # flight-deck: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+Each heading is a rule from `SKILL.md` or its references, with the case that taught it.
 
 ## Put the quick status, the decisions and anything to see first.
 
@@ -110,3 +110,15 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## Refresh the owner's page at each milestone, closed stage or phase, and new ask.
 
 - `2026-12-13`, owner: coordinators of builds the owner had not asked a status board for often never showed the owner's page. The owner wants status kept there on Claude, refreshed at each milestone, each phase completed and each new question.
+
+## An answer outlives its item unless you delete both.
+
+- `2026-10-25`, 27 orphaned answers were found under items removed days earlier.
+
+## A page that still holds several initiatives is split.
+
+- `2026-12-26`, between the first check and the publish, an owner saved three answers, two on items already copied.
+
+## An answer given in chat closes its item too.
+
+- `2026-10-24`, observed: an item left open after the owner answered it elsewhere was the most common stale line.

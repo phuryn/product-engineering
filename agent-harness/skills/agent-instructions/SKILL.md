@@ -115,11 +115,11 @@ Read `references/router.md` for the pattern in depth and a starter router for an
 
 ## Prose vs. code
 
-**Ask whether compliance depends on memory at the decisive moment before encoding a rule.** If yes, prose will lose. Use a required argument, script, validation or test that runs. Writing it down feels like fixing it, which makes the reflex invisible from inside. Keep prose for taste and judgement, short and routed to. Read `references/prose-vs-code.md` for the full evidence and app-repository forms of a code path.
+**Ask whether compliance depends on memory at the decisive moment before encoding a rule.** If yes, prose will lose. Use a required argument, script, validation or test that runs. Writing it down feels like fixing it, which makes the reflex invisible from inside. Keep prose for taste and judgement, short and routed to. Read `references/prose-vs-code.md` for app-repository forms of a code path.
 
 ## The working rules every app's file carries
 
-Each has a receipt (`references/working-rules.md`):
+The reasons behind these rules are in `references/working-rules.md`.
 
 - **Read the instruction file before the first plan.**
 - **Apply skill defaults without asking.** Ask only if a default's builder or other non-reviewer model or CLI is missing or out of usage, with no runnable product fallback. Reviewers always fall back as the `independent-review` skill requires. Get the owner's clear go each time before anything irreversible or outward-facing, such as production, publishing, spend or deleting anything public. Updating a test site under the early previews the owner agreed to once needs no new go (`release-gate` § The owner's preview); a tunnel does. Questions about what the product should do are still the owner's.
@@ -171,8 +171,8 @@ A fresh session given only the instruction file meets each rule at the moment it
 | `references/agents-md-skeleton.md` | a starter `AGENTS.md`: preamble, Section 1 with a router, Section 2 | creating the file for a new repository |
 | `references/router.md` | the router pattern, how to key and word rows, a starter router for an app repository | writing or changing the router; a rule that was missed at its moment |
 | `references/maintenance.md` | the release pass and the mistake pass, progressive-disclosure rules, filing without accretion, evidence vs. rules, memory graduation, orphans | a release; after a mistake; the file has grown; adding a doc |
-| `references/prose-vs-code.md` | the test, the evidence, the receipts, and the forms a code path takes in an app repository | about to write a rule to prevent a recurrence |
-| `references/working-rules.md` | the working rules with their reasons and receipts | writing Section 1; a rule here was broken |
+| `references/prose-vs-code.md` | the test and the forms a code path takes in an app repository | about to write a rule to prevent a recurrence |
+| `references/working-rules.md` | the working rules with their reasons | writing Section 1; a rule here was broken |
 | `scripts/check_reachable.py` | lists docs no chain from the entry files reaches (standard library only; reads, writes nothing) | after adding a doc; at every release |
 | `scripts/check_budgets.py` | counts each budgeted file's words against `budgets.json`, fails over budget or when a key matches no file, and lists the rules past their review date (standard library only; reads, writes nothing) | in the test gate, from a copy in the repository; at every release |
 

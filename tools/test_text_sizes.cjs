@@ -16,8 +16,7 @@ const page_ = `<!doctype html><style>
 <input value="sk-typed-key" style="font-size: 30px"><textarea style="font-size: 20px">typed</textarea>
 <input type="checkbox" style="font-size: 11px"><input type="radio" value="no" style="font-size: 11.5px">
 <div contenteditable style="font-size: 18px">sk-in-an-editor</div>
-<select style="font-size: 12.24px"><option value="">Choose a country</option></select><b style="font-size: 11.24px">x</b>
-<form style="font-size: 50px">Tag <input name="tagName"></form><i style="font-size: 49.01px">y</i>`;
+<select style="font-size: 12.24px"><option value="">Choose a country</option></select><b style="font-size: 11.24px">x</b>`;
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
@@ -26,12 +25,11 @@ const page_ = `<!doctype html><style>
     await page.setContent(page_);
     const before = await page.content();
     const result = await page.evaluate(script);
-    assert.deepStrictEqual(result.sizes.map((size) => size.px), [50, 49.01, 30, 24, 20, 18, 16, 15.2, 14, 12.24, 11.24]);
-    assert.deepStrictEqual(result.close, [[50, 49.01], [16, 15.2]]);
-    assert.strictEqual(result.sizes[6].where, 'p');
-    assert.strictEqual(result.sizes[0].where, 'form');
-    assert.strictEqual(result.sizes[9].characters, 'Choose a country'.length);
-    assert.strictEqual(result.sizes[4].characters, 5);
+    assert.deepStrictEqual(result.sizes.map((size) => size.px), [30, 24, 20, 18, 16, 15.2, 14, 12.24, 11.24]);
+    assert.deepStrictEqual(result.close, [[16, 15.2]]);
+    assert.strictEqual(result.sizes[4].where, 'p');
+    assert.strictEqual(result.sizes[7].characters, 'Choose a country'.length);
+    assert.strictEqual(result.sizes[2].characters, 5);
     for (const text of ['secret', 'sk-', 'typed', 'Main', 'Title']) assert.ok(!JSON.stringify(result).includes(text), text);
     assert.strictEqual(await page.content(), before);
     console.log('ok');

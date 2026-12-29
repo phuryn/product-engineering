@@ -1,8 +1,8 @@
-"""Regression tests for the date check in SKILL.md files."""
+"""Regression tests for the checks on dates and stories in skill files."""
 
 import unittest
 
-from validate import DATED
+from validate import DATED, reference_stories
 
 
 class DatePatternTest(unittest.TestCase):
@@ -15,6 +15,20 @@ class DatePatternTest(unittest.TestCase):
         for text in ("2.1.310", "0.169.0", "v12026-12", "20261213abc", "v2026-12", "2026-123", "2000/10s"):
             with self.subTest(text=text):
                 self.assertNotRegex(text, DATED)
+
+
+class ReferenceStoryTest(unittest.TestCase):
+    TAIL = "x" * 110
+
+    def test_a_long_story_is_found_on_its_line(self):
+        for text in (f"(`2026-09-16`, a review round found {self.TAIL})", f"(2026-09-16: an owner (away) {self.TAIL})"):
+            with self.subTest(text=text):
+                self.assertEqual(reference_stories(f"**A rule.** One.\n**Another.** {text} More."), [(2, text)])
+
+    def test_facts_and_short_notes_pass(self):
+        for text in (f"(observed `2026-09-16`: {self.TAIL})", "(`2026-09-16`, seen once)", f"(`2026-09-16`) {self.TAIL}"):
+            with self.subTest(text=text):
+                self.assertEqual(reference_stories(text), [])
 
 
 if __name__ == "__main__":
