@@ -138,6 +138,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## Confirm the build model and the review model with the user.
 
 - `2026-11-18`, the owner: "there are two choices. Model for building. Model for reviewing. My preference and suggestion for both is newest available sol high or xhigh. Confirm with the user." And: "then user preference goes to user files."
+- `2026-12-29`, the owner moved builds and reviews from GPT-6.2 Sol to GPT-6.3 Astra after a private benchmark: ten real builds and ten real reviews from four products, builds marked by both Opus and Astra. In builds, Astra at `high` scored 81.4 and Sol at `xhigh` 79.8, a gap that can be chance; it left 2.0 serious bugs a build against 2.45. In reviews Astra was 6.6 points ahead (95% range 2.0 to 11.3). Its list price was four times Sol's, but on a ChatGPT subscription the same build took 1.7 times the weekly usage.
 
 ## Keep product decisions, operational changes and stage-completion judgement with the session agent.
 
@@ -348,6 +349,10 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## Stop at `xhigh`: no agent runs on `max`.
 
 - `2026-12-22`, the owner's decision, on the author's public bug-fixing benchmark (105 bugs, means of three runs). Opus 5.6 fixed 64.3 on `max` for $216.14 in 439 minutes, and 58 on `xhigh` for $34.95 in 48. Fable 5.2 fixed 58 for $139.65 against 49 for $61.01; Sonnet 5.6, 49 for $37.41 against 44 for $16.75. Until then both wrappers sent `max` on every Claude review.
+
+## Compare effort levels on your own work before paying for the highest.
+
+- `2026-12-28`, the author's private benchmark of ten real builds: GPT-6.3 Astra scored 79.2, 81.4 and 79.7 at `medium`, `high` and `xhigh`, for $3.76, $6.38 and $9.11 a build at list price. `high` beat `medium` on nine of ten tasks. Claude Opus 5.6 scored 79.0, 83.0 and 79.8. GPT-6.2 Sol was best at `xhigh`, which cost about the same as its `high`.
 
 ## Before raising a cheaper model's effort, price the stronger model at low.
 

@@ -26,6 +26,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-11-16`, invoices in a live Q&A product: six stages took roughly one builder hour each. The first three used 301 critical-path minutes: build 137, full gates 110, fixes 30, setup and commits 24. Review rounds overlapped the next build and added zero wall time. The earlier stage-review case had roughly six-hour stages. Owner: "a phase is a larger piece of development … we implement something in steps, and after every step we add unit tests. We may also briefly review, but I wouldn’t run full code reviews with a separate session … Only once the entire phase is complete … do we run full tests and a full review on the diff."
 
+## A phase's first round uses two model families where two can run.
+
+- `2026-12-28`, the author's private benchmark: ten real code reviews from four products, three runs per setting, 45 serious bugs known (a bug no model found isn't counted). One GPT-6.3 Astra review at `high` found 52% of them, two found 57%, and one Astra plus one Claude Opus 5.6 review at `high` found 79%. Opus alone found 63%, twice 72%. Astra at `xhigh` found 56% alone, 80% beside Opus and 73% beside Gemini 4 Neon at `xhigh`. Follow-up rounds were not tested; one reviewer there is a judgement about cost.
+- `2026-12-29`, the owner chose it for the end of each phase: Astra at `xhigh` with one Opus review at `high`, then Astra at `high` for later rounds.
+
 ## Choose the split and cadence, and state them before building.
 
 - `2026-11-16`, owner: "Rather than prescribing everything I’d rather trust the agent to choose best and propose the exact split that works for it considering what agents can handle and what will slow us down vs. what will improve quality. If you think it’s fine you can suggest three phases for a new product, that can also be a suggestion."
