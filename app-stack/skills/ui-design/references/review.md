@@ -31,6 +31,7 @@ A monitoring product's design README said the method "applies unchanged" and poi
    - **Never write to shared test accounts or the owner's workspaces** to stage a screenshot. A reviewer that seeded monitors into the test gate's account failed a gate run mid-review (`2026-10-22`).
 3. **Measure, don't describe.**
    - Sample pixels from the owner's reference screenshots.
+   - Run `scripts/text_sizes.js` on every main screen, in the browser's console or through Playwright. It counts the text sizes the screen renders and names those less than 1 px apart.
    - Run `scripts/color.py` on every colour in question, for OKLCH hue, chroma and lightness and WCAG contrast.
    - When the product the owner admires (the reference) is open source, read its theme and component source for the exact recipe. Supabase's UI is: `packages/ui/build/css/themes/light.css`, its card and radio-group components.
    - The session that presents the review recomputes the headline numbers itself, whoever wrote the report.

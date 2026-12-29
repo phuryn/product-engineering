@@ -27,6 +27,7 @@ codex = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(codex)
 
 import deck_check  # noqa: E402  (found through the path above)
+import slow_start  # noqa: E402
 
 
 def fake_codex(cmd, work_dir):
@@ -250,6 +251,37 @@ class DeckCheckTests(unittest.TestCase):
         written = self.status.stat().st_mtime
         os.utime(log, (written + 5 * 3600, written + 5 * 3600))
         self.assertIn("5.0 hours after", deck_check.problem(str(self.status)))
+
+
+class SlowStart(unittest.TestCase):
+    """A delegate inherits its parent's priority on Windows, so the wrappers say when it is low."""
+
+    def warning(self, value):
+        original, slow_start.priority_class = slow_start.priority_class, lambda: value
+        err = io.StringIO()
+        try:
+            with contextlib.redirect_stderr(err):
+                slow_start.warn("[codex.py]")
+        finally:
+            slow_start.priority_class = original
+        return err.getvalue()
+
+    def test_only_a_low_priority_warns(self):
+        self.assertIn("below normal", self.warning(0x4000))
+        self.assertIn("idle", self.warning(0x40))
+        for value in (0, 0x20, 0x8000):
+            self.assertEqual(self.warning(value), "")
+
+    def test_every_wrapper_checks_before_a_run(self):
+        for name in ("codex.py", "claude_agent.py", "agy.py"):
+            self.assertIn("slow_start.warn(", SCRIPT.with_name(name).read_text(encoding="utf-8"), name)
+
+    @unittest.skipUnless(sys.platform == "win32", "Windows priority classes")
+    def test_it_reads_a_low_priority_from_windows(self):
+        run = subprocess.run([sys.executable, "-B", "-c", "import slow_start; slow_start.warn('[t]')"],
+                             cwd=str(SCRIPT.parent), capture_output=True, text=True,
+                             creationflags=subprocess.BELOW_NORMAL_PRIORITY_CLASS)
+        self.assertIn("below normal", run.stderr)
 
 
 if __name__ == "__main__":

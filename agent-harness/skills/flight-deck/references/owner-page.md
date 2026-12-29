@@ -80,7 +80,7 @@ Write the document when a milestone changes or a line stops being true, not on e
 1. Stop the initiative's scheduled check: its prompt names the old page.
 2. Consume its saved answers on the old page (§ The loop). Never copy an answer.
 3. Publish its own page, with its `status/<area>` as `status/current` and its open items.
-4. Put the new link in `STATUS.md` and in the check's prompt.
+4. Put the new link in `STATUS.md` and in the check's prompt. Keep the old link in RESUME until step 5 is done, so a session that takes over still reads the last answers there.
 5. Check the old page's answers once more, before deleting anything there. Consume each as before and make the same change on the new page: an answered item goes, and a gate or an undone task stays, with any condition added to its `what`. (`2026-12-26`: between the first check and the publish, an owner saved three answers, two on items already copied.) Then delete the initiative's items from the old page at once.
 6. Start the check again, and send the owner the link.
 

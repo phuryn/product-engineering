@@ -11,6 +11,8 @@ description: "Planning a SaaS stage, 'what's next', 'where are we', calling a st
 
 **Keep the stage principles and substitute your stack's vendor mechanisms.** The order, done-whens and rules holding at every stage are general. The mechanisms use Next.js (App Router), Supabase Postgres, Clerk and Netlify, with Vitest and Playwright.
 
+**After a compaction, load this skill again before you go on.** Claude Code puts back only a long skill's first part, and the documents table and the owner's part are past it.
+
 ## What binds, in order
 
 1. **Keep product, design and release decisions with the owner.** The owner decides what the product is, picks between options, approves the design and legal text, and says go to a release. Phase previews record what they have tried without blocking coding. The agent proposes, builds and supplies evidence.

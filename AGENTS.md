@@ -46,6 +46,7 @@ Many skills began as copies or extractions from other repositories. `sources.jso
 - **A new or changed image is read by eye** for every name rule 1 keeps out, since the leak check reads text files only.
 - New or renamed skills are listed in their plugin's `README.md` and in the root `README.md`. The count the description opens with moves with them: `tools/validate.py` holds it in `README.md` and `marketplace.json`; the repository's About line and its share card on GitHub are changed by hand.
 - A change to `flight-deck`'s owner page (`assets/owner-page.html`) passes `node tools/test_owner_page.cjs` in a real browser (Playwright, installed or on `NODE_PATH`; an installed Chrome through `CHROMIUM_EXECUTABLE_PATH`), and its screenshots, both themes at desktop and phone widths (`CAPTURE_DIR`), are read by eye.
+- A change to `ui-design`'s `scripts/text_sizes.js` passes `node tools/test_text_sizes.cjs`, in a real browser found the same way.
 - Commit messages through a heredoc (`git commit -F -`), never `-m "…"`: backticks inside `-m` are command substitution and vanish silently.
 
 ## Releasing

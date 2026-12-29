@@ -17,6 +17,8 @@ description: "'Spawn a subagent', 'delegate this build, review or research', 'ca
 
 **Send the owner a fresh flight deck's link before an initiative's first builder starts.** The page behind that link is the only status they see, even when nothing waits on them, so `STATUS.md` and `LOG.md` alone are not a flight deck. Load the `flight-deck` skill at the go, even if you read it earlier: a compaction can drop it. Files left from an initiative that has shipped are not a start: archive them, then begin a new pair and a new page. Even a one-phase build needs all of it, because review rounds alone fill a coordinator's context; a single handoff, such as one question or one small fix, needs none. The launchers check this: a new session that writes takes `--deck <STATUS.md>`, or `--deck none` for a single handoff. Without that skill, keep `STATUS.md` and `LOG.md` in the repository, give the status in chat and pass `none`. Where the app you run in lists its helpers, leave that list to it and keep only decisions and what you checked.
 
+**After a compaction, load this skill again before you go on.** Claude Code puts back only a long skill's first part, and how to check returned work is past it.
+
 ## What never delegates
 
 - **Decide what the product should do yourself.** Keep the thesis, scope, taste and interpretation of the owner's wishes with you.
@@ -123,7 +125,7 @@ Before selecting a phase builder, use `references/brief-template.md` to check de
 
 - **Don't edit a tree a delegate is building in.** Wait or use another worktree.
 - **Never `git checkout -- <file>` (or `git restore`) on a tree carrying uncommitted work.** Either destroys everything uncommitted in the file, a delegate's whole build included. Undo a probe by re-editing the exact change back, or use `git stash push -- <file>` around it. Commit a build before deliberately breaking it to verify a test.
-- **Long runs go detached, with a completion marker.** Watch the marker for completion. Shell-tool timeouts kill their process trees. Keep state in files that survive your context window; apply `flight-deck`.
+- **Long runs go detached, with a completion marker.** On Windows a delegate inherits your priority: when a wrapper warns that it runs below normal, apply `windows-agent-shell` § Commands crawl while the processor looks idle first. Watch the marker for completion. Shell-tool timeouts kill their process trees. Keep state in files that survive your context window; apply `flight-deck`.
 - **When a build runs late, measure where the time went before changing the model.** Split elapsed time into model time, gate runs, review rounds and waiting on a person. Read logs and timestamps rather than trusting an impression. Judge whether a run is stuck by its latest tool calls, not by the clock.
 
 ## When it comes back

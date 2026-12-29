@@ -104,7 +104,7 @@ Two things stay in the dashboard: connecting the production instance's Stripe ac
 - **Checkout is Clerk's `<PricingTable for="organization" />`**, on `/pricing` and on the member billing screen, signed in or out.
   - **Signed out, it renders the cards with prices and zero buttons**, so the page supplies its own call to action.
   - **It opens on annual billing, and the SDK has no prop to change that** (observed `2026-10-23`). Pin it in the browser suite rather than simulating a second selector.
-  - A server-rendered summary above it takes every capacity from the plan module, and so does the page's metadata description.
+  - Server-rendered text below it states each plan's limits, for when the table's script doesn't load. It takes every capacity from the plan module, and so does the page's metadata description.
   - One line says that prices, payment and cancellation are handled by Clerk.
   - **Reopen** `for="organization"`: never while *Membership required* is on. The organization pays, an organization of one included, and a user-tab plan is unreachable then.
 - **A landing page may print its own plan cards** when every name, price and visible line on them is read from the billing file, and the read-back test holds the instance to that file, so the cards can say nothing Clerk's table does not. Once the landing carries an analytics tag, its own cards are the only pricing it shows, where it shows any (`product-analytics`). Checkout stays Clerk's table. (`2026-10-24`, a monitoring product's owner: Clerk's signed-out cards hid most features behind *See all features* and carried no button.)
@@ -139,7 +139,7 @@ Two things stay in the dashboard: connecting the production instance's Stripe ac
 - **No price in application code, as a unit:**
   - a currency-amount pattern, itself tested against sample prices, is scanned over every text file under `src/`, with no violation allowed. The billing file sits outside it;
   - the summary is rendered with the plan module mocked to unusual numbers, which proves it derives its capacities rather than copying them;
-  - each pricing page mounts exactly one organization table, below the summary.
+  - each pricing page mounts exactly one organization table, and the limits below it are in the HTML with the table's script blocked.
 - **In the browser:**
   - the summary shows the module's capacities and no currency symbol;
   - Clerk's cards are found by `.cl-pricingTableCard`, never by their wording;

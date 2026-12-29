@@ -29,7 +29,8 @@ The first promotion, the monitor that watches it, the two rules about guards and
       ```
 
    4. **Put the production values in the host's production environment, then start a fresh production deploy.** A variable change takes effect only on a new deploy, and a public build-time value only on a rebuild (`environments`, `references/variables.md`), so any deploy started by branch creation lacks them. The fresh deploy is the build that goes live; check that it is the one serving before § 4 (a failed build leaves the previous deploy live).
-   5. **Attach the custom domain to the production site** if it isn't there yet, wait for its certificate, and check the fresh deploy serves on it (`environments`, `references/domain-and-provider-access.md`, step 3). Repointing a record that already serves something (the apex, `www`, a host the owner's site or mail uses) is named in the go/no-go and waits for that go.
+   5. **On Netlify, make the production site public and open it signed out** (`netlify.md` § The site): a new project may start private, where customers and webhooks meet a login page.
+   6. **Attach the custom domain to the production site** if it isn't there yet, wait for its certificate, and check the fresh deploy serves on it (`environments`, `references/domain-and-provider-access.md`, step 3). Repointing a record that already serves something (the apex, `www`, a host the owner's site or mail uses) is named in the go/no-go and waits for that go.
 
    Then the checklist's § 4. (Both branch names were written into the release doc at the first push.)
 4. **Propose hosted CI** as its own change (§ Guards and hosted CI), now that there is an audience.
