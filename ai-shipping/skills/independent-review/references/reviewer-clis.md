@@ -52,7 +52,7 @@ A reviewer unable to use its tools, such as Grok without `--always-approve`, can
 
 Use `subject-scope.md` to split an oversized subject.
 
-**A reviewer stopped by a safety filter has not finished the round.** Record the failure and treat partial output as unusable review evidence. If the task is authorized defensive code review, clarify the read-only source inspection scope and start a fresh round. Keep the safety controls in place and stop if that review is blocked. (`2026-12-03`, OpenAI's cybersecurity filter stopped a Codex `gpt-6.2-sol` round that tried to test request logging for an e-signature product. The run exited nonzero with partial output.)
+**A reviewer stopped by a safety filter has not finished the round.** Record the failure and treat partial output as unusable review evidence. If the task is authorized defensive code review, clarify the read-only source inspection scope and start a fresh round. Keep the safety controls in place and stop if that review is blocked. (Observed `2026-12-03`: OpenAI's cybersecurity filter stopped a Codex `gpt-6.2-sol` round that tried to test request logging, and the run exited nonzero with partial output.)
 
 ## Manual runs
 

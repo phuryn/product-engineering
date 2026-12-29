@@ -13,13 +13,11 @@
 
 **Use localhost for a free local look before hosting.** It can change as the agent works. When the test site lacks the change and a remote look is needed, ask before opening a Cloudflare quick tunnel to `next dev`. Its address is public. Use development only, share the link only with the owner, then stop tunnel and server when done. Apply `environments` § Showing development to the owner.
 
-**Run local previews of finished phases from a worktree at the phase tag.** Setup takes one worktree command, `git worktree add <preview-dir> <phase-tag>`, and one dependency install inside it. Use the closing commit if the product skips phase tags. Run the server there on its own port with development configuration and its own `node_modules`. (`2026-12-03`, an e-signature product's preview server stopped or broke with each build in the builder's checkout. The preview stayed up from a separate checkout at the phase tag.)
+**Run local previews of finished phases from a worktree at the phase tag.** A build in the same checkout can break the preview. Setup takes one worktree command, `git worktree add <preview-dir> <phase-tag>`, and one dependency install inside it. Use the closing commit if the product skips phase tags. Run the server there on its own port with development configuration and its own `node_modules`.
 
 ## Hosted development check
 
-**Run the real journey on the test site before the owner's phone preview.** Use dedicated development accounts and test data. Follow the main journey from its first action to its final result. For a product that handles files, use a fixture at the largest accepted input size and check the resulting file's integrity. Measure the key steps on that deploy and compare their times with the stated ceiling. Include the journey, measured times and results with the preview link. Before hosting, follow § The preview link.
-
-(`2026-12-03`, a hosted development check on an e-signature product used a 17.9 MB PDF. It went from sender upload to phone signing and verified the downloaded PDF's hash.)
+**Run the real journey on the test site before the owner's phone preview.** Use dedicated development accounts and test data. Follow the main journey from its first action to its final result. For a product that handles files, use a fixture at the largest accepted input size and check the resulting file's integrity (for example, from sender upload through phone signing to the downloaded PDF's hash). Measure the key steps on that deploy and compare their times with the stated ceiling. Include the journey, measured times and results with the preview link. Before hosting, follow § The preview link.
 
 ## Promotion and installed surfaces
 
