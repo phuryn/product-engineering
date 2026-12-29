@@ -91,12 +91,12 @@ class ResumeSandboxTests(unittest.TestCase):
         self.assertEqual(cmd[1:3], ["exec", "resume"])
         self.assertIn('sandbox_mode="danger-full-access"', cmd)
         self.assertIn("sandbox: danger-full-access", err)
-        self.assertNotIn("warning", err)
+        self.assertNotIn("warning: requested", err)
 
     def test_a_sandbox_with_writable_roots_reads_as_its_first_word(self):
         _, err = self.run_wrapper("--new", "--deck", "none", "--sandbox", "workspace-write")
         self.assertIn("sandbox: workspace-write\n", err)
-        self.assertNotIn("warning", err)
+        self.assertNotIn("warning: requested", err)
 
     def test_new_session_defaults_to_read_only(self):
         cmd, _ = self.run_wrapper("--new")

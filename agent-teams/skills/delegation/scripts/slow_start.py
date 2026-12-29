@@ -32,5 +32,5 @@ def warn(tag: str) -> None:
     name = LOW.get(priority_class())
     if name:
         sys.stderr.write(f"{tag} warning: this runs at {name} priority and the delegate inherits it, so it may "
-                         "crawl. In PowerShell: (Get-Process -Id $PID).PriorityClass = 'Normal', then start again "
-                         "from that shell.\n")
+                         "crawl. This run goes on. Before the next one, in the PowerShell that starts it: "
+                         "(Get-Process -Id $PID).PriorityClass = 'Normal'\n")

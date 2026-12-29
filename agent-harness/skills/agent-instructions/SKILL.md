@@ -45,7 +45,7 @@ entry file (loaded every session)   — routes; holds only what every session ne
 
 **Graduate standing choices to the file immediately.** Memory in one agent does not reach another vendor's builder or reviewer (`references/maintenance.md`). Copy `references/agents-md-skeleton.md` for a starter file.
 
-**After installing packs, record choices, a docs index and their router rows once.** Route a product's screens, or a mock of one, to applying `ui-design`. For existing code, read every installed skill that touches it against the code. Add the missing tests the skills name.
+**After installing packs, record choices, a docs index and their router rows once.** Route a product's screens or their copy, or a mock of one, to applying `ui-design`. For existing code, read every installed skill that touches it against the code. Add the missing tests the skills name.
 
 ## Make sure it loads
 

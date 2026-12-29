@@ -95,3 +95,4 @@ Screens answer mapped jobs, use token values, pass their rendered checks and hav
 | `references/screens.md` | what a screen may claim; what to verify visually | changing what a screen says; before a release |
 | `references/review.md` | phase visual checks and the owner's look review | changed journeys, a release's visual checks or the owner judging the look |
 | `scripts/color.py` | OKLCH lightness, chroma and hue, and WCAG contrast (standard library only) | any question about a colour: measure it, don't describe it |
+| `scripts/text_sizes.js` | the text sizes a screen renders, and those less than 1 px apart | the rendered check of a main screen |

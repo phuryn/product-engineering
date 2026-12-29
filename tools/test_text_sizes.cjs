@@ -12,7 +12,9 @@ const page_ = `<!doctype html><style>
   small { font-size: .95em } h1 { font-size: 24px } input { font-size: 14px }
 </style><h1>Title</h1><p>Main text <small>almost the same</small></p><p class="hidden">no</p><p class="unseen">no</p>
 <span class="reader">no</span><svg width="50" height="20"><text y="15" font-size="9">no</text></svg>
-<input placeholder="Your name"><input type="password" value="secret" style="font-size: 43px"><input type="hidden" value="no">`;
+<input placeholder="Your name"><input type="password" value="secret" style="font-size: 43px"><input type="hidden" value="no">
+<input value="sk-typed-key" style="font-size: 30px"><textarea style="font-size: 20px">typed</textarea>
+<input type="checkbox" style="font-size: 11px"><input type="radio" value="no" style="font-size: 11.5px">`;
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });
@@ -21,10 +23,11 @@ const page_ = `<!doctype html><style>
     await page.setContent(page_);
     const before = await page.content();
     const result = await page.evaluate(script);
-    assert.deepStrictEqual(result.sizes.map((size) => size.px), [24, 16, 15.2, 14]);
+    assert.deepStrictEqual(result.sizes.map((size) => size.px), [30, 24, 20, 16, 15.2, 14]);
     assert.deepStrictEqual(result.close, [[16, 15.2]]);
-    assert.strictEqual(result.sizes[1].sample, 'Main text');
-    assert.ok(!JSON.stringify(result).includes('secret'));
+    assert.strictEqual(result.sizes[3].sample, 'Main text');
+    assert.strictEqual(result.sizes[2].characters, 5);
+    for (const typed of ['secret', 'sk-typed-key', 'typed']) assert.ok(!JSON.stringify(result).includes(typed), typed);
     assert.strictEqual(await page.content(), before);
     console.log('ok');
   } finally {

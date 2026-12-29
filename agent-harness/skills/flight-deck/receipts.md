@@ -100,6 +100,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-12-13`, an e-signature product's coordinator, running since `2026-11-30`, applied this skill as loaded that day: "Start each phase of a long build in a fresh session", replaced on `2026-12-04`. It started a second coordinator for a new feature, and the owner stopped it. The same day this collection's maintaining session invoked the skill afresh and got a copy two days and 24 commits old, from a folder Claude Code keeps beside the installed one. In the coordinator, the owner's `/reload-skills` changed nothing: the skill still loaded from the old folder.
 - `2026-12-13`, observed: Claude Code kept serving a session the pack version it started with, and `/reload-skills` reread that same version.
+- `2026-12-27`, read in Claude Code's plugin docs (CLI reference): an updated plugin loads in the next session, or after `/reload-plugins` in a running one. Not yet seen working by the author.
 
 ## Archive an initiative's pair when new scope arrives after it is done.
 

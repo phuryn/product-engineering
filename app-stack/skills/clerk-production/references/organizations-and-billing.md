@@ -138,10 +138,10 @@ Two things stay in the dashboard: connecting the production instance's Stripe ac
 - **A caller with no session, as a unit**, fed the shape Clerk actually returns: an item whose embedded plan carries only visible features still yields the paid entitlements through the plan list, and a canceled item keeps them until `periodEnd` and loses them at it.
 - **No price in application code, as a unit:**
   - a currency-amount pattern, itself tested against sample prices, is scanned over every text file under `src/`, with no violation allowed. The billing file sits outside it;
-  - the summary is rendered with the plan module mocked to unusual numbers, which proves it derives its capacities rather than copying them;
+  - the limits text below the table is rendered with the plan module mocked to unusual numbers, which proves it derives its capacities rather than copying them;
   - each pricing page mounts exactly one organization table, and the limits below it are in the HTML with the table's script blocked.
 - **In the browser:**
-  - the summary shows the module's capacities and no currency symbol;
+  - the limits text shows the module's capacities and no currency symbol;
   - Clerk's cards are found by `.cl-pricingTableCard`, never by their wording;
   - the paid card shows *an* amount, without the test copying it;
   - the table opens on annual;

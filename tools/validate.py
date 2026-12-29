@@ -376,7 +376,7 @@ def check_tree():
     for p in files:
         rel = p.relative_to(ROOT).as_posix()
         readme = re.fullmatch(r"[^/]+/README\.md", rel) is not None
-        if not p.is_file() or p.suffix not in (".md", ".py", ".mjs", ".cjs", ".ts", ".tsx", ".sql", ".json", ".sh",
+        if not p.is_file() or p.suffix not in (".md", ".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".sql", ".json", ".sh",
                                                ".ps1", ".txt", ".html", ".yaml", ".yml"):
             continue
         allowed = [pat for pat, places in LEAK_EXCEPTIONS.items()
