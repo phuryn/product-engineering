@@ -13,9 +13,9 @@ The default stages carry a product to its first release. From there, **the agent
 
 ## What a proposal looks like
 
-The first capability built this way (edge flood limits, on a live Q&A product) is the model. The owner's whole ask was two sentences: *a limit against abuse, about sixty requests a minute per IP, only for the API calls; make a plan — what to implement, how to test it, acceptance criteria.* The agent answered with a plan before writing any code:
+For example, plan edge flood limits before writing any code. The request: *a limit against abuse, about sixty requests a minute per IP, only for the API calls; make a plan — what to implement, how to test it, acceptance criteria.*
 
-1. **What the ask means in this app.** There was no `/api/`: every write was a server action, sent as a `POST` to the page the caller is on. So "the API calls" became "limit `POST`s, leave `GET`s alone" — moving the actions under `/api/` just to have a prefix to match would have been a rewrite for nothing.
+1. **What the ask means in this app.** Suppose there is no `/api/` and every write is a server action, sent as a `POST` to the page the caller is on. Then "the API calls" means "limit `POST`s, leave `GET`s alone" — moving the actions under `/api/` just to have a prefix to match would be a rewrite for nothing.
 2. **Where the owner's number is right and where it is wrong.** Sixty a minute is right for a host and wrong for a hall: a room of a hundred phones on one Wi-Fi network is one IP. Two rules, one per surface, with their numbers.
 3. **What to implement**, file by file — including what the user sees when a request is refused, not only the refusal.
 4. **How to test it**, honestly: what a unit test pins, what **cannot run locally** (the host's edge does not exist in development, so the proof is the deploy log and a smoke against the deployed site), and what is checked by hand on a phone.
@@ -97,8 +97,6 @@ User help inside the product, one guide per job a member does, named by the task
   - Each guide shows its job in pictures rendered from the product's own components on inert sample data, never hand-built mockups or pasted screenshots, which go stale where no test looks (the `ui-design` skill).
   - No site search while the index's one-line summaries can still be scanned.
   - Both footers reach the guides (`stages.md` § 8).
-
-  (`2026-09-22`, a live Q&A product wrote its first guide because a meeting app's directory listing had to point at one. By `2026-12-08` it had eleven, each pinned to the code this way. An audit that day found guide tests reading the migration each guide was written against, so a later migration redefining the function had gone unnoticed.)
 
 ### A store app
 The web product in Google Play or the App Store, as a native shell that loads it.

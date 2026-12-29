@@ -17,8 +17,7 @@
     if (box.width <= 1 || box.height <= 1) return; // text kept for screen readers only
     if (element.checkVisibility && !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const px = Math.round(parseFloat(getComputedStyle(element).fontSize) * 100) / 100;
-    // a form's own properties can be hidden by a field with the same name, such as tagName
-    const where = element instanceof HTMLFormElement ? 'form' : [element.tagName.toLowerCase(), ...element.classList].slice(0, 4).join('.');
+    const where = [element.tagName.toLowerCase(), ...element.classList].slice(0, 4).join('.');
     const size = found.get(px) || { px, characters: 0, where };
     size.characters += characters;
     found.set(px, size);
