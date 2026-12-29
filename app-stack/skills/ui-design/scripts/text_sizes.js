@@ -11,13 +11,14 @@
 */
 (() => {
   const found = new Map();
+  // A form's fields hide its own members of the same name, such as closest, so call the prototype's.
+  const call = (name, element, ...args) => Element.prototype[name].apply(element, args);
   const add = (element, characters) => {
     if (!characters) return;
-    const box = element.getBoundingClientRect();
+    const box = call('getBoundingClientRect', element);
     if (box.width <= 1 || box.height <= 1) return; // text kept for screen readers only
-    if (element.checkVisibility && !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
+    if (Element.prototype.checkVisibility && !call('checkVisibility', element, { opacityProperty: true, visibilityProperty: true })) return;
     const px = Math.round(parseFloat(getComputedStyle(element).fontSize) * 100) / 100;
-    // a form's own properties can be hidden by a field with the same name, such as tagName
     const where = element instanceof HTMLFormElement ? 'form' : [element.tagName.toLowerCase(), ...element.classList].slice(0, 4).join('.');
     const size = found.get(px) || { px, characters: 0, where };
     size.characters += characters;
@@ -27,7 +28,7 @@
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const parent = walker.currentNode.parentElement;
-    if (!parent.closest('svg, script, style, noscript, template, textarea, option')) add(parent, length(walker.currentNode.data));
+    if (!call('closest', parent, 'svg, script, style, noscript, template, textarea, option')) add(parent, length(walker.currentNode.data));
   }
   const notText = ['hidden', 'password', 'checkbox', 'radio', 'range', 'color', 'file', 'image'];
   for (const field of document.querySelectorAll('input, textarea')) {

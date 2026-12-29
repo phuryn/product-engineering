@@ -284,15 +284,25 @@ def check_receipts(rel, text, receipts):
 
 
 # A long parenthesis that opens with its date: "(`2026-09-16`, a review round found ...)". A fact opens with how it
-# is known: "(observed `2026-09-16`: ...)", "(measured ...)", "(read ...)". One level of nested parentheses.
-# It may wrap over lines, not over a blank one.
-STORY = re.compile(r"\(`?20\d\d-\d\d-\d\d`?(?:(?!\n[ \t]*\n)[^()]|\([^()]*\))*\)")
+# is known: "(observed `2026-09-16`: ...)", "(measured ...)", "(read ...)".
+STORY_START = re.compile(r"\(`?20\d\d-\d\d-\d\d")
 MAX_STORY = 110
 
 
 def reference_stories(text):
-    """(line number, story) for each long dated story in a reference file's text."""
-    return [(text.count("\n", 0, m.start()) + 1, m.group()) for m in STORY.finditer(text) if len(m.group()) > MAX_STORY]
+    """(line number, story) for each long dated story in a reference file's text. A story may wrap over lines and
+    hold parentheses of its own; it ends with its paragraph."""
+    stories = []
+    for start in STORY_START.finditer(text):
+        blank = re.compile(r"\n[ \t]*\r?\n").search(text, start.start())
+        depth = 0
+        for i in range(start.start(), blank.start() if blank else len(text)):
+            depth += (text[i] == "(") - (text[i] == ")")
+            if depth == 0:
+                if i + 1 - start.start() > MAX_STORY:
+                    stories.append((text.count("\n", 0, start.start()) + 1, text[start.start():i + 1]))
+                break
+    return stories
 
 
 def check_reference_stories(skill_dir):

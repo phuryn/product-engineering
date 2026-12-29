@@ -17,7 +17,7 @@ const page_ = `<!doctype html><style>
 <input type="checkbox" style="font-size: 11px"><input type="radio" value="no" style="font-size: 11.5px">
 <div contenteditable style="font-size: 18px">sk-in-an-editor</div>
 <select style="font-size: 12.24px"><option value="">Choose a country</option></select><b style="font-size: 11.24px">x</b>
-<form style="font-size: 50px">Tag <input name="tagName"></form><i style="font-size: 49.01px">y</i>`;
+<form style="font-size: 50px">Tag <input name="tagName"><input name="closest"><input name="getBoundingClientRect"><input name="checkVisibility"></form><i style="font-size: 49.01px">y</i>`;
 
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_EXECUTABLE_PATH || undefined });

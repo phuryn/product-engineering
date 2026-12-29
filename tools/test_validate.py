@@ -21,7 +21,8 @@ class ReferenceStoryTest(unittest.TestCase):
     TAIL = "x" * 110
 
     def test_a_long_story_is_found_on_its_line(self):
-        for text in (f"(`2026-09-16`, a review round found {self.TAIL})", f"(2026-09-16: an owner (away) {self.TAIL})"):
+        for text in (f"(`2026-09-16`, a review round found {self.TAIL})", f"(2026-09-16: an owner (away) {self.TAIL})",
+                     f"(`2026-09-16`, it failed (before calling `save()`) {self.TAIL})"):
             with self.subTest(text=text):
                 self.assertEqual(reference_stories(f"**A rule.** One.\n**Another.** {text} More."), [(2, text)])
 
@@ -29,6 +30,7 @@ class ReferenceStoryTest(unittest.TestCase):
         half = "x" * 60
         self.assertEqual(reference_stories(f"One.\n(`2026-09-16`, {half}\n{half})"), [(2, f"(`2026-09-16`, {half}\n{half})")])
         self.assertEqual(reference_stories(f"(`2026-09-16`, {half}\n\n{half})"), [])
+        self.assertEqual(reference_stories(f"(2026-09-16, ( {half}\n\n{half} ))"), [])
 
     def test_facts_and_short_notes_pass(self):
         for text in (f"(observed `2026-09-16`: {self.TAIL})", "(`2026-09-16`, seen once)", f"(`2026-09-16`) {self.TAIL}"):
