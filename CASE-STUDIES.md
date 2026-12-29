@@ -115,7 +115,7 @@ Each one below: what it is, its home page, what's in it, what it runs on, and wh
 
 **What the skills learned from it**
 
-- **A release that is more than one deploy is one ordered list.** An extension, desktop installers, a relay and its web client ship together, each step with its command, its pass and its evidence; the procedure had been spread over five files (`release-gate`, the runbook, `2026-09-27`).
+- **A release that is more than one deploy is one ordered list.** An extension, desktop installers, a relay and its web client ship together, each step with its command, its pass and its evidence; the procedure had been spread over five files (`release-gate`, the runbook and `receipts.md`, `2026-09-27`).
 - **Two test suites on either side of a wire can't see the wire.** A click on the phone that must reach the host and come back rendered needs a browser harness that asserts the arrival (`test-harness`).
 - **The gate is the exit code, never the printed counts.** Every test passing plus one unhandled rejection printed `6890 passed` and exited 1 (`test-harness`, `2026-09-23`).
 - **After two fixes that pass and leave the symptom, stop fixing.** Four rounds of correct, green fixes changed nothing the owner saw; one observation that tells the explanations apart comes first (`test-harness`, `2026-08-21`).

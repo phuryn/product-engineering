@@ -270,7 +270,7 @@ def check_receipts(rel, text, receipts):
         return
     # A rule moved from SKILL.md into the skill's own references keeps its story here, so a heading may name either.
     texts = [text] + [p.read_text(encoding="utf-8") for d in ("references", "reference")
-                      for p in sorted((receipts.parent / d).glob("*.md"))]
+                      for p in sorted((receipts.parent / d).rglob("*.md"))]
     leads = {m.group(1).strip() for t in texts for m in re.finditer(r"\*\*(.+?)\*\*", t)}
     for heading in re.findall(r"(?m)^## (.+)$", receipts.read_text(encoding="utf-8")):
         if heading.strip() not in leads:
@@ -285,14 +285,14 @@ def check_receipts(rel, text, receipts):
 
 # A long parenthesis that opens with its date: "(`2026-09-16`, a review round found ...)". A fact opens with how it
 # is known: "(observed `2026-09-16`: ...)", "(measured ...)", "(read ...)". One level of nested parentheses.
-STORY = re.compile(r"\(`?20\d\d-\d\d-\d\d`?(?:[^()\n]|\([^()\n]*\))*\)")
+# It may wrap over lines, not over a blank one.
+STORY = re.compile(r"\(`?20\d\d-\d\d-\d\d`?(?:(?!\n[ \t]*\n)[^()]|\([^()]*\))*\)")
 MAX_STORY = 110
 
 
 def reference_stories(text):
     """(line number, story) for each long dated story in a reference file's text."""
-    return [(n, m.group()) for n, line in enumerate(text.splitlines(), 1)
-            for m in STORY.finditer(line) if len(m.group()) > MAX_STORY]
+    return [(text.count("\n", 0, m.start()) + 1, m.group()) for m in STORY.finditer(text) if len(m.group()) > MAX_STORY]
 
 
 def check_reference_stories(skill_dir):

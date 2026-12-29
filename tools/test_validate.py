@@ -25,6 +25,11 @@ class ReferenceStoryTest(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertEqual(reference_stories(f"**A rule.** One.\n**Another.** {text} More."), [(2, text)])
 
+    def test_a_wrapped_story_is_found_and_a_blank_line_ends_it(self):
+        half = "x" * 60
+        self.assertEqual(reference_stories(f"One.\n(`2026-09-16`, {half}\n{half})"), [(2, f"(`2026-09-16`, {half}\n{half})")])
+        self.assertEqual(reference_stories(f"(`2026-09-16`, {half}\n\n{half})"), [])
+
     def test_facts_and_short_notes_pass(self):
         for text in (f"(observed `2026-09-16`: {self.TAIL})", "(`2026-09-16`, seen once)", f"(`2026-09-16`) {self.TAIL}"):
             with self.subTest(text=text):

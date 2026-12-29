@@ -45,7 +45,7 @@ Code that turns a refused delete into a message checks both codes, and so does a
 
 ## An RPC's HTTP status comes from its SQLSTATE, and three codes mislead
 
-- **`P0002` (no_data_found) reaches the client as a `500`, not a `404`.** An explicit `raise … using errcode = 'P0002'` raises it, and so does any `select … into strict` that finds no row, including one the function never meant as a not-found. A not-found the product raises needs a `PTxxx` code: `PT404` answers `404`.
+- **`P0002` (no_data_found) reaches the client as a `500`, not a `404`.** (Observed `2026-09-16`.) An explicit `raise … using errcode = 'P0002'` raises it, and so does any `select … into strict` that finds no row, including one the function never meant as a not-found. A not-found the product raises needs a `PTxxx` code: `PT404` answers `404`.
 - **PostgREST answers a call that matches no function with `PGRST202`, also a `404`.** The call's signature (argument names, types or count) matched no function the calling role can see in PostgREST's schema cache: the function may be missing, not reloaded yet, not visible to that role, or called differently. So it is not by itself a pending migration, and any of those passes for the product's own not-found unless the code and message are checked too.
 - **Raise your own conflicts as `PT409`, never `40001`.** PostgREST answers a `PTxyz` code with HTTP status `xyz` and the code in the body (its errors reference, read `2026-11-02`). `40001` is a serialization failure, which PostgREST retried on its own before version 16 and answers `500` from it (its 16.0 changelog). A raised `40001` can reach supabase-js with no `code`, bypassing a "changed in another tab" mapping (hosted project, `2026-11-01`).
 
@@ -55,8 +55,8 @@ Tests that assert a refusal assert status, code and message together, with the r
 
 Both pass the migration and the catalog suite, and fail the first time the code runs. Only a test that runs the function end to end catches them (`test-harness`, § Boundary tests for features that touch data).
 
-- **A plpgsql loop variable named like a table alias in a query inside the loop** (`for t in … loop … from public.traces t …`) fails with "column reference … is ambiguous" only when the loop runs. Give loop variables names no query uses (`trace_row`).
-- **node-postgres sends a JavaScript array as a Postgres array**, so an array bound to a `jsonb` parameter fails or arrives as the wrong type. Pass `JSON.stringify(value)` and cast the parameter (`$1::jsonb`).
+- **A plpgsql loop variable named like a table alias in a query inside the loop** (`for t in … loop … from public.traces t …`) fails with "column reference … is ambiguous" only when the loop runs (observed `2026-11-01`). Give loop variables names no query uses (`trace_row`).
+- **node-postgres sends a JavaScript array as a Postgres array**, so an array bound to a `jsonb` parameter fails or arrives as the wrong type (observed `2026-11-01`). Pass `JSON.stringify(value)` and cast the parameter (`$1::jsonb`).
 
 ## Parenthesize JSON extraction beside other operators
 

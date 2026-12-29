@@ -1,6 +1,6 @@
 # clerk-production: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+Each heading is a rule from `SKILL.md` or a reference, with the case that taught it.
 
 ## Where Clerk's defaults or quickstarts contradict this skill, this skill wins.
 
@@ -270,4 +270,4 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 ## The front door reads no session.
 
 - `2026-10-21`: the pattern was first proven on a different stack, a Node relay serving static HTML, so the pattern carries and the mechanics above are this stack's. Until `2026-10-17` that product's `/` kept its hero hidden until Clerk had loaded. After the split, its `/` loads no Clerk, a header script labels one member-home button from `__client_uat`, and browser tests assert that the landing renders with Clerk's cookies set and no auth request, and that a signed-in user can return to `/`.
-- `2026-10-22`: the first product on this stack to build it, a monitoring product, pinned it with the source guard above and a public browser test that a signed-out visit to the member home lands on sign-in with the way back kept. The cookie-label unit, the JavaScript-off landing and the two signed-in assertions were still unwritten there; they are the halves to add first. Two earlier products on this stack had read the session on `/` before it painted.
+- `2026-10-22`: the first product on this stack to build it, a monitoring product, pinned it with the source guard in `references/sessions-and-front-door.md` and a public browser test that a signed-out visit to the member home lands on sign-in with the way back kept. The cookie-label unit, the JavaScript-off landing and the two signed-in assertions were still unwritten there; they are the halves to add first. Two earlier products on this stack had read the session on `/` before it painted.

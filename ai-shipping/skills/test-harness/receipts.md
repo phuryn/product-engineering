@@ -320,7 +320,11 @@ Each heading is a rule from `SKILL.md` or its references, with the case that tau
 
 ## The shared `webServer` sets `reuseExistingServer: false`, because a reused server can be a build from before your change.
 
-- `2026-09-17`, a stale server survived into the sweep and a hand-started one omitted the app URL and the build directory.
+- `2026-09-17`, a stale server survived into the sweep.
+
+## A server started by hand is not the server the harness would have started.
+
+- `2026-09-17`, a hand-started server omitted the app URL and the build directory.
 
 ## Stopping the shell does not stop the server.
 
@@ -372,7 +376,11 @@ Each heading is a rule from `SKILL.md` or its references, with the case that tau
 
 ## A modal `<dialog>` is centred only by the browser's `margin: auto`, which Tailwind's preflight zeroes, and it inherits text styles from wherever its button sits.
 
-- `2026-10-21`, every dialog in a product opened at the top left, one opened from a table's actions cell came out right-aligned and unwrapped, and five pages with `.sr-only` table headers scrolled sideways on a phone.
+- `2026-10-21`, every dialog in a product opened at the top left, one opened from a table's actions cell came out right-aligned and unwrapped.
+
+## An `.sr-only` element is absolutely positioned, so inside a table's scroll box it escapes the box and widens the page unless the box is `position: relative`.
+
+- `2026-10-21`, five pages with `.sr-only` table headers scrolled sideways on a phone.
 
 ## Geometry must be read in one layout.
 

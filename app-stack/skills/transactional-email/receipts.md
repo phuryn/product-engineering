@@ -16,7 +16,7 @@ Each heading is a rule from `SKILL.md` or a reference, with the case that taught
 
 ## There is no exactly-once. Name what remains.
 
-- `Undated`: The product's notes identified two possible failures that it had never seen, acceptance beyond the lease or idempotency key's lifetime and a search not settled when asked. A duplicate can still go out if the provider accepts a request more than *L − F* seconds after the sender gave up on it, if its search has not settled when asked, or (with an idempotency key) if the retry comes after the key expired. None of these has been observed, and none is impossible.
+- `Undated`: The product's notes identified two possible failures that it had never seen, acceptance beyond the lease or idempotency key's lifetime and a search not settled when asked. Neither is impossible.
 
 ## Mail scanners open links.
 

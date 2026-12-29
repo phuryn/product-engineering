@@ -1,6 +1,6 @@
 # supabase-production: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+Each heading is a rule from `SKILL.md` or a reference, with the case that taught it.
 
 ## Where Supabase's defaults or quickstarts contradict this skill, this skill wins.
 
@@ -129,7 +129,11 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 ## A plpgsql loop variable named like a table alias in a query inside the loop
 
-- `2026-11-01`, an evals product: a retention job failed on the alias the first time a test ran it, and a `jsonb` write failed on the array; each cost a debugging round.
+- `2026-11-01`, an evals product: a retention job failed on the alias the first time a test ran it, and cost a debugging round.
+
+## node-postgres sends a JavaScript array as a Postgres array
+
+- `2026-11-01`, the same product: a `jsonb` write failed on the array, and cost a debugging round.
 
 ## Let unexpected errors escape a validator and test true and false directly.
 

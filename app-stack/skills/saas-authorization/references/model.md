@@ -38,7 +38,7 @@ Each section gives the principle first, then the mechanism on Next.js (App Route
 - An integration test proves exactly one row under concurrent first calls.
 - The row is created on the first visit to the member home, never on `/`.
 
-A product of this shape (Clerk's User Plans tab) declares billing *none* until a product writes and proves that recipe.
+Billing in this shape (Clerk's User Plans tab) has not been built yet, so such a product declares billing *none* until one writes and proves that recipe.
 
 ## Two credentials, never mixed
 
@@ -97,7 +97,7 @@ The order on every protected request is: resolve the thing from the URL, find it
 - **A permission that exists in the model and is held by nobody** belongs in the permissions doc's "not implemented yet" section, not in the matrix as though it worked.
 - **Organization management is the identity provider's own UI**, never a page you build.
   - What it lacks goes in as a custom page inside it. That page's data moves only through server actions that re-resolve the caller and recheck the permission the page is shown under.
-  - For example, use Clerk's invitation form once its role picker offers your custom role (observed `2026-09-20`).
+  - Clerk's Members tab invites with any role the instance defines, custom ones included (observed `2026-09-20`).
   - On Clerk: `clerk-production § Organizations`.
 
 ## Entitlements come from billing
@@ -134,7 +134,7 @@ So a feature can never identify *which* member may do something, and a role can 
 
 To sell team size, sell it where it fails safely. A seat limit on the organization plan is enforced by the identity provider at invite time and needs no code. **Sell scale, not permission.**
 
-**The mechanism that makes this easy to do by accident:** with billing enabled, Clerk gates its own permissions by feature. Never attach a feature to a Clerk permission, and keep the product's permissions in its own module (`clerk-production`).
+**The mechanism that makes this easy to do by accident:** with billing enabled, Clerk gates its own permissions by feature (observed `2026-09-03`). Never attach a feature to a Clerk permission, and keep the product's permissions in its own module (`clerk-production`).
 
 Write this down in the permissions doc even when it feels obvious. It is the rule a later phase breaks by accident, and prose is all that guards it.
 

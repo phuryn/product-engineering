@@ -1,6 +1,6 @@
 # Clerk gotchas
 
-Read these before touching Clerk. They can fail silently or look like a different problem. Each is dated, because Clerk changes without notice. When one stops being true, correct the line rather than adding a new one beside it.
+Read these before touching Clerk. They can fail silently or look like a different problem. What was observed is dated, because Clerk changes without notice. When one stops being true, correct the line rather than adding a new one beside it.
 
 ## Contents
 
@@ -29,7 +29,7 @@ Read these before touching Clerk. They can fail silently or look like a differen
 
 ## A Clerk *task* runs before the app does
 
-With `force_organization_selection` on, a new member who still needs an organization meets Clerk's `choose-organization` screen first. Until it is finished, the session is **pending**, which `auth()` treats as signed out by default, so a protected route sends the member back to sign-in.
+With `force_organization_selection` on, a new member who still needs an organization meets Clerk's `choose-organization` screen first. Until it is finished, the session is **pending**, which `auth()` treats as signed out by default, so a protected route sends the member back to sign-in (observed `2026-08-31`).
 
 - Finishing the task is an onboarding step in front of the app.
 - A headless sign-in needs an account already past it (`authenticated-mile.md`).
@@ -37,7 +37,7 @@ With `force_organization_selection` on, a new member who still needs an organiza
 
 ## Test mode is a dashboard toggle, and the whole authenticated suite hangs off it
 
-`+clerk_test` addresses take `TEST_VERIFICATION_CODE` only while the instance has Test mode **on**. With it off, Clerk mails a real code instead, and every sign-in stalls at `/sign-in/factor-one` with "Incorrect code" (`form_code_incorrect` from `attempt_first_factor`). Nothing hints that a *setting* is the cause.
+`+clerk_test` addresses take `TEST_VERIFICATION_CODE` only while the instance has Test mode **on**. With it off, Clerk mails a real code instead, and every sign-in stalls at `/sign-in/factor-one` with "Incorrect code" (`form_code_incorrect` from `attempt_first_factor`). Nothing hints that a *setting* is the cause (observed `2026-09-03`).
 
 - The user is fine (verified, unlocked), and the keys are fine.
 - `clerkSetup()` still returns a testing token. That token is bot protection, not Test mode, so forcing it onto the requests changes nothing.
@@ -119,7 +119,7 @@ The full entry, and how to derive a development publishable key, is `csp-and-var
 
 ## A surface that skips `ClerkProvider` is crossed only by full loads, both ways
 
-Leaving Clerk out of the layout for a heavy public surface is a real saving on phones: the proxy marks the path, and the root layout skips the provider there. But the root layout does not re-render on a client-side navigation. So a same-tab `<Link>` from that surface to anything that needs Clerk (sign-in, a pricing table, the console) arrives with the provider-less layout and fails, and nothing goes red. A client-side link the other way, from a page with Clerk into the surface, carries the provider and its script in with it.
+Leaving Clerk out of the layout for a heavy public surface is a real saving on phones: the proxy marks the path, and the root layout skips the provider there. But the root layout does not re-render on a client-side navigation. So a same-tab `<Link>` from that surface to anything that needs Clerk (sign-in, a pricing table, the console) arrives with the provider-less layout and fails, and nothing goes red (observed `2026-09-25`). A client-side link the other way, from a page with Clerk into the surface, carries the provider and its script in with it.
 
 - **Make every link across the boundary, in either direction, a full navigation or a new tab.**
 - Pin it with a unit test that fails on any client-side link crossing it.
@@ -127,7 +127,7 @@ Leaving Clerk out of the layout for a heavy public surface is a real saving on p
 
 ## Clerk's menus open behind a modal `<dialog>`
 
-Clerk portals its menus (the organization switcher's, the user button's) to `<body>`. Inside a dialog opened with `showModal()`, which sits in the top layer and makes the rest of the page inert, those menus open behind it: unseen and untouchable, with nothing in the console. **Wrap the dialog's contents in `<UNSAFE_PortalProvider getContainer={() => dialogRef.current}>` so they portal into it, and let the dialog scroll an inner box so a menu wider than it is not clipped.**
+Clerk portals its menus (the organization switcher's, the user button's) to `<body>`. Inside a dialog opened with `showModal()`, which sits in the top layer and makes the rest of the page inert, those menus open behind it: unseen and untouchable, with nothing in the console (observed `2026-10-24`). **Wrap the dialog's contents in `<UNSAFE_PortalProvider getContainer={() => dialogRef.current}>` so they portal into it, and let the dialog scroll an inner box so a menu wider than it is not clipped.**
 
 ## A design token named like one of Clerk's variables loops
 
@@ -182,7 +182,7 @@ A production instance's keys refuse sign-in on a host the instance isn't configu
 
 ## Sign-in can be down while every page answers 200
 
-The production instance signs in through records on your own domain (`clerk.`, `accounts.`, `clkmail.` and two `clk*._domainkey.` CNAMEs). When they stop resolving, or are proxied in a DNS move, sign-in, sign-up and every OAuth grant fail, while `/health` and every page still answer `200`. **Keep them DNS-only, and give the external monitor a check on the sign-in host as well as `/health`.**
+The production instance signs in through records on your own domain (`clerk.`, `accounts.`, `clkmail.` and two `clk*._domainkey.` CNAMEs). When they stop resolving, or are proxied in a DNS move, sign-in, sign-up and every OAuth grant fail, while `/health` and every page still answer `200` (observed `2026-10-23`). **Keep them DNS-only, and give the external monitor a check on the sign-in host as well as `/health`.**
 
 ## The production instance's DNS and legal consent
 

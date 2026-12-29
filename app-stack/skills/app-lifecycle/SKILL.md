@@ -180,7 +180,7 @@ The agent can name the current stage and its missing completion evidence from co
 |---|---|---|
 | `references/stages.md` | each stage: what it produces, done-when, doing it well, the owner's part, the traps, where the how lives | entering a stage; planning one; saying one is done |
 | `references/product-shapes.md` | the shape declarations, what each shape skips and why, the proven individual-shape recipe | the brief stage; any stage whose part the shape may skip |
-| `references/default-choices.md` | the stack, and each default choice with its rule, reason, receipt and reopen condition | proposing a design or architecture; before reopening a choice |
+| `references/default-choices.md` | the stack, and each default choice with its rule, reason and reopen condition | proposing a design or architecture; before reopening a choice |
 | `references/capabilities.md` | every capability: what it is, its trigger, the owner's part, where the how lives; how to propose one | planning a phase; after the first release; "what's next" |
 | `references/product-section.md` · `brief.md` · `plan.md` · `decisions.md` · `strategy.md` · `stage-brief.md` | what each document is for, its rules, and a skeleton to copy | writing or updating that document |
 

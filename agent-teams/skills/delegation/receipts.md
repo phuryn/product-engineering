@@ -39,6 +39,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## The brief is the delegate's entire reality.
 
 - `2026-10-23`: the owner changed the identity provider's organization settings mid-build.
+- `2026-11-01`, an evals product: a builder working from a brief written before three review rounds repeated three mistakes those rounds had fixed.
 
 ## A feature that guesses from real-world input starts from evidence.
 
@@ -113,10 +114,14 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 
 - `2026-10-23`, a monitoring product: a handoff listed the identity provider's OAuth settings as owner settings; they were applied through its backend API with the instance's secret key and re-read, and the migrations and edge rollout in two other handoffs' owner commands were run by the coordinator.
 
+## Use the brief template and request its handoff.
+
+- `2026-10-23`, a monitoring product: one handoff's spec correction (the payment provider's events API names no endpoint and no first-failure time) was carried out the next day. Another's release follow-through, "this check code changed: redeploy the probes", was done that night. A third reported an icon bug it could not reproduce as a blocker rather than a fix, and the coordinator's own run with the original bytes did not reproduce it either.
+
 ## A builder's objection that is a product decision goes to the owner.
 
 - `2026-11-01`, an evals product: a builder found that the brief's sample above a spending cap contradicted the brief's own overshoot bound; it was right, and which to keep was the owner's call.
-- `2026-10-23`, a monitoring product's builder handoffs: one's spec correction — the payment provider's events API names no endpoint and no first-failure time — was carried out the next day; another's release follow-through, "this check code changed: redeploy the probes", was done that night; a third reported an icon bug it could not reproduce as a blocker rather than a fix, and the coordinator's own run with the original bytes did not reproduce it either. `2026-11-01`, an evals product: a builder working from a brief written before three review rounds repeated three mistakes those rounds had fixed, and another's objection, that two of its brief's rules contradicted each other, was a product decision with no section to go in.
+- `2026-11-01`, an evals product: a builder's objection, that two of its brief's rules contradicted each other, was a product decision with no section to go in.
 
 ## When you take a handoff over, put a dated status line at its top.
 

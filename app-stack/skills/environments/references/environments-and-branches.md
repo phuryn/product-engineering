@@ -12,7 +12,7 @@ A split to copy into the product's environments doc:
 | Configuration | uncommitted `.env` locally, development keys on the test site | the host's site environment variables (Netlify does not read `.env`) |
 
 - **The app refuses a partial configuration**: the env schema fails the build and the boot when a required value is missing (`variables.md`).
-- **Never pair one environment's identity instance with the other's database**, even for a day. Each sign-in writes rows keyed to that instance's user ids, and they mean nothing to the other one. For example, block sign-ins while a production site runs on development identity keys.
+- **Never pair one environment's identity instance with the other's database**, even for a day. Each sign-in writes rows keyed to that instance's user ids, and they mean nothing to the other one.
 - **A background job that runs against the development database is scoped away from the test suites' data**, or it acts on their fixtures and races their assertions. For example, limit workers to named workspaces.
 - **The browser suites build into their own directory and serve on their own fixed port** (`3101`, for example), so they never fight a `next dev` you have open — Next refuses two dev servers in one repository (`test-harness`).
 - **Every `<…>` in the environments doc is filled in by the stage that creates the thing.** A line still holding a placeholder is a thing that has not happened yet — which makes the doc honest about what exists.

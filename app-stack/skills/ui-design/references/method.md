@@ -1,6 +1,6 @@
 # The method
 
-Every kit and every screen satisfies these. They came from real products, each with its receipt; the kit binds and the collections advise (`SKILL.md`). "The kit" is the product's `tokens.css`, `kit.css` and kit README, its own design document (`SKILL.md § What binds`); "the design stage" is wherever the product first chooses its look, before screens are built.
+Every kit and every screen satisfies these. They came from real products, and `receipts.md` holds the cases; the kit binds and the collections advise (`SKILL.md`). "The kit" is the product's `tokens.css`, `kit.css` and kit README, its own design document (`SKILL.md § What binds`); "the design stage" is wherever the product first chooses its look, before screens are built.
 
 ## What binds
 

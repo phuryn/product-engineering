@@ -1,6 +1,6 @@
 # environments: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+Each heading is a rule from `SKILL.md` or a reference, with the case that taught it.
 
 ## Keep the principle and swap the mechanism on another stack.
 

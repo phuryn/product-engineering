@@ -70,7 +70,7 @@ export const config: Config = {
 As recorded on 2026-09-18:
 
 - **The platform enforces the limit before the function runs.** A refused request gets a `429` and never reaches Next, **with no `Retry-After` header**.
-- **Enforcement lags by up to ten seconds**, so a smoke sees the first `429` a little past the number rather than at it.
+- **Enforcement lags by up to ten seconds**, so a smoke sees the first `429` a little past the number rather than at it (measured `2026-09-14`: request 78 for a limit of 60, 620 for 600).
 - `action: "rewrite"` sends refused requests to a path instead of a status.
 - **Rules are validated in the deploy's post-processing step, and each valid one is listed in the deploy log. An invalid rule is logged, not failed** — read the log after touching them.
 - Rules per site: two code-based rules on Free, Starter and Personal, five on Pro and Enterprise, one hundred with High-Performance Edge, where rules can also be made in the UI. Know which plan the site is on before adding a third rule.
@@ -110,7 +110,7 @@ The edge rules are the flood limit. When a product also needs a per-IP budget in
 
 ### Work deferred with Next's `after()` relies on the runtime supplying `waitUntil`
 
-`@netlify/plugin-nextjs` documents it as supported (as of 2026-10-07). Until verified on a deploy, **treat it as unverified**. If it is lost, the response is unaffected and only the deferred writes go missing — so a post-deploy smoke checks for the row its own call wrote. `after()` also throws outside a request scope (a unit test calling a handler directly), so catch that and count the work as unscheduled rather than failing the response.
+`@netlify/plugin-nextjs` documents it as supported; not yet seen working on a deploy (as of 2026-10-07), so **treat it as unverified**. If it is lost, the response is unaffected and only the deferred writes go missing — so a post-deploy smoke checks for the row its own call wrote. `after()` also throws outside a request scope (a unit test calling a handler directly), so catch that and count the work as unscheduled rather than failing the response.
 
 ### Verifying it
 

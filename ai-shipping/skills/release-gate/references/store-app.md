@@ -26,7 +26,7 @@ Each can cost days or another build when it is found at submission.
 - **Production is the default address, and the store build drops development hosts.** A shell pointed at development looks the same until someone signs in.
 - **Test every sign-in method inside the shell.** Hosts missing from the list open in the system browser, so the session lands there and the app never signs in. Google refuses its own sign-in inside an embedded web view ([OAuth policy](https://developers.google.com/identity/protocols/oauth2/policies)). Hide that button in the shell, or sign in through the system browser and return by a deep link.
 - **A web deploy changes the app with no store release.** Only the shell's own parts need a new build: the allowed sites, the user agent, icons, plugins and permissions. So a page never requires a newer shell than the one installed: it checks for the feature and works without it.
-- **Know that Capacitor's docs call `server.url` and `allowNavigation` "not intended for use in production"** ([config](https://capacitorjs.com/docs/config)). Bundling the pages into the app is the alternative, at the price of a store release for each change.
+- **Know that Capacitor's docs call `server.url` and `allowNavigation` "not intended for use in production"** ([config](https://capacitorjs.com/docs/config)). Bundling the pages into the app is the alternative, at the price of a store release for each change. Google approved an app that uses both settings (live on Google Play since `2026-12-23`).
 - **The offline page's retry opens the site's address.** One that reloads itself never reconnects. Launch with no network, reconnect and press it, on a device or an emulator.
 - **Keep the upload key outside every repository, with an offline copy.** With Play App Signing, Google holds the app's own key and can reset a lost upload key ([app signing](https://support.google.com/googleplay/android-developer/answer/9842756)). The package name is permanent, and every upload needs a higher version code.
 
@@ -42,7 +42,7 @@ Each can cost days or another build when it is found at submission.
 
 ## Going live
 
-- **Turn managed publishing on before submitting, and plan for it not to hold.** Google says it can't be used for an app's first publish ([managed publishing](https://support.google.com/googleplay/android-developer/answer/9859654)). After internal testing, the first approval may still wait for the Publish press.
+- **Turn managed publishing on before submitting, and plan for it not to hold.** Google says it can't be used for an app's first publish ([managed publishing](https://support.google.com/googleplay/android-developer/answer/9859654)). One first approval did wait for the Publish press (observed December 2026); two weeks of internal testing before it may be why.
 - **The site's store links sit behind a switch, turned on once the public listing answers.** Store search can take longer.
 - **Give the owner a range for the review, not a date.** Google's dialog said typically within seven days, sometimes longer.
 - **With managed publishing on, every later change also waits for the press**, a new screenshot included.

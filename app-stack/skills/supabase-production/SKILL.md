@@ -102,7 +102,7 @@ Every schema change reached each database through a repository migration. No cli
 | `references/access-model.md` | the app server's client and its timeout; RLS deny-all, grants and their defaults, invoker views, the definer exceptions; a second runtime's login; what the permissions doc records; the Realtime exception; the integration and catalog suites and the rules that came from their bugs | creating the client; adding a table, view or function; giving another runtime database access; writing or debugging an RLS, grant or integration test |
 | `references/migrations.md` | migration files and parking one that must wait; the CLI against a stated target; the ledger; optional diagnostics; whether a push applies migrations; the window between apply and deploy; after the deploy; rollback | writing, applying or reviewing a migration; any promotion; setting up optional diagnostics |
 | `references/projects-and-backups.md` | dev and prod projects and branches, the verified mapping, keys and variables, backups and restore drills, incidents and keys | setting up environments; touching keys; planning backups; an incident |
-| `references/gotchas.md` | every query, connection and platform gotcha, each with its receipt | writing a query, an RPC, a migration or a connection string; a Supabase error that makes no sense; a flaky integration run |
+| `references/gotchas.md` | every query, connection and platform gotcha | writing a query, an RPC, a migration or a connection string; a Supabase error that makes no sense; a flaky integration run |
 
 ## When something is learned
 

@@ -176,7 +176,7 @@ Each heading is a rule from `SKILL.md` or a reference, with the case that taught
 ## The quiet variant creeps.
 
 - `2026-10-22`, a monitoring product: borderless Cancels and creation buttons in five places.
-- `2026-11-07`, a live Q&A product: following this paragraph's first half produced eleven quiet text buttons, mostly navigation.
+- `2026-11-07`, a live Q&A product: following the ranking without the allow-list for the quiet variant produced eleven quiet text buttons, mostly navigation.
 
 ## A plan-gated control is something to press, so its mark wears the accent
 

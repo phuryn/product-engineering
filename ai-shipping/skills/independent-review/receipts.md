@@ -1,6 +1,6 @@
 # independent-review: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+Each heading is a rule from `SKILL.md` or a reference, with the case that taught it.
 
 ## A change confined to wording, labels or links may skip the round, with the owner's agreement.
 

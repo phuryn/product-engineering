@@ -1,11 +1,10 @@
 # release-gate: receipts
 
-Each heading is a rule from `SKILL.md`, with the case that taught it.
+Each heading is a rule from `SKILL.md` or a reference, with the case that taught it.
 
 ## On another stack, keep the principle and swap the mechanism.
 
 The rules come from two kinds of product, named here only by kind. The web-app half — the bars, the preview, the promotion checklist, go-live, the verify probes, Netlify's edge — was learned on Next.js (App Router) + Supabase + Clerk + Netlify, with Vitest and Playwright, by several products (a live Q&A product, a monitoring product with worker boxes and edge workers beside its web app, and others). The client+backend half — any release as one logged checklist, the backend before the client, artifacts and store listings, issues — was learned on a remote-control product: a relay service with a web client, and an editor extension with desktop installers that drives a CLI agent (`references/runbook.md`). (Undated in the original.)
-- `Undated`: Learned on a remote-control product: a relay service with a web client on one side, and on the other an editor extension, with desktop installers, that drives a CLI agent, published to two extension registries.
 
 ## Phase ends and deploying pushes require the full applicable gate.
 
