@@ -26,7 +26,7 @@ When a named reviewer cannot meet the isolation bar in `SKILL.md`, use the produ
 
 Pick `--reviewer codex`, `claude` or `grok` as needed, and pass the confirmed review model with `--model`. This file covers each CLI's flags, Windows setup and the event checks.
 
-**An installed reviewer can still be out of usage.** Exit 3 prints the same round with the next installed reviewer, or the `--subject-only` route if none is installed. Use the repository's qualifying fallback and its model, or use the printed fallback without asking. Before a Claude round, unset an exported `ANTHROPIC_API_KEY` unless the owner chose to pay per token: it replaces the subscription. A fresh session of the builder's family can run when no other family can. Record the reviewer and reason (`SKILL.md` § Reviewer selection and isolation).
+**An installed reviewer can still be out of usage.** Exit 3 prints the same round with the next installed reviewer, or the `--subject-only` route if none is installed. Use the repository's qualifying fallback and its model, or use the printed fallback without asking. In a round of two families, skip a printed reviewer whose family already takes part. Before a Claude round, unset an exported `ANTHROPIC_API_KEY` unless the owner chose to pay per token: it replaces the subscription. A fresh session of the builder's family can run when no other family can. Record the reviewer and reason (`SKILL.md` § Reviewer selection and isolation).
 
 **A tool your platform gives you for starting agents can run the round, if it meets the bar.** Write the prompt with `--subject-only` and hand it over whole. The tool must guarantee, by itself and not by asking in the prompt:
 

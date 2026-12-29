@@ -4,34 +4,37 @@
    Paste it in the browser's console on the open screen, or run the file's text in Playwright:
        await page.evaluate(fs.readFileSync('<skill dir>/scripts/text_sizes.js', 'utf8'))
 
-   It returns { sizes: [{ px, characters, sample }], close: [[a, b]] }, the largest size first. `close`
-   holds neighbours less than 1 px apart, usually a mistake. It reads visible text, field values and
-   placeholders in this page only, and never returns a field's content, which can be a key: no iframes, shadow roots, images or SVG. It changes nothing.
+   It returns { sizes: [{ px, characters, where }], close: [[a, b]] }, the largest size first. `where`
+   names the first element at that size, never its text, because a screen can show a key or someone's
+   data. `close` holds neighbours less than 1 px apart, usually a mistake. It reads visible text and
+   text fields in this page only: no iframes, shadow roots, images or SVG. It changes nothing.
 */
 (() => {
   const found = new Map();
-  const add = (element, text, sample = text) => {
-    text = text.replace(/\s+/g, ' ').trim();
-    if (!text) return;
+  const add = (element, characters) => {
+    if (!characters) return;
     const box = element.getBoundingClientRect();
     if (box.width <= 1 || box.height <= 1) return; // text kept for screen readers only
     if (element.checkVisibility && !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) return;
     const px = Math.round(parseFloat(getComputedStyle(element).fontSize) * 100) / 100;
-    const size = found.get(px) || { px, characters: 0, sample: sample.replace(/\s+/g, ' ').trim().slice(0, 60) };
-    size.characters += text.length;
+    const where = [element.tagName.toLowerCase(), ...element.classList].slice(0, 4).join('.');
+    const size = found.get(px) || { px, characters: 0, where };
+    size.characters += characters;
     found.set(px, size);
   };
+  const length = (text) => text.replace(/\s+/g, ' ').trim().length;
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {
     const parent = walker.currentNode.parentElement;
-    if (!parent.closest('svg, script, style, noscript, template, textarea, option')) add(parent, walker.currentNode.data);
+    if (!parent.closest('svg, script, style, noscript, template, textarea, option')) add(parent, length(walker.currentNode.data));
   }
   const notText = ['hidden', 'password', 'checkbox', 'radio', 'range', 'color', 'file', 'image'];
-  for (const field of document.querySelectorAll('input, textarea, select')) {
-    if (!notText.includes(field.type)) add(field, field.value || field.placeholder || '', '(a field)');
+  for (const field of document.querySelectorAll('input, textarea')) {
+    if (!notText.includes(field.type)) add(field, length(field.value || field.placeholder || ''));
   }
+  for (const list of document.querySelectorAll('select')) add(list, length(list.selectedOptions[0]?.label || ''));
   const sizes = [...found.values()].sort((a, b) => b.px - a.px);
   const close = [];
-  for (let i = 1; i < sizes.length; i++) if (sizes[i - 1].px - sizes[i].px < 0.99) close.push([sizes[i - 1].px, sizes[i].px]);
+  for (let i = 1; i < sizes.length; i++) if (Math.round((sizes[i - 1].px - sizes[i].px) * 100) < 100) close.push([sizes[i - 1].px, sizes[i].px]);
   return { sizes, close };
 })()
