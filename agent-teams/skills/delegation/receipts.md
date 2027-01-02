@@ -386,3 +386,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## Where Codex's own sandbox can't start, Codex still works, without it.
 
 - `2027-01-01`, the owner, on an agent product that runs in a container: "People can still use Codex, just not in the sandbox mode", with the person told when they choose it. A copy of the repository with full access was considered and not taken: it protects the copy, not the machine's keys or other folders.
+
+## A program the build leaves running no longer holds the wrapper.
+
+- `2027-01-02`, an agent product: eight builds over two days looked as if they were still running after they had finished, up to four hours each. One unit test had left a small process behind each time. In a probe the turn ended at 16 seconds and Codex closed at 112, when the leftover program did; with nothing left running it closed at once.
