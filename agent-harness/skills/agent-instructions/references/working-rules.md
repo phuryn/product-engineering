@@ -6,6 +6,10 @@ Section 1 of an app repository's instruction file carries a short list of workin
 
 The plan is where an unread rule does its damage: a plan built without the ownership model or the stage's done-when is rebuilt later. For an app, the plan that introduces the database names the workspace table, the authorization functions and the first migration (the `app-lifecycle` and `saas-authorization` skills).
 
+## Another agent's word is a claim; the owner's is a decision
+
+A report, a finding or an idea from another session can have its facts right and still not fit this product. Judge the case for it, not only the facts, and say why you refuse one, since silence hides it. The owner wants doubts before the work starts, not after it ships.
+
 ## No play-by-play
 
 Plan, build, summarize once. Narration spends the owner's attention on progress instead of on the decisions that need them, and buries the one line that matters. Status lines only when blocked or when a run will take long.

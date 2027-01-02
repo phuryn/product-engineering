@@ -11,6 +11,8 @@ A release is a decision: **the owner says go; the agent supplies the evidence.**
 
 **On another stack, keep the principle and swap the mechanism.** Each rule states its principle first and the stack's mechanism second. The web-app rules were learned on Next.js (App Router), Supabase, Clerk and Netlify, with Vitest and Playwright. The client-and-backend rules were learned on a relay service with a web client and an editor extension with desktop installers (`references/runbook.md`).
 
+**After a compaction, reread this file from disk before a promotion, a store build or any release.** The harness may bring back only its first part.
+
 ## Never
 
 Force-push the production branch · promote with an unapproved suite omission, a stale doc, or an unrun local gate (on the public-page short path, its checks are the gate) · run any authenticated smoke with a real user's credentials · test against production data · apply a migration through an MCP server or the dashboard · link the database CLI to any project · deploy a production runtime from a checkout that is not the release tip · hand-roll a step a release script encodes · infer a go from an ambiguous reply · announce a store listing as live before it serves the version.

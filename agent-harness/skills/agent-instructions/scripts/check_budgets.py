@@ -8,7 +8,8 @@ glob, relative to the root; a file matched by several keys takes the first. For 
   b. lists every "(review YYYY-MM)" whose month has passed, so the rule is earned again or deleted.
 
 Exit 0 when every file is within its budget, 1 otherwise (past review dates are listed but do not fail, so a pass
-can read them in one go). Copy it into the repository and run that copy in the test gate.
+can read them in one go). Copy it into the repository and run that copy in the gate and a
+pre-commit hook, where --root names a checkout of the staged files.
 
     python check_budgets.py [--root DIR] [--today YYYY-MM]
 """

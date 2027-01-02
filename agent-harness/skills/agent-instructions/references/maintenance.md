@@ -6,11 +6,11 @@ The instruction file is the agent's to manage: it edits it without asking, the w
 
 At every release, read the entry file top to bottom and ask of each part:
 
-1. **Is it obsolete now that the code exists?** A rule written to steer a build that has since landed: name the test or doc line that now holds it, adding one if none does, then remove the rule and report it (`SKILL.md`, budgets).
+1. **Is it obsolete now that the code exists?** A rule written to steer a build that has since landed: name the test or doc line that now holds it, adding one if none does, then propose the rule's removal to the owner (`SKILL.md`, budgets).
 2. **Does it belong in a doc, with a pointer here?** Depth that only one area needs moves out, and the router gets the row.
 3. **Is it needed in *every* session, or only when touching one area?** Only one area → the router is its home.
 4. **What did this phase teach that the next session must know?** Add the rule here and its receipt to the commit or an evidence file.
-5. **Is it still current?** Finished work, replaced rules, repeated text, and the dates, quotes and stories around a rule go, without asking, and the report says what went.
+5. **Is it still current?** Finished work, replaced rules, repeated text, and the quotes and stories around a rule go without asking, within the limits in `SKILL.md` § Budgets; the report says what went.
 
 Then, in the same pass:
 
@@ -19,7 +19,7 @@ Then, in the same pass:
 - **Run the reachability check** (below), and route what it lists; what has nowhere to go, propose retiring.
 - **Run the budgets check.** If the repository uses review dates, put each rule it lists as past its date to the owner (`SKILL.md` § Budgets).
 
-In a release checklist this is one line: *the instruction file reviewed — what is no longer current removed and reported, documented parts moved to docs with a pointer, this phase's lessons added; the status current, and its three lines with it.*
+In a release checklist this is one line: *the instruction file reviewed — what is no longer current removed and reported, a live rule's removal proposed to the owner, documented parts moved to docs with a pointer, this phase's lessons added; the status current, and its three lines with it.*
 
 ## The mistake pass
 
