@@ -90,7 +90,7 @@ the sandbox after each run.
 If the session rollout records a completed turn and codex stays open another
 minute without a new turn, the wrapper stops only codex and returns the answer,
 or fails when the turn ended without one. Once codex has exited, output that a
-leftover program holds open is read until it has been quiet for two seconds.
+leftover program holds open is read until quiet for two seconds, ten at most.
 On Windows it lists possible leftovers. Without a readable rollout it waits
 for codex to exit, however quiet the session.
 
@@ -427,10 +427,10 @@ def _run(cmd: list[str], work_dir: Path, prompt: str, grace: float = 60) -> subp
         if stopped:
             proc.kill()
         proc.wait()
-        size = -1
-        while any(t.is_alive() for t in threads) and size != len(stdout) + len(stderr):
+        size, end = -1, time.monotonic() + (0.25 if stopped else 10)
+        while any(t.is_alive() for t in threads) and size != len(stdout) + len(stderr) and time.monotonic() < end:
             size = len(stdout) + len(stderr)
-            limit = time.monotonic() + (0.25 if stopped else 2)
+            limit = min(end, time.monotonic() + 2)
             for thread in threads:
                 thread.join(timeout=max(0, limit - time.monotonic()))
     except BaseException:
@@ -441,10 +441,10 @@ def _run(cmd: list[str], work_dir: Path, prompt: str, grace: float = 60) -> subp
     result = snapshot()
     if stopped:
         stamp, message, error = complete
-        answered = bool(message or strip_header(result.stdout).strip()) and not error
+        answered = bool(message) and not error  # stdout may hold a leftover program's text
         result.returncode = 0 if answered else 1
         if not strip_header(result.stdout).strip():
-            result.stdout = message
+            result.stdout += message  # after the header, which names the session
         if not answered:
             result.stderr += f"\n[codex.py] The turn ended {'in an error' if error else 'without an answer'}: {error or 'no reason recorded'}\n"
         sys.stderr.write(f"[codex.py] The turn ended at {stamp.astimezone(timezone.utc):%H:%M:%S}Z, but codex "

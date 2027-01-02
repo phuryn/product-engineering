@@ -44,7 +44,7 @@ class BudgetTests(unittest.TestCase):
         self.assertIn("OVER", out)
         self.assertNotIn("local", out)
         self.assertNotIn("extra", out)
-        self.assertIn("git add", self.check(docs, {"CLAUDE.extra.md": 9}, 1))
+        self.assertIn("git doesn't track", self.check(docs, {"CLAUDE.extra.md": 9}, 1))
 
     def test_a_git_failure_is_reported_not_ignored(self):
         self.git("init")

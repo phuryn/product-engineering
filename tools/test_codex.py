@@ -55,8 +55,9 @@ from pathlib import Path
 
 mode, dash = sys.argv[1:]
 assert dash == "-"
-sys.stderr.write("--------\nsession id: s-1\n--------\n")
-sys.stderr.flush()
+header = sys.stdout if mode == "header" else sys.stderr
+header.write("--------\nsession id: s-1\n--------\n")
+header.flush()
 if mode == "normal":
     sys.stdout.buffer.write(b"x" * 200000 + b"\r\n\xff")
     sys.stdout.flush()
@@ -90,15 +91,17 @@ if mode != "missing":
             log.flush()
             time.sleep(0.3)
             log.write(line[20:])
-if mode == "inherited":
+if mode in ("inherited", "logging"):
     import subprocess
-    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(9)"],
+    log = "import sys, time\nfor _ in range(%d): %s; time.sleep(0.1)"
+    write = "sys.stderr.write(chr(46)); sys.stderr.flush()" if mode == "logging" else "0"
+    subprocess.Popen([sys.executable, "-c", log % (150 if mode == "logging" else 90, write)],
                      cwd=Path(sys.executable).parent)
     print("normal exit")
     sys.exit(0)
 if mode in ("stuck", "partial", "header", "error"):
-    if mode == "header":
-        print("--------\nsession id: s-1\n--------", flush=True)
+    if mode == "error":
+        print("watcher ready", flush=True)
     if mode == "partial":
         print("actual output", end="", flush=True)
     time.sleep(3)
@@ -129,8 +132,8 @@ print("normal exit")
                 proc = self.run_fake(mode)
                 self.assertTrue(0.25 <= time.monotonic() - start < 2)
                 self.assertEqual(proc.returncode, 0)
-                self.assertEqual(proc.stdout, answer)
-                self.assertEqual(proc.stderr, self.HEADER)
+                self.assertEqual(codex.strip_header(proc.stdout), answer)
+                self.assertEqual(codex.reported_session(proc), "s-1")
                 self.assertRegex(self.note, r"turn ended at \d\d:\d\d:\d\dZ")
                 self.assertIn("Stopped only codex", self.note)
 
@@ -148,10 +151,12 @@ print("normal exit")
         self.assertIn("usage limit", proc.stderr)
 
     def test_a_leftover_holding_the_pipes_does_not_hold_the_wrapper(self):
-        start = time.monotonic()
-        proc = self.run_fake("inherited")
-        self.assertLess(time.monotonic() - start, 7)
-        self.assertEqual((proc.returncode, proc.stdout), (0, "normal exit\n"))
+        for mode, limit in (("inherited", 7), ("logging", 13)):
+            with self.subTest(mode=mode):
+                start = time.monotonic()
+                proc = self.run_fake(mode)
+                self.assertLess(time.monotonic() - start, limit)
+                self.assertEqual((proc.returncode, proc.stdout), (0, "normal exit\n"))
 
     def test_nonzero_exit_keeps_the_error(self):
         proc = self.run_fake("fail")
