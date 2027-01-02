@@ -200,3 +200,7 @@ Each heading is a rule from `SKILL.md` or a reference, with the case that taught
 ## Point reviewers to documented product limits and reassess those the change worsens.
 
 - `2026-12-03`, rounds 2 and 3 on an e-signature product repeated accepted Lows. Round 4 pointed to the product's documented limits and reported no repeats.
+
+## On Linux, a Codex round starts only where Codex's own sandbox does.
+
+- `2027-01-01`, Codex CLI 0.180.0 on Ubuntu 24.04.5, one run each: in a default Docker container and on plain Ubuntu every command of a read-only run was denied, while `codex exec` exited 0. With the system's profile loaded it worked. The quick check agreed all three times. A review there would have spent a round's usage before failing.

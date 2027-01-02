@@ -382,3 +382,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## A test-running build runs without the sandbox, bounded by its brief.
 
 - `2026-12-04`, the owner chose test-running builds over offline Gemini builds, after a sandboxed build's suites ran through the session agent.
+
+## Where Codex's own sandbox can't start, Codex still works, without it.
+
+- `2027-01-01`, the owner, on an agent product that runs in a container: "People can still use Codex, just not in the sandbox mode", with the person told when they choose it. A copy of the repository with full access was considered and not taken: it protects the copy, not the machine's keys or other folders.
