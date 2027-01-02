@@ -47,19 +47,14 @@ The owner answers **go** or **no-go**, **in the chat**. **Silence is not go**, a
 
 **First, apply pending migrations after the go and read the ledger again.** If § 1's dry run named pending rows, apply `supabase-production` § Applying a migration with production as the named target. Load `PROD_DB_URL` from the production operator file into each command alone, and use the unlinked CLI. This is the first production write of the release.
 
-Then promote:
+Then promote the cleared commit itself, whatever is checked out:
 
 ```sh
-git switch <product>-prod && git merge --ff-only <cleared> && git push --no-follow-tags origin <product>-prod
+git fetch origin && git merge-base --is-ancestor origin/<product>-prod <cleared> && git push --no-follow-tags origin <cleared>:refs/heads/<product>-prod
 ```
 
-Or, when something is running from the working tree and must not see it change:
-
-```sh
-git merge-base --is-ancestor origin/<product>-prod <cleared> && git push --no-follow-tags origin <cleared>:<product>-prod && git branch -f <product>-prod <cleared>
-```
-
-- **`--ff-only` refuses a diverged branch — fix it, never force.**
+- **Push the commit, never the local production branch.** That branch can hold a commit from an earlier push that failed, and pushing it would deploy work the owner didn't approve.
+- **A failed ancestor check means the branches diverged — fix it, never force.**
 - The production branch is the one connected to the host; on Netlify its build command is the plain build, set in the repository's build file (`netlify.md`).
 - **Whether this push also applies migrations is a setting** (`SKILL.md § Migrations`): with the provider's git integration deploying on push, the build and the migration run start at once with nothing ordering them; without it, nothing reaches the database. Applying by CLI after the go and before the push (§ 3) makes the push find nothing pending in both cases. A migration that drops and recreates something the old code calls breaks that code between the apply and the build finishing — name that window in the go/no-go once the product has users.
 - **A failed build never goes live** — Netlify keeps serving the previous deploy. That is why § 4 starts by proving which build is serving.

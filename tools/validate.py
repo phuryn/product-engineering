@@ -43,6 +43,7 @@ import re
 import shutil
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -445,22 +446,27 @@ def check_copies():
 
 
 def check_review_tests():
-    """The wrappers' regression tests run wherever the validator does, the hosted run included."""
-    for test in ("tools/test_review.py", "tools/test_codex.py", "tools/test_validate.py",
-                 "product/skills/newcomer-check/scripts/test_newcomer_check.py",
-                 "agent-teams/skills/delegation/scripts/test_claude_agent.py"):
-        run = subprocess.run([sys.executable, "-B", str(ROOT / test)],
-                             capture_output=True, text=True, cwd=ROOT)
-        if run.returncode != 0:
-            errors.append(f"{test} failed: " + (run.stderr or run.stdout)[-2000:])
+    """The scripts' regression tests run wherever the validator does, the hosted run included. They share nothing, so
+    they run side by side, four at a time."""
+    commands = [(test, sys.executable, "-B") for test in (
+        "tools/test_review.py", "tools/test_codex.py", "tools/test_validate.py",
+        "product/skills/newcomer-check/scripts/test_newcomer_check.py",
+        "agent-teams/skills/delegation/scripts/test_claude_agent.py")]
     node = shutil.which("node")
-    if not node:
+    if node:
+        commands += [(test, node) for test in ("tools/test_discover_mcp.mjs", "tools/test_owner_headline.cjs")]
+    else:
         (errors if STRICT else warnings).append("node not found; skipped the tests that need it")
-        return
-    for test in ("tools/test_discover_mcp.mjs", "tools/test_owner_headline.cjs"):
-        run = subprocess.run([node, str(ROOT / test)], capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
-        if run.returncode != 0:
-            errors.append(f"{test} failed: " + (run.stdout + run.stderr)[-2000:])
+
+    def run(command):
+        test, *program = command
+        return test, subprocess.run([*program, str(ROOT / test)], capture_output=True, text=True, encoding="utf-8",
+                                    errors="replace", cwd=ROOT)
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for test, done in pool.map(run, commands):
+            if done.returncode != 0:
+                errors.append(f"{test} failed: " + (done.stdout + done.stderr)[-2000:])
 
 
 def check_plan_prompt_copies():
