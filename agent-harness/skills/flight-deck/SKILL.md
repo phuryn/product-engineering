@@ -44,6 +44,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 **Project a short status from `STATUS.md`, rather than every detail.** A status block nobody reads to the end is no status.
 
 - **Put the quick status, the decisions and anything to see first.** The owner reads how many things need them, the phase ("3 of 5"), when everything is built, and what they can open now. A release that waits for their go is named apart, never counted in that time. The plan, and at most three lines each of what was just built, what's in progress and what's next, open on a tap.
+- **Give every release that changes the app its own row.** A finished phase reads "Built, not released yet" until then, since "done" doesn't say whether anyone can use it. Mark the release done only once it is reviewed, tested and serving in production. One that ships on a standing go counts too, however small. An update to a public page without app logic is a `done` line instead.
 - **Give each milestone its duration and, until it is done, an ETA.** The owner plans when to look from them. The duration is the plan's estimate, then how long the step took. Work the ETA out from the estimate and the product's estimates table (below), as a range when unsure, or say what it follows ("30 min after your go"). When a stage lands outside its range, early or late, re-estimate every step still ahead and move their ETAs.
 - **Each initiative has its own page and its own link.** Never put two on one page: the owner opens a link to see one piece of work. A page that still holds several is split (`references/owner-page.md`).
 - **Ask only for a decision, a go or an owner-only task.** A go is for a one-way door. Never put status, receipts, finished work, or anything you could do yourself among the asks.
@@ -79,6 +80,8 @@ description: "'What's the status', 'where were we', a progress report or status 
 **Update `STATUS.md` on every state change.** Do it when a job starts, finishes, fails or gets published, a decision lands, or something becomes blocked. Not "at the end", not "when asked": the moment it changes. A status file that is 80% true is worse than none, because it is trusted.
 
 **Refresh the owner's page at each milestone, closed stage or phase, and new ask.** The owner reads status there, not in the chat, so a page that lags misleads them as a stale `STATUS.md` misleads you.
+
+**After every status write, run `scripts/owner_headline.cjs` on it before you call the page current.** It prints the headline the owner now sees, from the page's own code, and warns about a field the page ignores, a state it doesn't know and an ETA that is missing or has passed. What you meant to write is not evidence of what the page shows.
 
 **Read each new timestamp from the clock when you write it.** Use that reading in the status, the log and the owner's page.
 

@@ -455,11 +455,12 @@ def check_review_tests():
             errors.append(f"{test} failed: " + (run.stderr or run.stdout)[-2000:])
     node = shutil.which("node")
     if not node:
-        (errors if STRICT else warnings).append("node not found; skipped tools/test_discover_mcp.mjs")
+        (errors if STRICT else warnings).append("node not found; skipped the tests that need it")
         return
-    run = subprocess.run([node, str(ROOT / "tools/test_discover_mcp.mjs")], capture_output=True, text=True, cwd=ROOT)
-    if run.returncode != 0:
-        errors.append("tools/test_discover_mcp.mjs failed: " + (run.stdout + run.stderr)[-2000:])
+    for test in ("tools/test_discover_mcp.mjs", "tools/test_owner_headline.cjs"):
+        run = subprocess.run([node, str(ROOT / test)], capture_output=True, text=True, encoding="utf-8", cwd=ROOT)
+        if run.returncode != 0:
+            errors.append(f"{test} failed: " + (run.stdout + run.stderr)[-2000:])
 
 
 def check_plan_prompt_copies():

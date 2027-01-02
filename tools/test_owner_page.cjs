@@ -154,6 +154,29 @@ const NOW = "2026-12-17T18:00:00Z";
     await status({ milestones: [{ name: "Built", state: "done" }, { name: "Review", state: "now" }, { name: "Release", state: "next", eta: " " }] });
     assert.deepEqual(await texts(".steps td.eta"), ["Done", "No ETA yet", "No ETA yet"]); // A missing ETA shows; it never drops the column.
     assert.deepEqual(await texts(".steps th"), ["Phase", "ETA"]); // No durations written: no Duration column.
+    // A release is its own row: since when it is live, and which finished phases it carried.
+    await status({ percent: 60, done: [], now: [], next: [], board: [], milestones: [
+      { name: "Search", state: "done", duration: "5 h" }, { name: "Version 12", state: "done", release: true, at: "2026-12-17T15:20:00Z" },
+      { name: "Shared folders", state: "done", duration: "7 h" }, { name: "Version 13", state: "next", release: true, go: true, eta: "1 h after your go" },
+      { name: "Import from a spreadsheet", state: "now", duration: "3–4 h", eta: "2026-12-17T22:00:00Z" }, { name: "Version 14", state: "next", release: true, eta: "2026-12-18T15:00:00Z" }] });
+    assert.deepEqual(await texts(".steps td.eta"), ["Released", "In production since today 10:20 AM\nReviewed and tested", "Built, not released yet", "1 h after your go", "today 05:00 PM", "tomorrow 10:00 AM"]);
+    assert.deepEqual(await texts(".steps th"), ["Phase", "Duration", "Status"]);
+    assert.deepEqual(await texts(".step.release .tag"), ["Release", "Release", "Release"]);
+    assert.deepEqual([await text(".phase"), await text(".built"), await text(".then")], ["Phase 3 of 3: Import from a spreadsheet", "Everything built, ETA today 05:00 PM · 60% done", "Also waits for your go: Version 13"]);
+    if (process.env.CAPTURE_DIR) {
+      fs.mkdirSync(process.env.CAPTURE_DIR, { recursive: true });
+      const size = page.viewportSize();
+      await page.evaluate(() => document.activeElement.blur());
+      for (const theme of ["light", "dark"]) for (const width of [1440, 390]) {
+        await page.emulateMedia({ colorScheme: theme });
+        await page.setViewportSize({ width, height: 900 });
+        await page.locator(".status").screenshot({ path: path.join(process.env.CAPTURE_DIR, `release-${theme}-${width}.png`) });
+      }
+      await page.emulateMedia({ colorScheme: null });
+      await page.setViewportSize(size);
+    }
+    await status({ milestones: [{ name: "Search", state: "done" }, { name: "Version 12", state: "done", release: true }] });
+    assert.deepEqual([await text(".phase"), await texts(".steps td.eta")], ["Everything is in production", ["Released", "In production\nReviewed and tested"]]);
     await status({ see: [{ title: "The preview" }, { title: "Not a link", link: "javascript:alert(1)", eta: "tomorrow" }] });
     assert.deepEqual([await text("#see-title"), await texts(".see li"), await page.locator(".see a").count()], ["Next for you to see", ["The preview\nNo ETA yet", "Not a link\ntomorrow"], 0]);
     await status({ see: [], updated: "25 Oct, 14:10", milestones: null, done: null, now: null, next: null, board: Array.from({ length: 12 }, (_, i) => ({ title: "Work " + i, column: i < 2 ? "unknown" : "done" })) });
