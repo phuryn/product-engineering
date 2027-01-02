@@ -73,7 +73,7 @@ if mode != "missing":
     def event(kind):
         stamp = "2000-01-01T00:00:00Z" if mode == "old" else datetime.now(timezone.utc).isoformat()
         return json.dumps({"timestamp": stamp.replace("+00:00", "Z"), "type": "event_msg",
-                           "payload": {"type": kind, "last_agent_message": None if mode == "error" else "answer",
+                           "payload": {"type": kind, "last_agent_message": None if mode in ("error", "silent") else "answer",
                                        **({"error": "usage limit"} if mode == "error" else {})}}) + "\n"
     with path.open("w", encoding="utf-8") as log:
         line = event("task_complete")
@@ -99,8 +99,8 @@ if mode in ("inherited", "logging"):
                      cwd=Path(sys.executable).parent)
     print("normal exit")
     sys.exit(0)
-if mode in ("stuck", "partial", "header", "error"):
-    if mode == "error":
+if mode in ("stuck", "partial", "header", "error", "silent"):
+    if mode in ("error", "silent"):
         print("watcher ready", flush=True)
     if mode == "partial":
         print("actual output", end="", flush=True)
@@ -125,8 +125,8 @@ print("normal exit")
         self.assertEqual(proc.stderr, self.HEADER)
         self.assertEqual(self.note, "")
 
-    def test_stops_only_after_completion_and_prefers_stdout(self):
-        for mode, answer in (("stuck", "answer"), ("partial", "actual output"), ("header", "answer")):
+    def test_stops_only_after_completion_and_returns_the_recorded_answer(self):
+        for mode, answer in (("stuck", "answer"), ("partial", "answer"), ("header", "answer")):
             with self.subTest(mode=mode):
                 start = time.monotonic()
                 proc = self.run_fake(mode)
@@ -146,9 +146,11 @@ print("normal exit")
                 self.assertEqual(self.note, "")
 
     def test_a_turn_that_ended_in_an_error_fails_and_keeps_the_reason(self):
-        proc = self.run_fake("error")
-        self.assertEqual(proc.returncode, 1)
-        self.assertIn("usage limit", proc.stderr)
+        for mode, reason in (("error", "usage limit"), ("silent", "without an answer")):
+            with self.subTest(mode=mode):
+                proc = self.run_fake(mode)
+                self.assertEqual(proc.returncode, 1)
+                self.assertIn(reason, proc.stderr)
 
     def test_a_leftover_holding_the_pipes_does_not_hold_the_wrapper(self):
         for mode, limit in (("inherited", 7), ("logging", 13)):

@@ -443,8 +443,9 @@ def _run(cmd: list[str], work_dir: Path, prompt: str, grace: float = 60) -> subp
         stamp, message, error = complete
         answered = bool(message) and not error  # stdout may hold a leftover program's text
         result.returncode = 0 if answered else 1
-        if not strip_header(result.stdout).strip():
-            result.stdout += message  # after the header, which names the session
+        if message:  # keep the header, which names the session
+            body = strip_header(result.stdout)
+            result.stdout = result.stdout[:len(result.stdout) - len(body)] + message
         if not answered:
             result.stderr += f"\n[codex.py] The turn ended {'in an error' if error else 'without an answer'}: {error or 'no reason recorded'}\n"
         sys.stderr.write(f"[codex.py] The turn ended at {stamp.astimezone(timezone.utc):%H:%M:%S}Z, but codex "

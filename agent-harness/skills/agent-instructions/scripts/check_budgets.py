@@ -70,7 +70,7 @@ def main() -> int:
     for key, limit in budgets.items():
         matched = [p for p in sorted(root.glob(key)) if (tracked is None or p in tracked) and p.is_file()]
         if not matched:
-            hint = ", only one git doesn't track" if any(p.is_file() for p in root.glob(key)) else ""
+            hint = ", only files git doesn't track" if any(p.is_file() for p in root.glob(key)) else ""
             print(f"NONE  no {'tracked ' if hint else ''}file matches {key}{hint}")
             over += 1
         for path in matched:
