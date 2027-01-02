@@ -72,7 +72,8 @@ if mode != "missing":
     def event(kind):
         stamp = "2000-01-01T00:00:00Z" if mode == "old" else datetime.now(timezone.utc).isoformat()
         return json.dumps({"timestamp": stamp.replace("+00:00", "Z"), "type": "event_msg",
-                           "payload": {"type": kind, "last_agent_message": "answer"}}) + "\n"
+                           "payload": {"type": kind, "last_agent_message": None if mode == "error" else "answer",
+                                       **({"error": "usage limit"} if mode == "error" else {})}}) + "\n"
     with path.open("w", encoding="utf-8") as log:
         line = event("task_complete")
         if mode == "stuck":
@@ -89,7 +90,15 @@ if mode != "missing":
             log.flush()
             time.sleep(0.3)
             log.write(line[20:])
-if mode in ("stuck", "partial"):
+if mode == "inherited":
+    import subprocess
+    subprocess.Popen([sys.executable, "-c", "import time; time.sleep(9)"],
+                     cwd=Path(sys.executable).parent)
+    print("normal exit")
+    sys.exit(0)
+if mode in ("stuck", "partial", "header", "error"):
+    if mode == "header":
+        print("--------\nsession id: s-1\n--------", flush=True)
     if mode == "partial":
         print("actual output", end="", flush=True)
     time.sleep(3)
@@ -114,7 +123,7 @@ print("normal exit")
         self.assertEqual(self.note, "")
 
     def test_stops_only_after_completion_and_prefers_stdout(self):
-        for mode, answer in (("stuck", "answer"), ("partial", "actual output")):
+        for mode, answer in (("stuck", "answer"), ("partial", "actual output"), ("header", "answer")):
             with self.subTest(mode=mode):
                 start = time.monotonic()
                 proc = self.run_fake(mode)
@@ -132,6 +141,17 @@ print("normal exit")
                 self.assertEqual(proc.returncode, 0)
                 self.assertEqual(proc.stdout, "normal exit\n")
                 self.assertEqual(self.note, "")
+
+    def test_a_turn_that_ended_in_an_error_fails_and_keeps_the_reason(self):
+        proc = self.run_fake("error")
+        self.assertEqual(proc.returncode, 1)
+        self.assertIn("usage limit", proc.stderr)
+
+    def test_a_leftover_holding_the_pipes_does_not_hold_the_wrapper(self):
+        start = time.monotonic()
+        proc = self.run_fake("inherited")
+        self.assertLess(time.monotonic() - start, 7)
+        self.assertEqual((proc.returncode, proc.stdout), (0, "normal exit\n"))
 
     def test_nonzero_exit_keeps_the_error(self):
         proc = self.run_fake("fail")

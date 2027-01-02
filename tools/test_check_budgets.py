@@ -44,6 +44,13 @@ class BudgetTests(unittest.TestCase):
         self.assertIn("OVER", out)
         self.assertNotIn("local", out)
         self.assertNotIn("extra", out)
+        self.assertIn("git add", self.check(docs, {"CLAUDE.extra.md": 9}, 1))
+
+    def test_a_git_failure_is_reported_not_ignored(self):
+        self.git("init")
+        (self.root / "AGENTS.md").write_text("one")
+        (self.root / ".git/index").write_text("broken")
+        self.check(self.root, {"*.md": 1}, 1)
 
     def test_staged_checkout_in_an_ignored_directory(self):
         self.git("init")
@@ -60,7 +67,7 @@ class BudgetTests(unittest.TestCase):
         self.assertIn("AGENTS.md", self.check(self.root, {"*.md": 1}))
         self.assertIn("no file matches", self.check(self.root, {"*.md": 1, "other.md": 1}, 1))
         self.git("init")
-        self.assertIn("no file matches", self.check(self.root, {"*.md": 1}, 1))
+        self.assertIn("no tracked file matches", self.check(self.root, {"*.md": 1}, 1))
 
 
 if __name__ == "__main__":

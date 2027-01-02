@@ -85,7 +85,7 @@ The full process stays for a change that reaches past the page: a shared compone
 
 **Review before every deploying push and again before production promotion.** Apply this however small the change and however green the gate; only the wording exception in § Stage and phase close skips a deploying push's round, and only its public-page short path also skips a promotion's. Before every round, apply `independent-review` § Reviewer selection and isolation and § Running it for its wrapper, selection, fallbacks and failed-round evidence.
 
-**Use fresh Codex when no reviewer is named.** Prefer a qualifying product-named reviewer or recorded fallback. When Codex built the code and another family can run, name that one; otherwise use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when other families cannot. Record the reviewer, why it ran and anything left enabled.
+**Use fresh Codex when no reviewer is named.** Prefer a qualifying product-named reviewer or recorded fallback. When the reviewer would be of the family that built the code and another can run, name that one; otherwise use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when other families cannot. Record the reviewer, why it ran and anything left enabled.
 
 When reviewer CLIs cannot run, open `references/checklist.md` § Manual review before clearing the release or deploying push.
 

@@ -34,10 +34,13 @@ def tracked_files(root):
     env = os.environ.copy()
     for key in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_COMMON_DIR"):
         env.pop(key, None)
+    env["LC_ALL"] = "C"  # the message tested below, in English
     try:
         files = subprocess.run(["git", "ls-files", "-z"], cwd=root, env=env, capture_output=True)
         if files.returncode:
-            return None
+            if b"not a git repository" in files.stderr:
+                return None
+            sys.exit("git could not list the tracked files: " + os.fsdecode(files.stderr).strip())
         if not files.stdout and subprocess.run(["git", "check-ignore", "-q", "."], cwd=root, env=env,
                                                capture_output=True).returncode == 0:
             return None
@@ -67,7 +70,8 @@ def main() -> int:
     for key, limit in budgets.items():
         matched = [p for p in sorted(root.glob(key)) if (tracked is None or p in tracked) and p.is_file()]
         if not matched:
-            print(f"NONE  no file matches {key}")
+            hint = "; git add it first" if any(p.is_file() for p in root.glob(key)) else ""
+            print(f"NONE  no {'tracked ' if hint else ''}file matches {key}{hint}")
             over += 1
         for path in matched:
             if path not in seen:

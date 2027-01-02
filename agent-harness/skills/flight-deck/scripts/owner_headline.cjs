@@ -39,7 +39,7 @@ function report(status, page) {
     const said = !done ? show(m.eta, "ETA ") : done.text + (instant(done.live) ? stamp(instant(done.live)) : "") + (done.sub ? ", " + done.sub.toLowerCase() : "");
     lines.push(`  ${m.state === "done" ? "✓" : m.state === "now" ? "●" : "○"} ${m.release ? "[Release] " : ""}${name}  |  ${said}`);
     ignored(m, MILESTONE, where);
-    if (m.state === undefined) warnings.push(where + 'has no state; write "next"');
+    if (m.state === undefined) warnings.push(where + 'has no state; write "done", "now" or "next"');
     else if (!["done", "now", "next"].includes(m.state)) warnings.push(`${where}state "${m.state}" is not one the page knows (done, now, next)`);
     if (!done && !eta(m.eta)) warnings.push(where + "no ETA");
     if (!done && eta(m.eta)?.late) warnings.push(where + "its ETA has passed");

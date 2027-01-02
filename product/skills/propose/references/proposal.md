@@ -10,9 +10,9 @@
 - **Each key screen labels its realistic sample data** and displays its matching job number.
 - **Estimate work in agent-builder hours from measured turns on comparable work.** Label the unit and say when the estimate is an assumption. Take the measured turns from the product's estimates table where it has one (the `flight-deck` skill records it). A delegate's or a research note's hours are used as given only when they say how they came from the table; otherwise their unit is unknown, often a person's, so scale them by the table's ratio of actual hours to unscaled estimates, or call them an assumption. Show any wall-clock estimate separately, including review rounds, coordinator checks and owner waits. Apply the `app-lifecycle` skill to calibrate a SaaS plan after its first phase.
 
-## Page sections, in order
+## Page sections
 
-Use these sections inside the self-contained HTML file, with the table shapes below rendered as HTML tables. These are page contents, not a second proposal document.
+Use these sections, in this order or one that serves the reader better, inside the self-contained HTML file, with the table shapes below rendered as HTML tables. These are page contents, not a second proposal document.
 
 ```text
 # Proposal: <the idea, in a line>
