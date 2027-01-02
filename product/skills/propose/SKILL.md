@@ -11,7 +11,7 @@ description: "'I have an idea', 'is this worth building', 'what next': research 
 
 **Understand the owner first, research second, ask for decisions last.** A few opening questions keep the research from answering the wrong idea (§ 1). They never replace it: questions sharpen what the owner already thinks, and research brings in what the owner doesn't know yet.
 
-**Not for an agreed change, a bug or a small UI change.** Those go straight to a plan or a build, as does anything the owner has already decided and asks to have built.
+**Not for an agreed change, a bug or a small UI change.** Those go straight to a plan or a build, as does anything the owner has already decided and asks to have built. One thing comes before the build: a visible change that leaves a choice about layout, controls or what is shown gets one picture for the owner (the `ui-design` skill).
 
 **The owner decides; the agent owns the evidence.** The owner owns the thesis, the segment, what gets built and when. The agent owns the evidence and the proposal artifact, and says plainly where the evidence and the owner's idea disagree.
 

@@ -115,3 +115,7 @@ Each heading is a rule from `SKILL.md`, with the case that taught it.
 
 - `2026-12-27`, measured on one Windows 11 PC with six fast and four slow cores. On Balanced, at normal priority, six parallel loops took 17 to 57 seconds, with the slow cores full and the fast ones about 5% busy; on Best performance they took 4 to 7. On Balanced and below normal, twelve test files took 83 seconds against 27 at normal. On Best performance the priority made little difference.
 - `2026-12-27`, read in Microsoft's `TaskSettings.Priority` page: a task's default priority is 7, below normal; 4 to 6 are normal.
+
+## Changing `HOME`, `USERPROFILE` and `APPDATA` doesn't isolate every CLI.
+
+- `2026-12-28`, Windows 11: with all three pointed at a test folder, Railway's CLI 5.91.2 still wrote its sign-in to the real home and replaced the one there. Netlify's CLI obeyed.

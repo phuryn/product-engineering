@@ -60,7 +60,7 @@ $product:start-here we have a bug in sign-in      Codex, plugin installed
 | Work | Route |
 |---|---|
 | A product's screens or their copy, or a mock of one | apply `ui-design` |
-| New or rewritten landing, pricing, onboarding or teaching screens or copy, a plan or mock included; on an onboarding or teaching step, one instruction too | apply `newcomer-check` before the owner sees it |
+| New or rewritten public pages (landing, pricing, user guides, comparisons), onboarding or teaching screens or copy, a plan or mock included; in a guide, onboarding or teaching step, one instruction too | apply `newcomer-check` before the owner sees it |
 | A deploy-triggering push or release | apply `release-gate` |
 | A review loop | apply `independent-review` |
 | Delegating | apply `delegation` |

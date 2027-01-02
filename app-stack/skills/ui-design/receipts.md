@@ -381,3 +381,11 @@ Each heading is a rule from `SKILL.md` or a reference, with the case that taught
 ## A custom page or section inside a vendor component takes the vendor's layout.
 
 - `2026-11-18`, a live Q&A product had three custom pages in one vendor modal. Two older pages appeared in captures across several releases. The checks missed them until the owner compared them with a built-in page. The built-in title aligned with the close button. Navigation collapsed at 768 px and sections stacked at 992 px. A divider using about 3.5% text color was nearly invisible in dark mode.
+
+## Show the owner a picture first when a visible change leaves a choice.
+
+- `2027-01-01`, a remote-control app for coding agents: the owner agreed in words to two equal cards on the dashboard with a command visible without expanding, and the builder's brief went out at once. The owner: "No design for the new dashboard? Was it obvious". Drawn on the real page in a few minutes, the change moved: the copy control became an icon inside the command's box. The owner's limit, `2027-01-02`: "Changing a label ... Some changes are obvious", and no options for everything.
+
+## When the kit gains or changes a pattern, check every component of that kind against it.
+
+- `2027-01-02`, the same app: its phone menus had been defined, and some context menus still wore the old desktop style on a phone. The owner: "once we defined mobile menus, we should check if other menus follow the design system on mobile". The checks had covered the screens that changed, where a closed menu doesn't show.

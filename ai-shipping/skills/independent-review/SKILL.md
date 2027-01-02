@@ -9,6 +9,8 @@ description: "Before 'ship it', a deploy or release, for 'an independent review'
 
 **A change confined to wording, labels or links may skip the round, with the owner's agreement.** Propose it only when logic, data, permissions and contracts stay the same. Copy that makes a factual claim keeps its round: what the product does, a threshold, a citation, how a method works, legal text. Run the tests that pin the copy and lint or typecheck it. Read the rendered text in both themes, where a JSX line break can leave two words joined.
 
+**A public page without app logic skips the round too, once the owner has agreed to that path.** Its author checks every changed fact against the code or the plan settings, and looks at the page. Apply `release-gate` § Stage and phase close for what the path takes and where it ends. Where this skill names the wording exception, this path counts too.
+
 **After a compaction, load this skill again before you go on.** Claude Code puts back only a long skill's first part, and the end of Triage and the stopping rule are past it.
 
 ## Reviewer selection and isolation

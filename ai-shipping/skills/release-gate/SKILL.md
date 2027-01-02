@@ -36,6 +36,16 @@ When setting up the release records or matching their names and scripts to your 
 
 **A change confined to wording, labels or links may skip the round, with the owner's agreement.** Propose it for a phase or deploying push only when logic, data, permissions and contracts stay the same. Copy that makes a factual claim keeps its round: what the product does, a threshold, a citation, how a method works, legal text. Apply `independent-review` for the author's checks of the copy pins, lint or typecheck, and rendered text in both themes. The full applicable gate and production promotion review still run.
 
+**A public page without app logic takes a short path, whatever the size of the change.** Landing, pricing, user guide and comparison pages are examples. What a change touches decides its risk, not how many lines it has. Agree on this path with the owner once, and record it. The page's copy, images and layout then skip the review round and the whole-app suite. Wherever this skill names the wording exception, this path counts too. It takes:
+
+- The build or typecheck, and the tests that read the changed files.
+- **A fact check, which is not a review.** It asks whether the page is true; a review looks for bugs in code. Check each changed fact against the code or the plan settings, and a competitor's fact against its own page.
+- A look at phone and desktop widths, in both themes, to confirm nothing broke. A new or changed layout also gets its design checks (`ui-design`).
+- The `newcomer-check` skill for a new or rewritten page. A fixed sentence or a replaced image needs none; a rewritten instruction in a guide does.
+- The deploy check (§ Verify), and the owner's go where production needs one.
+
+The full process stays for a change that reaches past the page: a shared component, the kit's CSS, sign-in, checkout or plan settings; a price or limit that changes, not only its wording; or a changed promise in legal text. A push that carries anything else owes what that needs.
+
 **Finish phase checks in order before the closing preview.** A test site update under § The owner's preview may precede review. It cannot close the phase. Review each phase separately, never several together.
 
 1. The coordinator runs the full applicable gate on the finished phase.
@@ -93,7 +103,7 @@ For a product with migrations, open `references/migrations.md` before a test sit
 
 **Agree once on early previews when setting up the test site.** Get a yes before the first public address and before each tunnel. When a phase's screens run and its tests pass, update the agreed test site and tell the owner without asking again. Never show a failing version or change the site while they test. Keep review and the next work moving in parallel. An early fix can save a review round.
 
-**Check new or rewritten landing, pricing, onboarding and teaching copy before previews.** Apply the `newcomer-check` skill before any such stage preview, even when the owner defers reviews and tests. Find what tests and screenshots can catch yourself. An owner can still spot unclear destinations, look-alike choices and gaps in framing, and judge matters of taste. Apply `references/preview.md` for every early look, including requests. In one line, name the version, changes since their last look, what to try and which phase review is unfinished.
+**Check new or rewritten landing, pricing, onboarding and teaching copy before previews.** Any other public page counts, a user guide or a comparison page included. Apply the `newcomer-check` skill before any such stage preview, even when the owner defers reviews and tests. Find what tests and screenshots can catch yourself. An owner can still spot unclear destinations, look-alike choices and gaps in framing, and judge matters of taste. Apply `references/preview.md` for every early look, including requests. In one line, name the version, changes since their last look, what to try and which phase review is unfinished.
 
 **Send the owner a preview after phase checks and any closing deploy.** Name the reviewed state it shows, or the state cleared under the wording exception. Give a link and a short list of what to try, including the look review. Ten minutes using the product catches what reading code misses.
 

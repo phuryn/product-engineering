@@ -24,7 +24,7 @@ A rule another product already paid for costs the full price again when this one
 ## The procedure
 
 1. **Answer the owner's questions first, in their words.** Quote each one. Give a verdict in one sentence, the evidence, and the change as `file:line` before → after. Everything else in the review comes after those answers.
-2. **Capture every main screen.** That means light and dark, at 1440 and at 390 wide, in the healthy state and in a problem state, plus close-ups of the components in question.
+2. **Capture every main screen, and what opens on it.** That means menus, dialogs and popovers too, light and dark, at 1440 and at 390 wide, in the healthy state and in a problem state, plus close-ups of the components in question.
    - Data-dependent states come from the product's real components on a temporary local route with fake data.
    - **Never write to shared test accounts or the owner's workspaces** to stage a screenshot. Staged data can break a concurrent test run.
 3. **Measure, don't describe.**

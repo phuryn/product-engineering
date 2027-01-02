@@ -31,6 +31,17 @@ description: "Mandatory for any product's screens, a builder's too, any mock, pr
 - **Default to the familiar tool's structure when replacing one the owner knows.** Generalize that structure and justify every departure in the kit README.
 - **The example data fills every screen.** Fill every tab too. Show empty states on purpose beside it, so a click-through never meets an empty screen.
 
+## Before a visible change is built
+
+**Show the owner a picture first when a visible change leaves a choice.** The choice is about layout, controls or what is shown. Agreeing to an idea in words doesn't settle it, and a picture costs minutes where a wrong build costs hours. Draw the changed screen on the real page with the product's kit before building it or sending the builder's brief. One picture is enough; add options only where there is a real choice between them. Work that isn't visual continues meanwhile.
+
+- **An obvious change needs no picture.** Examples are a renamed label, a fix that restores the agreed look, and a screen the owner already approved in a proposal.
+- **Check the picture against the kit before the owner sees it.** Where they differ, change the picture or show the kit change with it. An approved kit change lands in the same change as the screen.
+
+**When the kit gains or changes a pattern, check every component of that kind against it.** Once the kit defines how a menu looks on a phone, open every other menu at phone width, in each theme, in the same phase. Move each one that differs, or list it for the owner. A component that opens on a press keeps its old style unnoticed, because no screenshot of the page shows it.
+
+**A redesign updates the kit first, then reviews the whole app against it.** That is a new look, or a shared primitive replaced. Search the code for every use of the old style and look at every surface, including what opens on an action: context menus, dialogs, popovers, tooltips, toasts, empty and error states. Move each, or list it for the owner. Then delete the old style, with a test that refuses it where one can be written.
+
 ## Complete phase visual checks
 
 **The coordinator checks running screens briefly at the end of each stage.** Look at phone and desktop widths and both themes when two exist. The builder never substitutes for this exploratory look.
@@ -39,7 +50,7 @@ description: "Mandatory for any product's screens, a builder's too, any mock, pr
 
 **Run the screenshot critique and scored audit for new or materially changed journeys and kit changes.** Run the rendered pass as part of those checks. Repeat the full visual checks before releasing those changes and whenever the owner asks. Fix P0 and P1 findings. Open `references/review.md` when the full checks are due.
 
-**Give new landing, pricing, onboarding or teaching screens to a newcomer before the owner sees them.** A rewritten instruction on an existing onboarding or teaching screen counts as new. A plan or a mock counts too, since wrong copy costs least to fix there; so does a stage preview with reviews and tests deferred. Run it for new or materially changed journeys too, as their own phase-close step after the visual checks. A tool only its owner uses needs no newcomer. Apply the `newcomer-check` skill (the `product` pack). Without it, give a fresh session only the ordered screenshots, every credential in them masked or revoked first, with a persona and the job they came to do, and ask what each screen is for and what they would press. Fix findings above Low before the owner looks or the review series starts.
+**Give new landing, pricing, onboarding or teaching screens to a newcomer before the owner sees them.** Any other public page counts, a user guide or a comparison page included. A rewritten instruction on an existing guide, onboarding or teaching screen counts as new. A plan or a mock counts too, since wrong copy costs least to fix there; so does a stage preview with reviews and tests deferred. Run it for new or materially changed journeys too, as their own phase-close step after the visual checks. A tool only its owner uses needs no newcomer. Apply the `newcomer-check` skill (the `product` pack). Without it, give a fresh session only the ordered screenshots, every credential in them masked or revoked first, with a persona and the job they came to do, and ask what each screen is for and what they would press. Fix findings above Low before the owner looks or the review series starts.
 
 **Show running screens once their tests pass.** Apply `release-gate` § The owner's preview for the agreed test site update. Keep building while the owner decides whether to look.
 
@@ -65,7 +76,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-Screens answer mapped jobs, use token values, pass their rendered checks and have the owner's approval at phone and desktop widths. New or materially changed journeys have no open newcomer findings above Low, and their visual checks and kit changes' checks have no open P0 or P1.
+Visible changes that left a choice were approved as a picture first. Screens answer mapped jobs, use token values, pass their rendered checks and have the owner's approval at phone and desktop widths. New or materially changed journeys have no open newcomer findings above Low, and their visual checks and kit changes' checks have no open P0 or P1.
 
 ## When something is learned
 

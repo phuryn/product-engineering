@@ -360,6 +360,7 @@ Each rule heading quotes `SKILL.md` or a reference, followed by the case that ta
 ## Compare effort levels on your own work before paying for the highest.
 
 - `2026-12-28`, the author's private benchmark of ten real builds: GPT-6.3 Astra scored 79.2, 81.4 and 79.7 at `medium`, `high` and `xhigh`, for $3.76, $6.38 and $9.11 a build at list price. `high` beat `medium` on nine of ten tasks. Claude Opus 5.6 scored 79.0, 83.0 and 79.8. GPT-6.2 Sol was best at `xhigh`, which cost about the same as its `high`.
+- `2026-12-30`, the same benchmark with every build scored by three models instead of one, and the average taken: Astra 77.7, 80.2 and 78.6; Opus 75.9, 80.6 and 81.0, for $4.85, $6.16 and $8.66. So Opus no longer scored best at `high`, and the gap to `xhigh` is too small to call.
 
 ## Before raising a cheaper model's effort, price the stronger model at low.
 

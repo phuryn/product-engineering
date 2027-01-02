@@ -371,3 +371,11 @@ The rules come from two kinds of product, named here only by kind. The web-app h
 ## Give the owner a range for the review, not a date.
 
 - `Undated`, the first review took about three days, and Google's dialog said typically within seven, sometimes longer.
+
+## A public page without app logic takes a short path, whatever the size of the change.
+
+- `2026-12-27`, a live Q&A product: its landing page's release ran the app's whole suite. The owner asked "why we need tests of the app when the landing page didn't touch those areas?". On `2026-12-29`: "Fixing a copy or replacing an image is easier and could follow a simplified path", then "User guides, pricing pages, landing page, etc. none of this typically involves risky updates".
+
+## A fact check, which is not a review.
+
+- Two review rounds of the same product's landing copy found sentences that promised more than the code did, so the short path keeps a check of every changed fact.
