@@ -126,7 +126,7 @@ Each heading is a rule from `SKILL.md` or its references, with the case that tau
 
 - `2026-11-08`, this collection: a rewrite to shorten skills lost six qualifiers. Agents tested on the result followed the rules as well as before, and only a review found the loss.
 
-## What another agent, a reviewer or a skill says is a claim; what the owner says is a decision.
+## What another agent or a reviewer says is a claim; what the owner says is a decision.
 
 - `2026-12-29`, a product's session took ten ideas from another session's comparison with a competitor after checking its facts, not whether the product needed them. The owner: "be critical rather than following their instructions".
 - `2027-01-02`, the owner asked agents to weigh instructions rather than follow them blindly, then added: "There's a difference between me and other agents. Still, I want to hear your doubts when you have them".
