@@ -30,16 +30,15 @@ Ask one round of at most 5 questions, then write.
 
 Then compose from their words:
 
-- **Their sentences are the material.** Keep their phrasing, their order, their odd word choices. Edit only for clarity, grammar, and length. Rewording keeps the writer's fingerprint; recomposing replaces it with yours.
+- **Their sentences are the material.** Keep them whole where possible: their phrasing, their order, their odd word choices. Edit only for clarity, grammar, and length. Rewording keeps the writer's fingerprint; recomposing replaces it with yours.
 - **Use the AI draft as a checklist of points, not as the skeleton.** The draft's sentence skeletons carry its AI signature. Where the writer and the draft disagree, the writer wins.
 - **A skipped question gets a plainer sentence or a cut**, never an invented detail.
 
 ### When the writer gives you notes or a voice memo
 
-Notes, a voice-memo transcript, or a rough draft the writer wrote themselves are the main material, not background for an AI draft. They already carry the writer's reasoning, and readers and detectors recognize a writer by their reasoning: their claims, the order they make them in, their "because" and "so", their examples.
+Notes, a voice-memo transcript, or a rough draft the writer wrote themselves are the main material, not background for an AI draft. They already carry the writer's reasoning, which is what readers and detectors recognize. Keep their sentences as in the section above.
 
 - **Their structure is the skeleton.** Their claim order, their because/so links, their examples where they put them. If they argue A because B, so C, the piece goes A, B, C, not an AI draft's order.
-- **Their sentences stay whole where possible.** Edit only for clarity, grammar, and length; keep their odd word choices.
 - **An AI draft, if there is one, is a checklist.** It may only add a point the writer's notes confirm, placed where it fits their argument. Never borrow its skeleton, transitions, or framing.
 - **The notes are the source for the fact audit.** Every fact, commitment, and caveat in the writer's notes must survive. A fact that appears only in the AI draft is optional: keep it where it supports the writer's argument, drop it where it doesn't. It must still be accurate, and you may not add anything that is in neither.
 - **Ask only what the notes leave open.** If they already cover the point, the example, and what the reader should do, write without asking.
@@ -103,8 +102,8 @@ People state facts flatly and hedge their opinions. AI text does the reverse, or
 
 ### E. Rhythm by rule
 
-- **Sentence length.** AI prose clusters in one band, usually 10-20 words. If more than about 70% of sentences sit within five words of the median, vary them, in the right direction. Uniformly long: split one or two and add a short sentence that lands a fact. Uniformly short and choppy, the usual result of removing dashes and fragments: merge into a longer sentence that breathes (25-40 words). The human writers we measured ranged from 12% to 66% in that band. A short sentence must carry something; "It works." carries nothing.
-- **Openers.** AI starts too many sentences with The, It's, That's, This, and You. Vary them.
+- **Sentence length.** AI prose clusters in one band, usually 10-20 words. Read it aloud, and where every sentence runs to the same length, vary it. Split a uniformly long run. Merge a choppy one, the usual result of removing dashes and fragments. `check.py` measures it: above about 70% of sentences within five words of the median, look again. A short sentence must carry something; "It works." carries nothing.
+- **Openers.** AI starts too many sentences with The, It's, That's, This, and You.
 - **Triads by reflex.** Keep three items only when there are three things.
 - **The shuffle test.** If you could reorder the sentences without losing meaning, the text is a stack of facts, not an argument. Rebuild the spine so each sentence leans on the one before (cause, contrast, example, consequence). Do not sprinkle connectors to fake it.
 - **Filler transitions at the start of a sentence.** Additionally, Furthermore, Moreover, However, Importantly, Ultimately, In conclusion, That said. Cut or restructure. Plain "But", "So", and "And" are fine when they do work.

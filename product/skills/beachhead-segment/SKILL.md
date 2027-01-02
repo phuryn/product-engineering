@@ -161,11 +161,7 @@ Based on Geoffrey Moore's beachhead market strategy in "Crossing the Chasm." The
 ## Tips
 
 - **Start absurdly specific.** A niche beachhead is better than a vague mass market.
-- **Choose the segment most likely to evangelize your solution.**
 - **Validate all four criteria with at least 10 customer interviews.**
-- **Select the segment with the fastest path to revenue and references.**
-- **Ensure the beachhead can reference to adjacent market segments.**
-- **Focus all resources on dominating the beachhead.** Do not dilute efforts.
 - **Use customer references and evidence of traction to judge when to expand.**
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.

@@ -15,7 +15,7 @@ description: "Before 'ship it', a deploy or release, for 'an independent review'
 
 ## Reviewer selection and isolation
 
-**The tool is optional; the review is not.** By default, the wrapper chooses the first installed of Codex, headless Claude Code and Grok. Run `python <skill dir>/scripts/review.py --check` to see which.
+**The tool is optional; the review is not.** By default, the wrapper chooses the first installed of Codex, headless Claude Code and Grok. It doesn't know who built the code, so name another family with `--reviewer` when one can run. Run `python <skill dir>/scripts/review.py --check` to see which.
 
 **A fresh session of the builder's own model is independent: it never saw the build.** It shares more blind spots than another family would. Accept that cost: a round that runs beats one skipped.
 

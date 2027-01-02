@@ -35,15 +35,15 @@ The quoted delimiter (`'EOF'`) is what stops the shell from expanding anything i
 
 ## A fix that carries an exclusion says why the excluded case does not need it
 
-When a fix carves out a case, the comment must say why that case does not need the fix. A comment that describes the bug being fixed leaves the carve-out invisible to everyone who reads it afterwards — including the next pass over the same bug. **That sentence is the thing a later reader can check and find false.**
+**A fix that carries an exclusion says, in its comment, why the excluded case does not need it.** A comment that describes the bug being fixed leaves the carve-out invisible to everyone who reads it afterwards — including the next pass over the same bug. **That sentence is the thing a later reader can check and find false.**
 
 ## A comment stating an invariant protects only the file it is in
 
-A comment that states an invariant about a value — *never parse, reflect or store X* — protects only the file it is written in. List every route that can receive that value and check each one, because the comment cannot. A vendor may send a credential to more of your URLs than the one you registered as its callback. When one validates the parameter for its own meaning, **a rejection there is a dead end, not a validation success**: strip the parameter and carry on (a redirect also takes the credential out of the address bar, history and referrer). Keep not-found for a well-formed value that names nothing. For example, if the home page mistakes a meeting vendor's OAuth code for its own, every fresh install can end in not-found.
+**A comment stating an invariant about a value protects only its file.** Take *never parse, reflect or store X*. List every route that can receive that value and check each one, because the comment cannot. A vendor may send a credential to more of your URLs than the one you registered as its callback. When one validates the parameter for its own meaning, **a rejection there is a dead end, not a validation success**: strip the parameter and carry on (a redirect also takes the credential out of the address bar, history and referrer). Keep not-found for a well-formed value that names nothing. For example, if the home page mistakes a meeting vendor's OAuth code for its own, every fresh install can end in not-found.
 
 ## When a flag's meaning widens, rename it to what it does
 
-A prop named for one reason (`busy`) becomes a sentence the next reader has to decode at the second call site. Name the behavior (`undismissable`) and keep each call site's reason in a comment. For example, a dialog may also refuse dismissal while showing a one-time secret that dies when the dialog closes.
+**When a flag's meaning widens, rename it to what it does.** A prop named for one reason (`busy`) becomes a sentence the next reader has to decode at the second call site. Name the behavior (`undismissable`) and keep each call site's reason in a comment. For example, a dialog may also refuse dismissal while showing a one-time secret that dies when the dialog closes.
 
 ## When the instruction file is silent, the skills' defaults apply; past them, decide and say so
 

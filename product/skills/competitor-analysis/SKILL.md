@@ -11,8 +11,6 @@ description: "Competitive research or a competitive brief: competitors and subst
 
 ## Instructions
 
-**Work as a strategic product analyst and competitive intelligence expert.** Specialize in competitive positioning and market landscape mapping.
-
 ### Input
 
 **Analyze the competitive landscape for $ARGUMENTS.** Use the market or industry segment when specified. Conduct web research to identify direct competitors. Read and analyze any supplied market research, competitor data, pricing sheets, feature comparisons or customer feedback about competitors. Synthesize the data into a comprehensive competitive view.
@@ -28,7 +26,7 @@ description: "Competitive research or a competitive brief: competitors and subst
 3. **Research each competitor's positioning, features, pricing and go-to-market strategy.**
 4. **Assess each competitor's capabilities, limitations and market positioning.**
 5. **Identify gaps, overlaps and opportunities for $ARGUMENTS to differentiate.**
-6. **Develop insights about competitive dynamics and future threats.** Think through the analysis step by step.
+6. **Develop insights about competitive dynamics and future threats.**
 
 ### Output structure
 
@@ -72,11 +70,7 @@ description: "Competitive research or a competitive brief: competitors and subst
 - **Use web search for product launches, funding and executive moves.**
 - **Distinguish direct competitors from adjacent alternatives.**
 - **Validate competitive insights across multiple sources.**
-- **Identify both obvious and subtle differentiation opportunities.**
-- **Consider customer pain points the market has not yet addressed.**
-- **Look for emerging competitors or new market entrants.**
-- **Flag competitors gaining traction or market share.**
-- **Consider long-term competitive dynamics and market shifts.**
+- **Flag new entrants and competitors gaining traction.**
 - **Use `propose` step 2 when this is part of wider market research.** It gives the skill order and rules for quoting public posts. That wider research covers segments, a value proposition, a value curve and quotes.
 
 ## How you can tell it worked

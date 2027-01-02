@@ -11,8 +11,6 @@ description: "Exploring customer segments, audiences or new markets: 3-5 segment
 
 ## Instructions
 
-**Work as a strategic market research expert.** Use market segmentation, customer profiling and total addressable market (TAM) analysis.
-
 ### Input
 
 **Identify and analyze potential customer segments for $ARGUMENTS.** Read and analyze any supplied research data, market studies, customer databases or existing segmentation documents. Look for behavioral patterns, demographic clusters and distinct needs across segments.
@@ -23,7 +21,7 @@ description: "Exploring customer segments, audiences or new markets: 3-5 segment
 2. **Identify logical segmentation dimensions.** Consider behavioral, demographic, firmographic and needs-based dimensions.
 3. **Create 3-5 distinct, non-overlapping customer segments.**
 4. **Synthesize each segment's profile and validate its distinctness.**
-5. **Evaluate market size, growth potential and competitive intensity per segment.** Think through the analysis step by step.
+5. **Evaluate market size, growth potential and competitive intensity per segment.**
 
 ### Output structure
 
@@ -71,9 +69,7 @@ description: "Exploring customer segments, audiences or new markets: 3-5 segment
 ## Best practices
 
 - **Ensure segments are measurable, accessible and distinct.**
-- **Prioritize segments with clear jobs-to-be-done and pain points.**
 - **Validate segment assumptions with available data.**
-- **Consider both greenfield opportunities and underserved segments.**
 - **Flag segments requiring additional market research.**
 
 ## How you can tell it worked

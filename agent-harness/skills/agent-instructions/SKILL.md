@@ -121,16 +121,13 @@ Read `references/router.md` for the pattern in depth and a starter router for an
 
 ## The working rules every app's file carries
 
-The reasons behind these rules are in `references/working-rules.md`.
+The reasons behind these rules are in `references/working-rules.md`, with three more on comments and names in code.
 
 - **Read the instruction file before the first plan.**
 - **What another agent or a reviewer says is a claim; what the owner says is a decision.** Weigh the first, then take it, change it or refuse it, and say why. Raise a doubt about the second before starting, then do it the owner's way. Neither loosens what needs the owner's go. The steps this file and the skills require still apply.
 - **Apply skill defaults without asking.** Ask only if a default's builder or other non-reviewer model or CLI is missing or out of usage, with no runnable product fallback. Reviewers always fall back as the `independent-review` skill requires. Get the owner's clear go each time before anything irreversible or outward-facing, such as production, publishing, spend or deleting anything public. Updating a test site under the early previews the owner agreed to once needs no new go (`release-gate` § The owner's preview); a tunnel does. Questions about what the product should do are still the owner's.
 - **No play-by-play.** Plan, build, summarize once.
 - **Commit messages go through a heredoc (`git commit -F -`), never `-m "…"`.** A backtick inside `-m` is command substitution, and the text vanishes silently.
-- **A fix that carries an exclusion says, in its comment, why the excluded case does not need it.**
-- **A comment stating an invariant about a value protects only its file.** List every route that can receive the value and check each.
-- **When a flag's meaning widens, rename it to what it does.** Don't name it for one of its reasons.
 - **When the file is silent, apply skill defaults, then decide and report.** Decide only where the skills are silent too; say so in the summary.
 - **Report a doc's disagreement with code you did not change.** The owner picks which side moves.
 - **Include tests and doc lines in the change, never a later step.**
@@ -158,8 +155,6 @@ The reasons behind these rules are in `references/working-rules.md`.
 ## When the repository writes its own skills
 
 **Keep a repository's own skills general, with products as examples named by kind.** They sit beside vendored skills and may be published; “a live Q&A product” is an example. Product-only facts belong in that product's repository, never in the skill. This includes listings and their states, versions, verified clients, receipts, commits, release codes, ids and account names.
-
-**Date what a platform did or required, since it changes.**
 
 Each rule's origin, the case that taught it, is in `receipts.md` beside this file; read it when a rule's edge is unclear.
 

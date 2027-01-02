@@ -87,7 +87,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 ### 6. Build what the owner reviews, interface first
 
-**Build one self-contained HTML page with research, decisions and key screens.** The page opens from its file without a server or build, with its sections in this order:
+**Build one self-contained HTML page with research, decisions and key screens.** The page opens from its file without a server or build, with these sections, in an order that lets the owner follow the evidence to the decision. This one works:
 
 1. Research, marking every claim by kind and source (§ 3).
 2. Alternatives.
@@ -101,15 +101,8 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 - **Map jobs before drawing one high-fidelity screen per key job.** Number each job in the user's words, naming its screen, the question that screen answers and its primary action. Each screen shows its job's number and realistic sample data labeled as such. When replacing a familiar tool, start from its structure and justify departures. Where an agent waits for a click, the screen carrying that button is a key screen.
 - **Apply the `ui-design` skill.** Read the method first, with `app-stack` installed, or use the jobs map, `frontend-design` direction, token values and a checked screenshot without it. Embed and compose an existing kit's CSS inside the HTML. Polish the whole page for a new product or a larger initiative, since it gets shared with readers and stakeholders; a small proposal, such as a choice between two navigation designs, gets this on its screens, and the page around them only has to be readable. For new products, choose one subject-grounded direction and keep values in tokens. Where the method is present, check screenshots against it before the owner sees them.
-- **Show each key journey as a clickable prototype that the screen's own controls advance.** Separate pictures show fragments. Clicking through one screen at a time shows the owner what will happen. Make interactive HTML for two or three key journeys, focusing on the ones a change alters. The control the user would press takes the owner to the next screen. Leave out screen pickers such as menus, tab strips or dropdowns, and canvases of side-by-side static screens. Put the prototype in the proposal page, or link its own HTML page beside the proposal when large. Keep prototyping inside that HTML. The first working version takes hours and tests the full flow. The owner can choose a screens-only build inside the app, for example for a long journey through existing screens.
-- **Charts follow `dataviz`'s rules in any agent.** In Claude Code, apply the built-in `dataviz` skill. In any other agent, follow its rules:
-  - The form first: sometimes a number, not a chart.
-  - One axis, and a legend for two or more series.
-  - Color follows the entity; status colors only for status.
-  - Text in text colors, never a series color.
-  - Look at the render.
-
-  Draw the value curve, segment scores and impact-and-effort grid. The grid weighs § 5's first-version parts and next builds by what people will see against cost. Mark "do first".
+- **Show each key journey as a clickable prototype that the screen's own controls advance.** Separate pictures show fragments; clicking through shows the owner what will happen. Cover two or three key journeys, the ones a change alters first. The control the user would press leads to the next screen, never a screen picker the product doesn't have or a canvas of static screens. Put the prototype in the proposal page, or link its own HTML page beside the proposal when large. The first working version tests the full flow. The owner can choose a screens-only build inside the app, for example for a long journey through existing screens.
+- **Charts follow `dataviz`'s rules in any agent.** In Claude Code, apply the built-in `dataviz` skill. Elsewhere: the form first (sometimes a number, not a chart), one axis, a legend for two or more series, color that follows the entity, status colors only for status, text in text colors, and a look at the render. Draw the value curve, segment scores and impact-and-effort grid. The grid weighs § 5's first-version parts and next builds by what people will see against cost. Mark "do first".
 - **Fresh eyes before the owner: a fresh session reads the page first.** It gets only the page's screenshots (a tall page cut into ordered parts) and a reader's role, never the brief or the code. Ask what the page is, what the reader would decide from it and what is unclear, then fix what they cannot explain. This checks the page itself: no app crawl or sign-in. For landing, pricing, onboarding or teaching screens in it, apply the `newcomer-check` skill to those screens as well, captured without the page around them.
 - **Name key screens and what to inspect before any plan.** Give the owner that preview.
 - **Define the customer experiment and what would change the recommendation.** Include hypothesis ID, participants, task, observed behavior and the decisive result. Building the first version and putting it before paying users is often the experiment.
@@ -122,7 +115,7 @@ Finish by marking every claim by kind (step 3); standalone research ends there.
 
 **Write each pick into HTML and the decision log immediately.** Do this in the same turn whichever way it arrives, then republish. Host-only page storage loses choices to the next session and other agents.
 
-**Ask these questions only here and keep decisions with the owner.** If work has an owner's page, apply `flight-deck` and link from that page to the questions. (The author's preference, as an example to replace with your own: "a person talking to Claude".) The owner may share the page like any other; the decisions remain theirs.
+**Ask these questions only here and keep decisions with the owner.** If work has an owner's page, apply `flight-deck` and link from that page to the questions. The owner may share the page like any other; the decisions remain theirs.
 
 ### 8. Write the record
 
