@@ -55,18 +55,69 @@ class ResumeSandboxTests(unittest.TestCase):
             patch.start()
             self.addCleanup(patch.stop)
         self.calls = []
+        self.probes = []
+        self.probe_result = subprocess.CompletedProcess([], 0, "ok\n", "")
 
     def run_wrapper(self, *args, prompt="go"):
         def record(cmd, *, cwd, **kwargs):
+            if cmd[1] == "sandbox":
+                self.assertEqual(cmd[1:], ["sandbox", "--", "/bin/echo", "ok"])
+                self.assertEqual(kwargs["timeout"], 30)
+                self.probes.append(cmd)
+                if isinstance(self.probe_result, Exception):
+                    raise self.probe_result
+                return self.probe_result
             self.calls.append(cmd)
             self.stdin = kwargs["input"]
             return fake_codex(cmd, cwd)
         err = io.StringIO()
+        self.errors = err
         with mock.patch.object(codex.subprocess, "run", side_effect=record), \
                 mock.patch.object(sys, "argv", ["codex.py", "--cwd", str(ROOT), *args, prompt]), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
             codex.main()
         return self.calls[-1], err.getvalue()
+
+    @mock.patch.object(codex.platform, "system", return_value="Linux")
+    def test_check_uses_the_effective_sandbox(self, _system):
+        for mode, count in (("read-only", 1), ("workspace-write", 1), ("danger-full-access", 0)):
+            with self.subTest(mode=mode):
+                self.probes.clear()
+                self.run_wrapper("--new", "--deck", "none", "--sandbox", mode)
+                self.run_wrapper()
+                self.run_wrapper("--session", "s-1")
+                self.assertEqual(len(self.probes), 3 * count)
+        self.run_wrapper("--sandbox", "read-only")
+        self.assertEqual(len(self.probes), 1)
+        self.run_wrapper("--session", "s-other")  # no recorded sandbox, so check the config default
+        self.assertEqual(len(self.probes), 2)
+
+    @mock.patch.object(codex.platform, "system", return_value="Linux")
+    def test_failed_check_never_opens_a_session_or_replaces_the_marker(self, _system):
+        codex.mark_active(ROOT, None, "previous", "workspace-write")
+        original = self.marker.read_bytes()
+        for args, result, detail in (
+            (("--new",), subprocess.CompletedProcess([], 1, "ok", "denied"), "denied"),
+            ((), subprocess.CompletedProcess([], 0, "wrong", "ok"), "stdout"),
+            (("--session", "previous"), subprocess.TimeoutExpired("sandbox", 30), "30"),
+            (("--new", "--sandbox", "workspace-write", "--deck", "none"), OSError("no binary"), "no binary"),
+        ):
+            with self.subTest(args=args):
+                self.probe_result = result
+                with self.assertRaises(SystemExit) as stopped:
+                    self.run_wrapper(*args)
+                self.assertEqual(stopped.exception.code, 1)
+                for phrase in (detail, "bwrap-userns-restrict", "AppArmor", "container", "danger-full-access"):
+                    self.assertIn(phrase, self.errors.getvalue())
+                self.assertEqual(self.calls, [])
+                self.assertEqual(self.marker.read_bytes(), original)
+
+    def test_no_check_outside_linux(self):
+        for system in ("Windows", "Darwin"):
+            with mock.patch.object(codex.platform, "system", return_value=system):
+                self.run_wrapper("--new")
+                self.run_wrapper()
+        self.assertEqual(self.probes, [])
 
     def test_new_prompt_goes_only_to_stdin(self):
         prompt = 'Review "quoted" text & 100% of the notes.\nSecond line.'

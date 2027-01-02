@@ -394,6 +394,179 @@ class GitRepo(unittest.TestCase):
         return path, path.read_text(encoding="utf-8")
 
 
+class LinuxSandboxTests(GitRepo):
+    FLAG = "--codex-without-sandbox"
+    REPORT = "I read the subject and checked the changes. " * 25
+    EVENTS = "\n".join(json.dumps(e) for e in (
+        {"type": "item.completed", "item": {"type": "command_execution", "status": "completed", "exit_code": 0}},
+        {"type": "item.completed", "item": {"type": "agent_message", "text": REPORT}},
+        {"type": "turn.completed"},
+    ))
+
+    def run_review(self, *extra, probe=None, system="Linux", reviewer="codex", change=None, exit_code=0, stderr=""):
+        self.write("brief.md", "Review the changes.")
+        self.out = self.cwd / "report.md"
+        argv = [str(SCRIPT), "--brief", str(self.cwd / "brief.md"), "--cwd", str(self.cwd),
+                "--out", str(self.out), "--reviewer", reviewer, "--model=test-model", *extra]
+        self.probes, self.commands = [], []
+        real_run = subprocess.run
+
+        def run(cmd, **kwargs):
+            if cmd[0] == "git":
+                return real_run(cmd, **kwargs)
+            if cmd[1] == "sandbox":
+                self.assertEqual(cmd, ["codex-bin", "sandbox", "--", "/bin/echo", "ok"])
+                self.assertEqual(kwargs["timeout"], 30)
+                self.probes.append(cmd)
+                if isinstance(probe, Exception):
+                    raise probe
+                return probe or subprocess.CompletedProcess(cmd, 1, "", "Command denied by sandbox")
+            self.commands.append(cmd)
+            self.prompt = kwargs["input"]
+            if change:
+                change()
+            if exit_code == "timeout":
+                raise subprocess.TimeoutExpired(cmd, 60, output=self.EVENTS.encode())
+            return subprocess.CompletedProcess(cmd, exit_code, self.EVENTS, stderr)
+
+        with mock.patch.object(sys, "argv", argv), \
+                mock.patch.object(review.platform, "system", return_value=system), \
+                mock.patch.object(review, "pick_reviewer", return_value=(reviewer, reviewer + "-bin")), \
+                mock.patch.object(review, "find_claude_bin", return_value="claude-bin"), \
+                mock.patch.object(review, "supported_flags", return_value=mock.MagicMock(__contains__=lambda *a: True)), \
+                mock.patch.object(review, "warn_codex_administrator_files"), \
+                mock.patch.object(review, "missing_codex_features", return_value=[]), \
+                mock.patch.object(review.subprocess, "run", side_effect=run), \
+                contextlib.redirect_stderr(io.StringIO()) as errors, contextlib.redirect_stdout(io.StringIO()) as output:
+            try:
+                review.main()
+                code = 0
+            except SystemExit as stop:
+                code = stop.code
+        self.stdout, self.stderr = output.getvalue(), errors.getvalue()
+        return code
+
+    def test_failure_stops_before_writing_the_subject_and_gives_the_usage_rerun(self):
+        for probe, reason in ((subprocess.CompletedProcess([], 1, "ok", "denied"), "denied"),
+                              (subprocess.CompletedProcess([], 0, "not ok", "ok"), "stdout"),
+                              (subprocess.TimeoutExpired("sandbox", 30), "30"), (OSError("cannot start"), "cannot start")):
+            with self.subTest(reason=reason):
+                self.assertEqual(self.run_review("--subject", "HEAD", probe=probe), 3)
+                self.assertEqual(self.commands, [])
+                self.assertFalse(list((self.cwd / ".git").glob("review-*")))
+                for phrase in (reason, "did not run", "not a clean round", "bwrap-userns-restrict", "AppArmor",
+                               "container", self.FLAG, "next installed reviewer, claude", "--reviewer claude"):
+                    self.assertIn(phrase, self.stderr)
+                self.assertNotIn("--model=test-model", self.stderr)
+
+    def test_usage_and_sandbox_failures_print_the_same_rerun_without_codex_options(self):
+        self.assertEqual(self.run_review(), 3)
+        rerun = self.stderr[self.stderr.index("  Rerun the round"):]
+        self.assertEqual(self.run_review(self.FLAG, exit_code=1, stderr="usage balance exhausted"), 3)
+        self.assertIn("codex answered that its account is out of usage", self.stderr)
+        self.assertTrue(self.stderr.endswith(rerun))
+        self.assertNotIn(self.FLAG, rerun)
+
+    def test_working_sandbox_stays_read_only_even_with_flag(self):
+        for flags in ((), (self.FLAG,)):
+            self.assertEqual(self.run_review(*flags, probe=subprocess.CompletedProcess([], 0, "ok\n", "")), 0)
+            self.assertEqual(len(self.probes), 1)
+            self.assertIn("-s read-only", " ".join(self.commands[0]))
+            self.assertIn("You have read-only tools", self.prompt)
+            self.assertEqual(self.stdout, self.REPORT + "\n")
+            if flags:
+                self.assertIn("needed", self.stderr)
+
+    def test_check_reports_the_actual_mode(self):
+        self.assertEqual(self.run_review("--check"), 3)
+        self.assertIn("failed", self.stdout)
+        self.assertEqual(self.run_review("--check", self.FLAG), 0)
+        self.assertIn("failed", self.stdout)
+        self.assertIn("-s danger-full-access", self.stdout)
+        self.assertNotIn("read-only shell", self.stdout)
+        self.assertEqual(self.run_review("--check", probe=subprocess.CompletedProcess([], 0, "ok\n", "")), 0)
+        self.assertIn("sandbox check passed", self.stdout)
+        self.assertIn("-s read-only", self.stdout)
+        self.assertEqual(self.commands, [])
+
+    def test_no_check_and_no_override_for_other_systems_or_reviewers(self):
+        for system, reviewer in (("Windows", "codex"), ("Darwin", "codex"), ("Linux", "claude")):
+            with self.subTest(system=system, reviewer=reviewer):
+                args = ["--check", "--windows-sandbox", "elevated"]
+                self.assertEqual(self.run_review(*args, system=system, reviewer=reviewer), 0)
+                self.assertEqual(self.probes, [])
+                self.assertEqual(self.run_review(*args, self.FLAG, system=system, reviewer=reviewer), 1)
+                self.assertEqual(self.probes, [])
+
+    def test_only_the_full_flag_allows_an_unsandboxed_round(self):
+        self.assertEqual(self.run_review("--codex-without"), 1)
+        self.assertEqual(self.commands, [])
+
+    def test_notice_does_not_count_toward_the_report_floor(self):
+        self.assertEqual(self.run_review(self.FLAG, "--min-chars", str(len(self.REPORT) + 1)), 2)
+        self.assertIn("below --min-chars", self.stderr)
+
+    def test_without_sandbox_compares_before_writing_report_and_skips_ignored_files(self):
+        self.write(".gitignore", "ignored")
+        self.assertEqual(self.run_review(self.FLAG, "--subject", "HEAD", change=lambda: self.write("ignored", "x")), 0)
+        self.assertEqual(len(self.probes), 1)
+        cmd = self.commands[0]
+        expected = review.CODEX_REVIEW_FLAGS.copy()
+        expected[expected.index("-s") + 1] = "danger-full-access"
+        self.assertEqual(cmd[1:1 + len(expected)], expected)
+        self.assertNotIn("read-only", cmd)
+        self.assertIn("Command denied by sandbox", self.stderr)
+        self.assertNotIn("read-only tools", self.prompt)
+        self.assertNotIn("read-only shell", self.stderr)
+        line, report = self.out.read_text(encoding="utf-8").split("\n", 1)
+        for phrase in ("without Codex's sandbox", "read-only", "before and after"):
+            self.assertIn(phrase, line)
+        self.assertEqual(report, self.REPORT)
+        self.assertEqual(self.stdout, line + "\n" + report + "\n")
+
+    def test_changed_files_fail_even_when_git_status_stays_the_same(self):
+        self.write("tracked", "first")
+        self.commit("add tracked file")
+        self.write("tracked", "dirty")
+        for i, name in enumerate(("tracked", "sub/new file", "sub/new file")):
+            with self.subTest(name=name):
+                self.assertEqual(self.run_review(self.FLAG, change=lambda: self.write(name, str(i))), 2)
+                self.assertIn("changed during the round", self.stderr)
+                self.assertIn(name, self.stderr)
+
+    def test_moved_ref_and_branch_switch_fail_even_at_the_same_commit(self):
+        self.git("branch", "other")
+        self.commit("second")
+        self.assertEqual(self.run_review(self.FLAG, change=lambda: self.git("branch", "-f", "other", "HEAD")), 2)
+        self.assertIn("refs/heads/other", self.stderr)
+        self.assertEqual(self.run_review(self.FLAG, change=lambda: self.git("checkout", "-q", "other")), 2)
+        self.assertIn("HEAD", self.stderr)
+
+    def test_index_change_fails_with_the_same_status_and_worktree(self):
+        self.write("file", "first")
+        self.git("add", "file")
+        self.write("file", "working")
+
+        def restage():
+            self.write("file", "second")
+            self.git("add", "file")
+            self.write("file", "working")
+
+        self.assertEqual(self.run_review(self.FLAG, change=restage), 2)
+        self.assertIn("index", self.stderr)
+
+    def test_failed_process_still_compares_and_reports_changes(self):
+        for result, detail in (("timeout", "timeout"), (7, "exited 7")):
+            with self.subTest(result=result):
+                self.assertEqual(self.run_review(self.FLAG, exit_code=result, change=lambda: self.write("x", str(result))), 2)
+                self.assertIn(detail, self.stderr)
+                self.assertIn("changed during the round", self.stderr)
+
+    def test_unchanged_repository_preserves_a_failed_exit(self):
+        self.assertEqual(self.run_review(self.FLAG, exit_code=7), 7)
+        self.assertIn("no changes found", self.stderr)
+
+
 class SubjectTests(GitRepo):
     def test_net_keeps_the_commit_list_and_drops_intermediate_patches(self):
         self.write("src/main.txt", "intermediate")
