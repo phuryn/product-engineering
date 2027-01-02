@@ -43,7 +43,7 @@ The owner answers **go** or **no-go**, **in the chat**. **Silence is not go**, a
 
 ## 3. Promote
 
-`<cleared>` is the commit the last clean review round reviewed, never the branch tip, which may hold work committed while the round ran (`independent-review` § Keep the subject still). Run § 1's dry run and this apply from a clean checkout at `<cleared>` (`git switch --detach <cleared>`), so `db push` sees only its migrations.
+`<cleared>` is the commit the last clean review round reviewed (on the public-page short path, the one its checks ran on, § 1), never the branch tip, which may hold work committed while the round ran (`independent-review` § Keep the subject still). Run § 1's dry run and this apply from a clean checkout at `<cleared>` (`git switch --detach <cleared>`), so `db push` sees only its migrations.
 
 **First, apply pending migrations after the go and read the ledger again.** If § 1's dry run named pending rows, apply `supabase-production` § Applying a migration with production as the named target. Load `PROD_DB_URL` from the production operator file into each command alone, and use the unlinked CLI. This is the first production write of the release.
 

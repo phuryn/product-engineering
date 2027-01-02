@@ -182,7 +182,8 @@ def sandbox_problem(binary: str, cwd: Path) -> str:
     except (OSError, subprocess.SubprocessError) as err:
         return str(err) or type(err).__name__
     if proc.returncode == 2 and "usage:" in proc.stderr.lower():
-        return ""  # a CLI whose `sandbox` takes other arguments says nothing about the sandbox itself
+        sys.stderr.write("[codex.py] this Codex build's `sandbox` command takes other arguments, so its sandbox wasn't checked.\n")
+        return ""
     if proc.returncode:
         return f"exit {proc.returncode} {proc.stderr.strip() or proc.stdout.strip()}".rstrip()
     return "" if "ok" in proc.stdout.splitlines() else f"expected 'ok' on stdout, got {proc.stdout[:200]!r}"

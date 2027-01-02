@@ -485,7 +485,7 @@ class LinuxSandboxTests(GitRepo):
         self.assertIn("-s danger-full-access", self.stdout)
         self.assertNotIn("read-only shell", self.stdout)
         self.assertEqual(self.run_review("--check", probe=subprocess.CompletedProcess([], 0, "ok\n", "")), 0)
-        self.assertIn("sandbox check passed", self.stdout)
+        self.assertIn("sandbox check found no problem", self.stdout)
         self.assertIn("-s read-only", self.stdout)
         self.assertEqual(self.commands, [])
 
@@ -544,6 +544,7 @@ class LinuxSandboxTests(GitRepo):
     def test_a_cli_with_other_sandbox_arguments_is_not_a_failed_sandbox(self):
         usage = subprocess.CompletedProcess([], 2, "", "error: unrecognized subcommand\n\nUsage: codex sandbox <COMMAND>")
         self.assertEqual(self.run_review(probe=usage), 0)
+        self.assertIn("wasn't checked", self.stderr)
         self.assertIn("-s read-only", " ".join(self.commands[0]))
 
     def test_the_subject_only_rerun_is_complete_after_a_bare_check(self):

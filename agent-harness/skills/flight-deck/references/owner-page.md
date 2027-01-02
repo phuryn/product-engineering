@@ -77,7 +77,7 @@ Write the document when a milestone changes or a line stops being true, not on e
 
 **Each initiative has its own page**, so its link always shows the same work. Publish a new one from the current `assets/owner-page.html` when an initiative starts, and leave the shipped one's page as its record. Republish a running page to its own URL when the file here has changed; the database survives.
 
-**Update an older page's data before you republish it.** This page reads only `status/current`, so a status kept in `status/<area>` moves there first. Mark each phase that waits for the owner's go with `go: true`, or its time counts as building time. Mark every release that already shipped with `release: true` and its `at`, or work that is live reads "Built, not released yet".
+**Update an older page's data before you republish it.** This page reads only `status/current`, so a status kept in `status/<area>` moves there first. Mark each phase that waits for the owner's go with `go: true`, or its time counts as building time. Mark every release that already shipped with `release: true` and its `at`, or work that is live reads "Built, not released yet". A finished go that wasn't a release, such as a pilot, takes `release: false`.
 
 **A page that still holds several initiatives is split.** Until it is, each session takes only its own initiative's answers from it.
 

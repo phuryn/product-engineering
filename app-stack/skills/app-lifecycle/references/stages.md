@@ -264,7 +264,7 @@ Then **read the permission document again**, as in stage 6. With block A it has 
 
 ## 10 — Every release after
 
-**Produces:** the release checklist with evidence, the independent review over the whole unreleased range, the audits proposed on the release's changes, the owner's **go**, the promotion, and the checks after it. At each release the agent instructions get their pass (the `agent-instructions` skill), the plan's status is brought current, the previous release's narrative moves to the history, and finished stage briefs move with it.
+**Produces:** the release checklist with evidence, the independent review over the whole unreleased range (public-page work alone takes `release-gate`'s short path), the audits proposed on the release's changes, the owner's **go**, the promotion, and the checks after it. At each release the agent instructions get their pass (the `agent-instructions` skill), the plan's status is brought current, the previous release's narrative moves to the history, and finished stage briefs move with it.
 
 **Done when:** the post-promotion checks pass.
 

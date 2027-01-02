@@ -42,7 +42,7 @@ function report(status, page) {
     if (!["done", "now", "next"].includes(m.state)) warnings.push(`${where}state "${m.state}" is not one the page knows (done, now, next)`);
     if (!done && !eta(m.eta)) warnings.push(where + "no ETA");
     if (!done && eta(m.eta)?.late) warnings.push(where + "its ETA has passed");
-    if (done && m.go && !m.release && all.some((x) => x.release)) warnings.push(where + 'finished on a go but has no "release": if it was a release, mark it, or the phases before it look unreleased');
+    if (done && m.go && m.release === undefined && all.some((x) => x.release)) warnings.push(where + 'finished on a go but has no "release": say "release": true with its "at" if it was one, or the phases before it look unreleased; false if it wasn\'t');
     if (done && !m.release && m.at !== undefined && !instant(m.at)) warnings.push(where + '"at" is not a time with an offset');
     if (done && m.release && !instant(m.at)) warnings.push(where + '"at", when it went live, is missing or is not a time with an offset');
   }

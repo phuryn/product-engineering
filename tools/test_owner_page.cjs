@@ -177,6 +177,8 @@ const NOW = "2026-12-17T18:00:00Z";
     }
     await status({ milestones: [{ name: "Search", state: "done" }, { name: "Version 12", state: "done", release: true }] });
     assert.deepEqual([await text(".phase"), await texts(".steps td.eta")], ["Everything is in production", ["Released", "In production\nReviewed and tested"]]);
+    await status({ milestones: [{ name: "Guides", state: "done", at: "2026-12-17T15:20:00Z" }] }); // Live on its own, in a plan with no release.
+    assert.deepEqual([await texts(".steps th"), await texts(".steps td.eta")], [["Phase", "Status"], ["Live since today 10:20 AM"]]);
     await status({ see: [{ title: "The preview" }, { title: "Not a link", link: "javascript:alert(1)", eta: "tomorrow" }] });
     assert.deepEqual([await text("#see-title"), await texts(".see li"), await page.locator(".see a").count()], ["Next for you to see", ["The preview\nNo ETA yet", "Not a link\ntomorrow"], 0]);
     await status({ see: [], updated: "25 Oct, 14:10", milestones: null, done: null, now: null, next: null, board: Array.from({ length: 12 }, (_, i) => ({ title: "Work " + i, column: i < 2 ? "unknown" : "done" })) });

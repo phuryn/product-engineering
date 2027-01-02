@@ -299,9 +299,9 @@ function doneText(all, m) {
 function stepsTable(milestones) {
   const text = (v) => typeof v === "string" ? v : "";
   const hasDuration = milestones.some((m) => text(m.duration).trim());
-  const hasEta = milestones.some((m) => m.state !== "done" || m.release);   // a phase ahead without an ETA says so
+  const hasEta = milestones.some((m) => m.state !== "done" || m.release || instant(m.at));   // a phase ahead without an ETA says so
   return el("table", { class: "steps", "aria-label": "Phases" },
-    el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Phase" }), hasDuration ? el("th", { scope: "col", class: "duration", text: "Duration" }) : null, hasEta ? el("th", { scope: "col", class: "eta", text: milestones.some((m) => m.release) ? "Status" : "ETA" }) : null)),
+    el("thead", {}, el("tr", {}, el("th", { scope: "col", text: "Phase" }), hasDuration ? el("th", { scope: "col", class: "duration", text: "Duration" }) : null, hasEta ? el("th", { scope: "col", class: "eta", text: milestones.some((m) => m.release || instant(m.at)) ? "Status" : "ETA" }) : null)),
     el("tbody", {}, milestones.map((m) => {
       const at = m.state === "done" || m.state === "now" ? m.state : "";
       const done = at === "done" && doneText(milestones, m);
