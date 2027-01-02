@@ -153,7 +153,7 @@ Force-push the production branch · promote with an unapproved suite omission, a
 
 1. **Complete every precondition with evidence.** Use `references/checklist.md § 1`.
 2. **Silence is not go.** Post the go/no-go with the checklist, evidence and one paragraph (`§ 2`), and get the owner's answer in chat.
-3. **Migrate by production connection string before promoting by fast-forward.** Apply pending migrations through the CLI and reread the ledger (`§ 3`).
+3. **Migrate by production connection string before promoting by fast-forward.** First check that the promotion can go through, then apply pending migrations through the CLI and reread the ledger (`§ 3`).
 4. **Verify the serving build, schema and runtimes before tagging and recording.** Check that every other runtime is current (`§ 4`).
 
 When rolling back code, schema, a runtime, configuration or a key, or when adding guards or hosted CI, open `references/go-live.md`.
