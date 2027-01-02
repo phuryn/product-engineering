@@ -310,6 +310,8 @@ def sandbox_problem(binary: str, cwd: Path) -> str:
                               capture_output=True, encoding="utf-8", errors="replace", input="", timeout=30)
     except (OSError, subprocess.SubprocessError) as err:
         return str(err) or type(err).__name__
+    if proc.returncode == 2 and "usage:" in proc.stderr.lower():
+        return ""  # a CLI whose `sandbox` takes other arguments says nothing about the sandbox itself
     if proc.returncode:
         return f"exit {proc.returncode} {proc.stderr.strip() or proc.stdout.strip()}".rstrip()
     return "" if "ok" in proc.stdout.splitlines() else f"expected 'ok' on stdout, got {proc.stdout[:200]!r}"
@@ -918,7 +920,8 @@ class CodexEvents:
 
 
 def repository_snapshot(cwd: Path) -> dict:
-    """Compare the logical index, excluding Git's stat cache, and each dirty path's raw content."""
+    """HEAD, refs, the logical index (no stat cache), and every tracked or untracked file's raw bytes and mode.
+    Git calls a file clean when only its line endings changed, so its own status isn't enough."""
     def git(*args):
         return subprocess.run(["git", "--no-optional-locks", *args], cwd=str(cwd), check=True,
                               capture_output=True, stdin=subprocess.DEVNULL).stdout
@@ -927,16 +930,16 @@ def repository_snapshot(cwd: Path) -> dict:
         state = {"index": git("ls-files", "--stage", "-v", "-z")}
         for ref in git("for-each-ref", "--format=%(refname) %(objectname) %(symref)").splitlines():
             state[os.fsdecode(ref.split(b" ", 1)[0])] = ref
-        # Porcelain v2 includes HEAD's object and branch. No renames means one path per record.
-        status = git("status", "--porcelain=v2", "--branch", "--no-renames", "-uall", "-z")
-        fields = {b"1": 8, b"u": 10, b"?": 1}  # fields before the path for ordinary, unmerged and untracked entries
-        for entry in filter(None, status.split(b"\0")):
-            if entry.startswith(b"# "):
-                state["HEAD " + os.fsdecode(entry.split()[1])] = entry
-                continue
-            name = os.fsdecode(entry.split(b" ", fields[entry[:1]])[-1])
+        # Porcelain v2 opens with HEAD's commit and branch; the rest covers a submodule, whose path is a folder.
+        status = git("status", "--porcelain=v2", "--branch", "--no-renames", "-uall", "-z").split(b"\0")
+        state["HEAD"] = [entry for entry in status if entry.startswith(b"# ")]
+        state["git status"] = [entry for entry in status if not entry.startswith(b"# ")]
+        for entry in set(filter(None, git("ls-files", "-c", "-o", "--exclude-standard", "-z").split(b"\0"))):
+            name = os.fsdecode(entry)
             path = cwd / name
-            content = None
+            content = mode = None
+            if os.path.lexists(path):
+                mode = path.lstat().st_mode
             if path.is_symlink():
                 content = os.readlink(path)
             elif path.is_file():
@@ -945,9 +948,9 @@ def repository_snapshot(cwd: Path) -> dict:
                     for block in iter(lambda: stream.read(1024 * 1024), b""):
                         digest.update(block)
                 content = digest.digest()
-            state[f"path {name!r}"] = (entry, content)
+            state[f"path {name!r}"] = (mode, content)
         return state
-    except (OSError, subprocess.SubprocessError, KeyError) as err:
+    except (OSError, subprocess.SubprocessError) as err:
         sys.stderr.write(f"[review.py] FAILED ROUND — could not compare the repository ({err}).\n")
         sys.exit(2)
 
@@ -1167,6 +1170,9 @@ def suggest_rerun(reviewer: str) -> None:
         next_step = f"Rerun the round with the next installed reviewer, {other}, in a fresh read-only session:"
     else:
         rerun = [arg for arg in rerun if arg not in ("--check", "--dry-run")] + ["--subject-only"]
+        for flag, value in (("--brief", "BRIEF.md"), ("--cwd", "REPO"), ("--subject", "RANGE")):
+            if not any(arg == flag or arg.startswith(flag + "=") for arg in rerun):
+                rerun += [flag, value]
         next_step = ("No next reviewer CLI is installed. Write the prompt with --subject-only "
                      "(requires --brief, --cwd and --subject), then start a fresh read-only process:")
     sys.stderr.write(

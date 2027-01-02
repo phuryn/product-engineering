@@ -534,6 +534,25 @@ class LinuxSandboxTests(GitRepo):
                 self.assertIn("changed during the round", self.stderr)
                 self.assertIn(name, self.stderr)
 
+    def test_line_endings_alone_fail_though_git_calls_the_file_clean(self):
+        self.write(".gitattributes", "*.sh text eol=lf\n")
+        (self.cwd / "run.sh").write_bytes(b"one\ntwo\n")
+        self.commit("add script")
+        self.assertEqual(self.run_review(self.FLAG, change=lambda: (self.cwd / "run.sh").write_bytes(b"one\r\ntwo\r\n")), 2)
+        self.assertIn("run.sh", self.stderr)
+
+    def test_a_cli_with_other_sandbox_arguments_is_not_a_failed_sandbox(self):
+        usage = subprocess.CompletedProcess([], 2, "", "error: unrecognized subcommand\n\nUsage: codex sandbox <COMMAND>")
+        self.assertEqual(self.run_review(probe=usage), 0)
+        self.assertIn("-s read-only", " ".join(self.commands[0]))
+
+    def test_the_subject_only_rerun_is_complete_after_a_bare_check(self):
+        with mock.patch.object(sys, "argv", ["review.py", "--check"]), mock.patch.object(review, "find_claude_bin", return_value=None), \
+                mock.patch.object(review, "find_grok_bin", return_value=None), contextlib.redirect_stderr(io.StringIO()) as errors, \
+                self.assertRaises(SystemExit):
+            review.suggest_rerun("codex")
+        self.assertIn("review.py --subject-only --brief BRIEF.md --cwd REPO --subject RANGE", errors.getvalue())
+
     def test_moved_ref_and_branch_switch_fail_even_at_the_same_commit(self):
         self.git("branch", "other")
         self.commit("second")

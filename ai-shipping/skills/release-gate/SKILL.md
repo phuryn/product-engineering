@@ -46,6 +46,8 @@ When setting up the release records or matching their names and scripts to your 
 
 The full process stays for a change that reaches past the page: a shared component, the kit's CSS, sign-in, checkout or plan settings; a price or limit that changes, not only its wording; or a changed promise in legal text. A push that carries anything else owes what that needs.
 
+**The short path reaches production only when everything unreleased is public-page work.** At that promotion its checks stand in for the full gate and the independent review, and the commit they ran on is the cleared one. Record both boxes as "short path" with that evidence. Every other precondition and the owner's go still hold.
+
 **Finish phase checks in order before the closing preview.** A test site update under § The owner's preview may precede review. It cannot close the phase. Review each phase separately, never several together.
 
 1. The coordinator runs the full applicable gate on the finished phase.
@@ -75,7 +77,7 @@ The full process stays for a change that reaches past the page: a shared compone
 
 ## The independent review — mandatory at every release
 
-**Review before every deploying push and again before production promotion.** Apply this however small the change and however green the gate; only the wording exception in § Stage and phase close skips a deploying push's round. Before every round, apply `independent-review` § Reviewer selection and isolation and § Running it for its wrapper, selection, fallbacks and failed-round evidence.
+**Review before every deploying push and again before production promotion.** Apply this however small the change and however green the gate; only the wording exception in § Stage and phase close skips a deploying push's round, and only its public-page short path also skips a promotion's. Before every round, apply `independent-review` § Reviewer selection and isolation and § Running it for its wrapper, selection, fallbacks and failed-round evidence.
 
 **Use fresh Codex when no reviewer is named.** Prefer a qualifying product-named reviewer or recorded fallback. Otherwise use the wrapper's available reviewer without asking. A fresh session of the builder's family can serve when other families cannot. Record the reviewer, why it ran and anything left enabled.
 
@@ -145,7 +147,7 @@ Commands and the record are in `references/checklist.md § 4`.
 
 ## Never
 
-Force-push the production branch · promote with an unapproved suite omission, a stale doc, or an unrun local gate · run any authenticated smoke with a real user's credentials · test against production data · apply a migration through an MCP server or the dashboard · link the database CLI to any project · deploy a production runtime from a checkout that is not the release tip · hand-roll a step a release script encodes · infer a go from an ambiguous reply · announce a store listing as live before it serves the version.
+Force-push the production branch · promote with an unapproved suite omission, a stale doc, or an unrun local gate (on the public-page short path, its checks are the gate) · run any authenticated smoke with a real user's credentials · test against production data · apply a migration through an MCP server or the dashboard · link the database CLI to any project · deploy a production runtime from a checkout that is not the release tip · hand-roll a step a release script encodes · infer a go from an ambiguous reply · announce a store listing as live before it serves the version.
 
 ## A promotion, in order
 

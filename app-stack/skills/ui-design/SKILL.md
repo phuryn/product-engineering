@@ -38,9 +38,9 @@ description: "Mandatory for any product's screens, a builder's too, any mock, pr
 - **An obvious change needs no picture.** Examples are a renamed label, a fix that restores the agreed look, and a screen the owner already approved in a proposal.
 - **Check the picture against the kit before the owner sees it.** Where they differ, change the picture or show the kit change with it. An approved kit change lands in the same change as the screen.
 
-**When the kit gains or changes a pattern, check every component of that kind against it.** Once the kit defines how a menu looks on a phone, open every other menu at phone width, in each theme, in the same phase. Move each one that differs, or list it for the owner. A component that opens on a press keeps its old style unnoticed, because no screenshot of the page shows it.
+**When the kit gains or changes a pattern, check every component of that kind against it.** Once the kit defines how a menu looks on a phone, open every other menu at phone width, in each theme, in the same phase. Move each one that differs, or list it for the owner. The critique and audit this change owes cover that kind too, not the whole app. A component that opens on a press keeps its old style unnoticed, because no screenshot of the page shows it.
 
-**A redesign updates the kit first, then reviews the whole app against it.** That is a new look, or a shared primitive replaced. Search the code for every use of the old style and look at every surface, including what opens on an action: context menus, dialogs, popovers, tooltips, toasts, empty and error states. Move each, or list it for the owner. Then delete the old style, with a test that refuses it where one can be written.
+**A redesign updates the kit first, then reviews the whole app against it.** That is a new look, or a shared primitive replaced. Search the code for every use of the old style and look at every surface, including what opens on an action: context menus, dialogs, popovers, tooltips, toasts, empty and error states. Move each, or list it for the owner. Delete the old style once nothing uses it, listed surfaces included, with a test that refuses it where one can be written.
 
 ## Complete phase visual checks
 

@@ -2,7 +2,7 @@
 
 ## Full phase visual checks
 
-**Run the rendered check, screenshot critique and scored audit.** Check screens against `screens.md` § What to verify visually. Critique at 1440, 768 and 390, with three rounds at most. Both critique and the scored Impeccable-style audit run from the `collections.md` checklists without installing the collections.
+**Run the rendered check, screenshot critique and scored audit.** Check screens against `screens.md` § What to verify visually. Critique at 1440, 768 and 390, with three rounds at most. For a new or changed kit pattern, both cover the components of that kind; the whole app is for a redesign, a release's visual pass or the owner's request. Both critique and the scored Impeccable-style audit run from the `collections.md` checklists without installing the collections.
 
 ## The owner's look review
 

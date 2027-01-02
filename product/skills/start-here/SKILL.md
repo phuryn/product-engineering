@@ -154,7 +154,7 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 - Tests: what is missing, and whether each test would fail if the behavior broke. Apply `derive-tests` in `check` mode; it reports and writes nothing. Where a test, the coverage map and a doc disagree, you decide which moves.
 - Apply the `static-audit` skill for security, performance and legal audits. Follow the `release-gate` skill for required first-release audits and later proposals.
 
-**Review everything unreleased again until the release bar holds.** The fresh reviewer already ran at each phase (§ 5), along with `code-review` where you or the plan asked for it. At release, `release-gate` reviews everything unreleased, round after round. Stop when one finds nothing introduced above low after `independent-review` § Triage, and nothing high or critical of any age.
+**Review everything unreleased again until the release bar holds.** The fresh reviewer already ran at each phase (§ 5), along with `code-review` where you or the plan asked for it. At release, `release-gate` reviews everything unreleased, round after round; a release of public-page work alone can take its short path instead. Stop when one finds nothing introduced above low after `independent-review` § Triage, and nothing high or critical of any age.
 
 **For an app built without docs, type `/ai-shipping:ship-check` (Codex: `$ai-shipping:ship-check`).** It writes docs, agent instructions and the coverage map, and reviews correctness, security and performance. Where docs already say what the product should do, or whoever runs the gate keeps the coverage map, it lists overwrites and asks first.
 

@@ -268,7 +268,7 @@ function position(s) {
   const all = milestonesOf(s);
   const open = all.filter((m) => m.state !== "done");
   if (!all.length) return { title: s.phase };
-  if (!open.length) return { title: !all.some((m) => m.release) ? "Everything is done" : all[all.length - 1].release ? "Everything is in production" : "Everything is built, not all released yet" };
+  if (!open.length) return { title: !all.some((m) => m.release) ? "Everything is done" : all.some((m) => doneText(all, m).waits) ? "Everything is built, not all released yet" : "Everything is in production" };
   const name = (m) => String(m.name ?? "");
   const waiting = (m) => m.go && m.state !== "now";
   const at = open.find((m) => m.state === "now") || open[0];
@@ -285,13 +285,14 @@ function position(s) {
     waits: waits && (open.findIndex(waiting) < here ? "Also waits for your go: " : "Then it waits for your go: ") + waits };
 }
 
-// What a finished row says: a release, since when it is live; a phase, whether a release after it has shipped.
-// A plan with no release row says only "Done".
+// What a finished row says: a release or a phase live on its own, since when; another phase, whether a release after it
+// has shipped. A go that isn't a release, and a plan with no release row, say only "Done".
 function doneText(all, m) {
-  if (m.release) return { live: m.at };
-  if (!all.some((x) => x.release)) return { text: "Done" };
+  if (m.release) return { text: instant(m.at) ? "In production since " : "In production", live: m.at, sub: "Reviewed and tested" };
+  if (instant(m.at)) return { text: "Live since ", live: m.at };
+  if (m.go || !all.some((x) => x.release)) return { text: "Done" };
   const shipped = all.slice(all.indexOf(m) + 1).find((x) => x.release);
-  return { text: shipped && shipped.state === "done" ? "Released" : "Built, not released yet" };
+  return shipped && shipped.state === "done" ? { text: "Released" } : { text: "Built, not released yet", waits: true };
 }
 // status-logic end
 
@@ -307,7 +308,7 @@ function stepsTable(milestones) {
       return el("tr", { class: "step " + at + (m.release ? " release" : ""), "aria-current": at === "now" ? "step" : null },
         el("td", { class: "step-name" }, m.release ? el("span", { class: "tag", text: "Release" }) : null, String(m.name ?? ""), text(m.duration).trim() ? el("span", { class: "inline-duration", text: text(m.duration) }) : null),
         hasDuration ? el("td", { class: "duration", text: text(m.duration) }) : null,
-        hasEta ? (done ? el("td", { class: "eta" }, "live" in done ? [instant(done.live) ? ["In production since ", paint(el("span", { "data-stamp": done.live }))] : "In production", el("span", { class: "step-sub", text: "Reviewed and tested" })].flat() : done.text) : etaNode("td", m.eta, { class: "eta", "data-none": "No ETA yet" })) : null);
+        hasEta ? (done ? el("td", { class: "eta" }, done.text, instant(done.live) ? paint(el("span", { "data-stamp": done.live })) : null, done.sub ? el("span", { class: "step-sub", text: done.sub }) : null) : etaNode("td", m.eta, { class: "eta", "data-none": "No ETA yet" })) : null);
     })));
 }
 

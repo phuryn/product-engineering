@@ -515,7 +515,8 @@ BRITISH = re.compile(
     r"|(?:\w*(?:organ|recogn|normal|summar|serial|author|synchron|initial|apolog|custom|priorit|minim|maxim|standard|categor"
     r"|util|visual|token|random|memor|sanit|personal|parameter|neutral|parallel))is(?:e|ed|es|ing|ation|ations|er|ers|able))\b",
     re.IGNORECASE)
-SPELLING_KEPT = ("according to your judgement", "a coloured rail or header", '"stopReason": "cancelled"')
+SPELLING_KEPT = ("according to your judgement", "a coloured rail or header")
+SPELLING_VALUE = re.compile(r"""(["'`])cancelled\1""")   # a provider's or a product's status value, quoted as code
 
 
 def british(text):
@@ -524,6 +525,7 @@ def british(text):
     for n, line in enumerate(text.splitlines(), 1):
         for kept in SPELLING_KEPT:
             line = line.replace(kept, "")
+        line = SPELLING_VALUE.sub("", line)
         found += [(n, m.group(0)) for m in BRITISH.finditer(line)]
     return found
 

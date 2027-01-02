@@ -181,6 +181,8 @@ def sandbox_problem(binary: str, cwd: Path) -> str:
                               capture_output=True, encoding="utf-8", errors="replace", input="", timeout=30)
     except (OSError, subprocess.SubprocessError) as err:
         return str(err) or type(err).__name__
+    if proc.returncode == 2 and "usage:" in proc.stderr.lower():
+        return ""  # a CLI whose `sandbox` takes other arguments says nothing about the sandbox itself
     if proc.returncode:
         return f"exit {proc.returncode} {proc.stderr.strip() or proc.stdout.strip()}".rstrip()
     return "" if "ok" in proc.stdout.splitlines() else f"expected 'ok' on stdout, got {proc.stdout[:200]!r}"

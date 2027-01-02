@@ -30,6 +30,13 @@ const rows = say({ milestones: [phase("A", "done"), release("done", { at: update
 assert.deepEqual(rows.map((r) => r.split("  |  ")[1]).map((r) => r.replace(/since .*,/, "since X,")), ["Released", "In production since X, reviewed and tested", "Built, not released yet"]);
 assert.match(say({ milestones: [phase("A", "done"), phase("B", "now")] }).lines.join("\n"), /✓ A {2}\| {2}Done/);
 
+// A go that isn't a release is only done, and a phase can be live without a release of the app.
+const pilot = say({ milestones: [phase("A", "done"), release("done", { at: updated }), phase("Pilot", "done", { go: true }), phase("Guides", "done", { at: updated })] });
+assert.equal(pilot.lines[0], "HEADLINE  Everything is in production");
+assert.match(pilot.lines.join("\n"), /Pilot {2}\| {2}Done\n.*Guides {2}\| {2}Live since /);
+assert.match(pilot.warnings.join(), /"Pilot": finished on a go but has no "release"/);
+assert.match(say({ see: [{ title: "Old", eta: "2020-01-01T10:00:00Z" }, { title: "None" }, { title: "Fine", link: "https://example.com" }] }).warnings.join("\n"), /^see "Old": no link, and its ETA has passed\nsee "None": no link, and no ETA$/);
+
 // What the page ignores or can't show right is warned about; a clean status has no warning.
 assert.deepEqual(say({ milestones: [phase("A", "now")], percent: 10 }).warnings, []);
 const warned = report({ phase: "Old", progress: 3, milestones: [{ name: "A", state: "current", eta: "2020-01-01T10:00:00Z", owner: "x" }, { name: "B", state: "next" }, release("done")] }, page).warnings.join("\n");

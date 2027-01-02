@@ -4,7 +4,7 @@ Preconditions, go/no-go, promote, verify, record — in that order, for every pr
 
 ## 1. Preconditions — no-go if any is false
 
-Post every box with its evidence. A box the owner waives is recorded as **waived**, never ticked.
+Post every box with its evidence. A box the owner waives is recorded as **waived**, never ticked. When everything unreleased is public-page work on the short path (`SKILL.md` § Stage and phase close), its checks replace the gate and review boxes, and the commit they ran on is `<cleared>`.
 
 - [ ] **The full applicable gate passed locally on the exact commit.** Compare its scripts with the `test-harness` contract and record any owner-chosen omissions from the plan. This is also the default at every phase end and before every deploying push, development included. Read every exit code from the log rather than the task notification (`SKILL.md § What counts as evidence`). There is no hosted CI unless wired as its own change (`go-live.md § Guards and hosted CI`); the local gate includes the authenticated mile. **A failure that was red before the release is still a failure**: carried, not caused, and still owed a fix before promotion. Fix pre-existing failures, re-run the full gate, finish the acceptance checks, then ask for the go.
 - [ ] **No suite flaking.** "Usually passes" is a no-go. A red run followed by a green one is recorded as both, never as canceled (`test-harness`).

@@ -15,7 +15,7 @@ const MILESTONE = ["name", "state", "duration", "eta", "go", "release", "at"];
 function pageLogic(file) {
   const html = fs.readFileSync(file, "utf8");
   const from = html.indexOf("// status-logic:"), to = html.indexOf("// status-logic end");
-  if (from < 0 || to < from) throw new Error(`${file} has no status-logic markers; use the current owner-page.html`);
+  if (from < 0 || to < from) throw new Error(`${file} has is older than this script; republish the page from the current owner-page.html`);
   return vm.runInNewContext(`${html.slice(from, to)}\n({ position, eta, doneText, milestonesOf, instant, stamp })`, { Date, Math, JSON, Array, String, Number });
 }
 
@@ -36,14 +36,18 @@ function report(status, page) {
   for (const m of all) {
     const name = String(m.name ?? ""), where = `"${name}": `;
     const done = m.state === "done" && doneText(all, m);
-    const said = !done ? show(m.eta, "ETA ") : !("live" in done) ? done.text : (instant(done.live) ? "In production since " + stamp(instant(done.live)) : "In production") + ", reviewed and tested";
+    const said = !done ? show(m.eta, "ETA ") : done.text + (instant(done.live) ? stamp(instant(done.live)) : "") + (done.sub ? ", " + done.sub.toLowerCase() : "");
     lines.push(`  ${m.state === "done" ? "✓" : m.state === "now" ? "●" : "○"} ${m.release ? "[Release] " : ""}${name}  |  ${said}`);
     ignored(m, MILESTONE, where);
     if (!["done", "now", "next"].includes(m.state)) warnings.push(`${where}state "${m.state}" is not one the page knows (done, now, next)`);
     if (!done && !eta(m.eta)) warnings.push(where + "no ETA");
     if (!done && eta(m.eta)?.late) warnings.push(where + "its ETA has passed");
+    if (done && m.go && !m.release && all.some((x) => x.release)) warnings.push(where + 'finished on a go but has no "release": if it was a release, mark it, or the phases before it look unreleased');
+    if (done && !m.release && m.at !== undefined && !instant(m.at)) warnings.push(where + '"at" is not a time with an offset');
     if (done && m.release && !instant(m.at)) warnings.push(where + '"at", when it went live, is missing or is not a time with an offset');
   }
+  for (const x of (Array.isArray(status.see) ? status.see : []).filter((x) => x && !/^https?:\/\//.test(x.link || "")))
+    if (!eta(x.eta) || eta(x.eta).late) warnings.push(`see "${x.title}": ${x.link ? "its link doesn't open" : "no link"}, and ${eta(x.eta) ? "its ETA has passed" : "no ETA"}`);
   return { lines, warnings };
 }
 

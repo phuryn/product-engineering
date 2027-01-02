@@ -27,7 +27,7 @@ class SpellingTest(unittest.TestCase):
     def test_american_words_and_kept_phrases_pass(self):
         for text in ("behavior color judgment labeled license center gray normalized canceled", "aria-labelledby",
                      "precise exercise revise promise analysis cancellation minimal authors organism",
-                     'Its "a coloured rail or header"', '`"stopReason": "cancelled"`'):
+                     'Its "a coloured rail or header"', '`"stopReason": "cancelled"`', 'if (x === "cancelled")'):
             with self.subTest(text=text):
                 self.assertEqual(british(text), [])
 

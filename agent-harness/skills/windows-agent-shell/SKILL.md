@@ -91,7 +91,7 @@ Limit how many heavy jobs run at once instead of lowering their priority.
    - **Encode the older contract in the test fake.** Reject `--json` the way the old `gh auth status` version does.
 2. **A new value on an existing message is not additive.** A new message type is additive: an old receiver doesn't recognize it and drops it. A new value on an existing field reaches the old handler's default branch. Read what it does with an unrecognized value: reject it (safe), map to a default, or half-handle it. The last two need a capability flag, exactly as a new type does.
 3. **The dev box's tools are part of what a review can see.** Tell the reviewer when the target differs, and explicitly reproduce the target's behavior in the test. GNU coreutils 9.2 and later exit 1 when `mv -n` declines to overwrite; Git Bash's `mv` exits 0.
-4. **Changing `HOME`, `USERPROFILE` and `APPDATA` doesn't isolate every CLI.** Some find the real profile another way and write their sign-in there, over the one you meant to protect. After the first login, check where the file landed.
+4. **Changing `HOME`, `USERPROFILE` and `APPDATA` doesn't isolate every CLI.** Some find the real profile another way and write their sign-in there, over the one you meant to protect. So before a test login, ask the CLI who is signed in (for example `railway whoami`) under the real profile. If someone is, don't log in from that Windows user; use a token or another machine. After a login, check where the file landed.
 
 ## Re-verify
 
