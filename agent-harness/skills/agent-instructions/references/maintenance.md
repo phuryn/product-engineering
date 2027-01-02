@@ -1,15 +1,16 @@
 # Keeping the instructions working
 
-The instruction file is the agent's to manage: it edits it without asking, the way it edits code, except removing a rule's text, which it proposes and the owner decides (`SKILL.md`, budgets). What keeps a file that is edited by every session from rotting is two passes, a few filing rules, and a check that runs.
+The instruction file is the agent's to manage: it edits it without asking, the way it edits code, except removing a live rule, which it proposes and the owner decides (`SKILL.md`, budgets). What keeps a file that is edited by every session from rotting is two passes, a few filing rules, and a check that runs.
 
 ## The release pass
 
 At every release, read the entry file top to bottom and ask of each part:
 
-1. **Is it obsolete now that the code exists?** A rule written to steer a build that has since landed: name the test or doc line that now holds it, adding one if none does, then propose its text to the owner for removal (`SKILL.md`, budgets).
+1. **Is it obsolete now that the code exists?** A rule written to steer a build that has since landed: name the test or doc line that now holds it, adding one if none does, then remove the rule and report it (`SKILL.md`, budgets).
 2. **Does it belong in a doc, with a pointer here?** Depth that only one area needs moves out, and the router gets the row.
 3. **Is it needed in *every* session, or only when touching one area?** Only one area → the router is its home.
-4. **What did this phase teach that the next session must know?** Add it, with its receipt.
+4. **What did this phase teach that the next session must know?** Add the rule here and its receipt to the commit or an evidence file.
+5. **Is it still current?** Finished work, replaced rules, repeated text, and the dates, quotes and stories around a rule go, without asking, and the report says what went.
 
 Then, in the same pass:
 
@@ -18,11 +19,11 @@ Then, in the same pass:
 - **Run the reachability check** (below), and route what it lists; what has nowhere to go, propose retiring.
 - **Run the budgets check.** If the repository uses review dates, put each rule it lists as past its date to the owner (`SKILL.md` § Budgets).
 
-In a release checklist this is one line: *the instruction file reviewed — obsolete parts proposed to the owner for removal, documented parts moved to docs with a pointer, this phase's lessons added; the status current, and its three lines with it.*
+In a release checklist this is one line: *the instruction file reviewed — what is no longer current removed and reported, documented parts moved to docs with a pointer, this phase's lessons added; the status current, and its three lines with it.*
 
 ## The mistake pass
 
-**When a mistake happens, and its cause was something the file should have said — or said badly — fix it in the file, in the moment, with the receipt**: the date and what went wrong, so the rule carries its reason. Not at the end of the session, and not in a note to fix later: the moment is when the cause is understood.
+**When a mistake happens, and its cause was something the file should have said — or said badly — fix it in the file, in the moment**, and say in the commit what went wrong and when. Not at the end of the session, and not in a note to fix later: the moment is when the cause is understood.
 
 Then ask the two follow-up questions:
 
@@ -43,7 +44,7 @@ Then ask the two follow-up questions:
 The failure mode of an agent-maintained instruction file is not neglect; it is accretion — every lesson added as a rule until the file reads like a compliance checklist and the agent works from rules instead of principles.
 
 - **Update proactively.** When the next move is obvious — a missing rule, an outdated pattern, a better framing, a gap caught mid-task — edit the file. Ask the owner only when the change needs the owner's judgment (a genuinely new principle, retiring a rule, a taste call: `SKILL.md`, budgets).
-- **The default filing mode is evidence, not rules.** A new learning usually lands as a receipt or a calibration under a rule that already exists. **A genuinely new rule is rare**, and should usually replace or generalize one.
+- **The default filing mode is evidence, not rules.** A new learning usually sharpens a rule that already exists, with its receipt in the commit or an evidence file. **A genuinely new rule is rare**, and should usually replace or generalize one.
 - **Rules earn their place with evidence.** Every rule is loaded into every future context. Before adding a rule or a check, cite the violation: which change, which incident, what failed. Patterns from an outside linter or style guide are idea sources, not rule sources — filter them through "does this repository actually do this?"
 - **Choose deliberately between a codifiable rule and a judgment principle.** Ask whether the rule needs mechanical checking or judgment in context. Codifying judgment flattens it into checklist behavior. Default to a principle when nuance is real; codify only when "is X present? yes/no" gives a useful answer.
 - **Two lanes, never mixed.** *Judgment* lives in principles and must fit working memory at the moment of the work. *Lint* — mechanical checks — stays a short end-pass and never grows judgment.

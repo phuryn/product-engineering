@@ -113,3 +113,15 @@ Each heading is a rule from `SKILL.md` or its references, with the case that tau
 ## When a flag's meaning widens, rename it to what it does.
 
 - `2026-09-20`, a live Q&A product's dialog took a second, unrelated reason to refuse dismissal (a secret shown once, which dies when the dialog closes).
+
+## Remove what is no longer current without asking, and report what went.
+
+- `2027-01-02`, the owner, after four of their products' instruction files were read by fresh sessions: "we don't need history in those files, just current rules". Until then only the owner could remove a rule's text, so adding was free and removing waited. By the readers' estimates, finished, replaced and repeated text made up about a third to a half of three files of 10,800 to 18,700 words. Steps a strong model takes anyway were 1 to 5%.
+
+## Keep budgets in one root `budgets.json` and run their checker in a pre-commit hook and the gate.
+
+- `2027-01-02`, the same inspection: the repositories with the longest files had no budget, and nothing had prompted one. One instruction file had gone from 34,180 to 15,060 words on `2026-11-07`, from 18,093 to 11,411 on `2026-12-04`, and back to 16,719 by `2027-01-02`.
+
+## The owner decides on removing a live rule.
+
+- `2026-11-08`, this collection: a rewrite to shorten skills lost six qualifiers. Agents tested on the result followed the rules as well as before, and only a review found the loss.

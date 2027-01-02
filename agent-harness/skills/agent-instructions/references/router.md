@@ -64,4 +64,4 @@ When a mistake happens, ask which row should have fired:
 - **A row matched but the agent acted before opening the file** → the rule column did not carry the part that was easy to miss; put that sentence there.
 - **The row fired, the file was read, and the rule was still missed at the decisive moment** → prose has lost; make it a code path (`prose-vs-code.md`).
 
-Write the fix with its receipt — the date and what happened — so the row carries its reason.
+Say in the commit what happened and when; the row keeps the rule.

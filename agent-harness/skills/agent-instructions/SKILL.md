@@ -11,7 +11,7 @@ description: "Writing or restructuring AGENTS.md or CLAUDE.md, adding a rule ('r
 
 1. **The entry file routes; the depth lives where the moment sends you.** A rule the agent is not looking at when it acts does not exist for that act.
 2. **Make rules that depend on memory at decisive moments into code paths.** Use a test, script or required argument, because prose loses that contest.
-3. **Maintain the file at every release and fix every mistake with its receipt.** Maintain it rather than accumulating rules.
+3. **Keep only what is true now.** Replace rules instead of accumulating them; git keeps the old ones.
 
 ## The shape: a chain, not a manual
 
@@ -37,7 +37,7 @@ entry file (loaded every session)   — routes; holds only what every session ne
 - **Section 1 wins on mechanics; Section 2 wins on product.** What neither says follows skill defaults. Where those are silent too, decide and say so in the summary.
 - **When a library's default conflicts with the file, the file wins.** Say this in the file wherever a vendored skill or quickstart would teach otherwise.
 
-**Record the owner's departures from skill defaults once, dated and in their words.** Put product choices in a short entry-file section beside testing and working rules. Put choices for every product in user-level instructions. Record model, builder, reviewer and fallback, review bar, what requires go, design taste and voice.
+**Record the owner's departures from skill defaults once, as the current rule.** Their words and the date go in the decision log or the commit. Put product choices in a short entry-file section beside testing and working rules. Put choices for every product in user-level instructions. Record model, builder, reviewer and fallback, review bar, what requires go, design taste and voice.
 
 **Precedence: current session owner instruction > product entry file > user-level instructions > skill defaults.** Design detail can stay in the kit README, with an entry-file pointer; apply the `ui-design` skill.
 
@@ -79,11 +79,11 @@ Read `references/router.md` for the pattern in depth and a starter router for an
 | needed only when touching one area | that area's file: the doc its router row already opens, or a new one where there is none, routed the day it is made; re-read at the start of every task that touches it |
 | reusable method | the installed skill; product docs, checks and automation stay in the product's repository, reachable from the entry file |
 | product procedures, gotchas, depth | the product doc the row opens; a procedure run by hand a second time becomes a product script, with its command in the matching router row |
-| receipts, data tables, postmortems behind a rule | an evidence file, opened only when revisiting the rule |
+| receipts, data tables, postmortems behind a rule | the commit that added the rule, the decision log or an evidence file, opened only when revisiting the rule |
 | the current status | the product's plan (its stages, each with what it produces and the test of done, and where each stands); at most three lines in the entry file |
 | what a release shipped, what its rounds and gates found | the release history (one dated section per release, never rewritten), moved there at the next release |
 | a decision that had options | the decision log (dated: the options, what was picked, by whom and why) |
-| an owner's departure from skill defaults | once, dated and in their words: the entry file for product choices, user-level instructions for global choices; design detail in the kit README with an entry-file pointer |
+| an owner's departure from skill defaults | once, as the current rule: the entry file for product choices, user-level instructions for global choices; design detail in the kit README with an entry-file pointer |
 | installed packs | the entry file: each agent and the packs installed in it; the packs update themselves, so nothing pins a version; never assume another agent loads the coordinator's install |
 | deferred work | the backlog, each item with the reason it waits and the trigger that reopens it |
 | a behavior correction from one conversation | memory, until it graduates; standing owner choices go straight to instructions (`references/maintenance.md`) |
@@ -108,9 +108,11 @@ Read `references/router.md` for the pattern in depth and a starter router for an
 
 **Each instruction and area file has a word budget, held by a check that runs.** An over-budget file is one no session reads in full, and a rule not read is not met.
 
-- **Keep budgets in one root `budgets.json` and run their checker in the gate.** Map each path or glob to a word count. Copy `scripts/check_budgets.py` into the repository; it fails on an over-budget file or a key matching no file. Start at the current count, rounded up, when a session can read the file in full. Otherwise propose the cut and resulting budget; the owner decides.
-- **One in, one out.** Every edit replaces or tightens before adding. Only the owner removes a rule's text. Tighten wording without dropping a condition, exception or receipt. Or move the rule to its fire point, leaving a pointer, or add its test or hook and propose removal. A move is not a removal. At the budget, the owner picks the rule a new one replaces, or raises the budget.
-- **Give every added rule a receipt.** Record the date and what happened, or the owner's words and date. Add `(review YYYY-MM)` except where a small repository opts out. The checker lists dated rules past their review month. At release, put each of those to the owner to keep or remove. Only the owner removes rule text. Never retire a rule guarding secrets, production or an irreversible or outward-facing step for want of a new incident. Promotion, migration, publishing and secret rules work by preventing incidents.
+- **Keep budgets in one root `budgets.json` and run their checker in a pre-commit hook and the gate.** Map each path or glob to a word count. Copy `scripts/check_budgets.py` into the repository; it fails on an over-budget file or a key matching no file. Where none exists, set it up the next time you edit an instruction file: remove what is no longer current, then start at the resulting count, rounded up.
+- **One in, one out.** Every edit replaces or tightens before adding, and keeps each condition and exception. At the budget, remove what is no longer current or move a rule to its fire point, leaving a pointer. Only then ask the owner which rule goes, or to raise the budget.
+- **Remove what is no longer current without asking, and report what went.** That covers finished work, a rule a newer one replaced, text repeated in a file the same reader loads, and the history around a rule. Show what replaced or repeats it, and compare old with new for a lost condition or exception. Move a fact found nowhere else to a doc.
+- **The owner decides on removing a live rule.** So propose dropping one because “a strong model does this anyway”, since that is the model grading itself. Never retire a rule guarding secrets, production or an irreversible or outward-facing step for want of a new incident. Promotion, migration, publishing and secret rules work by preventing incidents.
+- **Put a rule's receipt in its commit or an evidence file, not beside the rule.** Record the date and what happened, or the owner's words. The instruction file keeps the rule, its conditions and a short reason where it isn't obvious. For a rule you doubt will last, add `(review YYYY-MM)`. The checker lists those past their month, and the owner keeps or removes them.
 - **Budget every new area file the day it is made.** Except data such as receipts, research and tables that no session is told to read in full.
 
 ## Prose vs. code
@@ -134,10 +136,10 @@ The reasons behind these rules are in `references/working-rules.md`.
 
 ## The two passes
 
-**Manage the file without asking, except for removing a rule's text.** Propose that removal; the owner decides (§ Budgets). Two moments call for a pass:
+**Manage the file without asking, except for removing a live rule.** Propose that removal; the owner decides (§ Budgets). Two moments call for a pass:
 
 - **Read the file top to bottom at every release.** Ask of each part: is it obsolete now code exists? Does it belong in a doc with a pointer here? Is it needed every session, or only in one area whose router row should hold it? What did this phase teach the next session? Move status and release narrative out (below), then run the reachability check.
-- **Fix mistakes in the file immediately when its missing or poor wording caused them.** Include the receipt: date and what went wrong, so the rule carries its reason. Then ask whether the fix should be code.
+- **Fix mistakes in the file immediately when its missing or poor wording caused them.** Say in the commit what went wrong and when. Then ask whether the fix should be code.
 
 **Keep status in the plan and at most three entry-file lines.** Name the current stage, what is in production and what waits on whom, never the story. At each release, move the previous release's narrative to release history. Only the rules it taught stay in Section 1.
 
@@ -147,7 +149,7 @@ The reasons behind these rules are in `references/working-rules.md`.
 
 **Cite the violation before adding a rule.** A rule earns its place with evidence of a real failure. Patterns from an outside style guide or linter are ideas, not rules.
 
-- **Keep each receipt's date and what happened, naming the product by kind.** The receipt is why a later reader trusts the rule. The reason is the sentence they can check and find false.
+- **Give the reason in a clause a reader can check and find false.** The story behind it lives where its receipt does (§ Budgets).
 - **Prefer replacing or generalizing a rule to adding one.** If the same check keeps firing, fix the principle upstream instead of adding another check.
 - **Choose deliberately between a codifiable rule and a judgment principle.** Codify only when “is X present? yes/no” gives a useful answer; codifying judgment flattens it into checklist behavior.
 - **Date what a platform did or required and correct its line when it changes.** Use “verified on” or “observed”; never leave the old line beside the new.
@@ -162,7 +164,7 @@ Each rule's origin, the case that taught it, is in `receipts.md` beside this fil
 
 ## How you can tell it worked
 
-A fresh session given only the instruction file meets each rule at the moment it applies, because the router sent it there. Every rule the file carries has its receipt.
+A fresh session given only the instruction file meets each rule at the moment it applies, because the router sent it there. Every line in the file is true today, and each rule's origin can be found from its commit or evidence file.
 
 ## Files
 

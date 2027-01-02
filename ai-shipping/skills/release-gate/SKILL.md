@@ -11,6 +11,10 @@ A release is a decision: **the owner says go; the agent supplies the evidence.**
 
 **On another stack, keep the principle and swap the mechanism.** Each rule states its principle first and the stack's mechanism second. The web-app rules were learned on Next.js (App Router), Supabase, Clerk and Netlify, with Vitest and Playwright. The client-and-backend rules were learned on a relay service with a web client and an editor extension with desktop installers (`references/runbook.md`).
 
+## Never
+
+Force-push the production branch · promote with an unapproved suite omission, a stale doc, or an unrun local gate (on the public-page short path, its checks are the gate) · run any authenticated smoke with a real user's credentials · test against production data · apply a migration through an MCP server or the dashboard · link the database CLI to any project · deploy a production runtime from a checkout that is not the release tip · hand-roll a step a release script encodes · infer a go from an ambiguous reply · announce a store listing as live before it serves the version.
+
 ## Two branches, named once
 
 **Name the product and production branches in the release doc.** Write their real names there at the first push, and nowhere else.
@@ -144,10 +148,6 @@ Commands and the record are in `references/checklist.md § 4`.
 - Before closing an issue whose fix ships through a store, open `references/runbook.md` § E.
 - For a public ref, generated listing or contribution going out in the release, open `references/runbook.md`.
 - When a plugin or skill marketplace serves a branch, open `references/runbook.md` § The marketplace branch before pushing.
-
-## Never
-
-Force-push the production branch · promote with an unapproved suite omission, a stale doc, or an unrun local gate (on the public-page short path, its checks are the gate) · run any authenticated smoke with a real user's credentials · test against production data · apply a migration through an MCP server or the dashboard · link the database CLI to any project · deploy a production runtime from a checkout that is not the release tip · hand-roll a step a release script encodes · infer a go from an ambiguous reply · announce a store listing as live before it serves the version.
 
 ## A promotion, in order
 

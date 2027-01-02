@@ -67,7 +67,7 @@ A new product proposes these choices rather than re-deriving them, and reopens o
 
 ### Owner's choices and installed packs
 
-Skill defaults apply. Departures: <none, or each choice once, dated and in the owner's words: model, builder, reviewer with its fallback, review bar, what requires go, design taste and voice>. A reviewer always has a fallback, never "none"; prefer another family, with a fresh session of the builder's family when no other can run (`independent-review`). Product choices live here; global choices live in user-level instructions. **Precedence: current session owner instruction > this entry file > user-level instructions > skill defaults.** Memory in one agent does not reach another vendor's builder or reviewer: record standing choices here immediately. Design detail: `design/README.md`; apply the `ui-design` skill.
+Skill defaults apply. Departures: <none, or each choice once, as the current rule: model, builder, reviewer with its fallback, review bar, what requires go, design taste and voice>. A reviewer always has a fallback, never "none"; prefer another family, with a fresh session of the builder's family when no other can run (`independent-review`). Product choices live here; global choices live in user-level instructions. **Precedence: current session owner instruction > this entry file > user-level instructions > skill defaults.** Memory in one agent does not reach another vendor's builder or reviewer: record standing choices here immediately. Design detail: `design/README.md`; apply the `ui-design` skill.
 
 Installed packs: <each agent → the packs installed in it>. They update themselves; nothing pins a version.
 
@@ -124,14 +124,14 @@ At the start of every new task, find the moment you are in — several can hold 
 | adding an MCP server | Every call authenticated unless a decision chose otherwise and named the cost | the `mcp-server` skill |
 | writing one of this repository's own skills, or adding a lesson to one | General guidance: a product appears only as an example, named by kind; what is true of one product goes in its own repository; date what a platform did | the skill's own `SKILL.md` |
 | learning a lesson for the shared collection | Keep the product's incident in its docs; send only the general lesson to the collection | type `/agent-harness:retro` (Codex: `$agent-harness:retro`) |
-| editing this file, or after a mistake this file should have prevented | Fix it in the moment with the receipt; route, don't summarize; a rule that depends on memory at the decisive moment becomes code | the `agent-instructions` skill |
+| editing this file, or after a mistake this file should have prevented | Fix it in the moment, with the receipt in the commit; route, don't summarize; a rule that depends on memory at the decisive moment becomes code | the `agent-instructions` skill |
 
 ## 1.9 This file is yours to manage
 
-This file is the context you carry into every session. You own it: edit it without asking, except removing a rule's text, which you propose and the owner decides; moving a part to `docs/` with a pointer here is an edit. Two moments call for a pass over it:
+This file is the context you carry into every session. You own it: edit it without asking, except removing a live rule, which you propose and the owner decides. Finished work, replaced rules, repeated text and history go without asking; report what went. It holds only what is true now: git keeps the rest. Two moments call for a pass over it:
 
 - **At every release:** read it top to bottom and ask of each part — is it obsolete now that the code exists? does it belong in `docs/` with a pointer here? is it needed in *every* session, or only when touching one area (then § 1.8 is its home)? what did this phase teach that the next session must know?
-- **When a mistake happens:** if the cause was something this file should have said — or said badly — fix it here, in the moment, with the receipt (date, what went wrong), so the rule carries its reason.
+- **When a mistake happens:** if the cause was something this file should have said — or said badly — fix it here, in the moment, and say in the commit what went wrong and when.
 
 **The status lives in `docs/product/plan.md`; § 2.7 carries at most three lines of it.** At each release, move the previous release's narrative to `docs/history/release-history.md` and keep only the rules it taught, in Section 1.
 
