@@ -15,7 +15,7 @@ description: "'What's the status', 'where were we', a progress report or status 
 
 - **Put RESUME first, with the work's location and how to resume.** Above it go two lines, `Initiative: <name> · running · rewritten <time>` (`shipped` once it is) and `Owner's page: <link>`; the `delegation` skill's launchers read both before a new builder starts. Name the repository or folder and branch, and the coordinating session with how to reopen it; then the last few other sessions that touched it. Give each a date and one-line summary, dropping the oldest. Resume by reopening the coordinating session and having it read `STATUS.md` first, since its memory may be stale. Start a fresh agent in that folder only when that session cannot be resumed.
 - **List RUNNING NOW with process ids, log paths and each wait.** Say what each thing is waiting on.
-- **Keep QUEUED in order so the next task needs no judgement.**
+- **Keep QUEUED in order so the next task needs no judgment.**
 - **Name why each BLOCKED item is blocked and what unblocks it.**
 - **List HELD work deliberately not shipped and who owes the decision.** The work is finished.
 - **Put questions you cannot answer yourself under AWAITING <person>.**

@@ -108,7 +108,7 @@ When the range and working tree hold nothing, or only those two steps' files, us
 
 #### Prepare the brief and handle missing CLIs
 
-**The brief states the product, its users and what the reviewer must find.** Ask what would block or break this change. Require each finding to be labelled INTRODUCED or PRE-EXISTING, with the sequence that triggers it.
+**The brief states the product, its users and what the reviewer must find.** Ask what would block or break this change. Require each finding to be labeled INTRODUCED or PRE-EXISTING, with the sequence that triggers it.
 
 Name the docs step 1 wrote, for reading as claims about code, not as the change. A claim the code contradicts is an INTRODUCED finding because later steps rely on it. Every other subject change, committed or not, is the change.
 

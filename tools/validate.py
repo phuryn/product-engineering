@@ -416,7 +416,10 @@ def check_tree():
                    if any(re.fullmatch(pl, rel) for pl in places)]
         leak = re.compile("|".join(pat for pat in LEAKS if pat not in allowed), re.IGNORECASE)
         skill_text = "skills" in p.parts or readme
-        for n, line in enumerate(p.read_text(encoding="utf-8", errors="replace").splitlines(), 1):
+        body = p.read_text(encoding="utf-8", errors="replace")
+        if rel not in ("tools/validate.py", "tools/test_validate.py"):   # they hold the words they look for
+            errors.extend(f"{rel}:{n}: British spelling {word!r}; use the American one" for n, word in british(body))
+        for n, line in enumerate(body.splitlines(), 1):
             if m := leak.search(line):
                 errors.append(f"{rel}:{n}: leak {m.group(0)!r}")
             if skill_text and (m := unresolved.search(line)):
@@ -501,6 +504,27 @@ def check_python_floor():
                     errors.append(f"{rel}:{ann.lineno}: an `X | Y` annotation fails on Python 3.9 "
                                   "without `from __future__ import annotations`")
                     break
+
+
+# American spelling, in text and code alike (owner, 2026-12-29). Common British forms only, so a word missing here can
+# slip by. SPELLING_KEPT holds other people's words and a provider's value, which stay as they were written.
+BRITISH = re.compile(
+    r"\b(?:\w*(?:behaviour|colour|favour|honour|neighbour|labour)\w*|\w*judgements?|acknowledgements?|(?:un|mis)?labell(?:ed|ing)"
+    r"|licences?|cent(?:res?|red|ring)|greys?|greyed|analys(?:ers?|ed|ing)|cancell(?:ed|ing)|catalogues?|artefacts?|whilst|learnt"
+    r"|(?:\w*(?:organ|recogn|normal|summar|serial|author|synchron|initial|apolog|custom|priorit|minim|maxim|standard|categor"
+    r"|util|visual|token|random|memor|sanit|personal|parameter|neutral|parallel))is(?:e|ed|es|ing|ation|ations|er|ers|able))\b",
+    re.IGNORECASE)
+SPELLING_KEPT = ("according to your judgement", "a coloured rail or header", '"stopReason": "cancelled"')
+
+
+def british(text):
+    """(line, word) for each British spelling outside the kept phrases."""
+    found = []
+    for n, line in enumerate(text.splitlines(), 1):
+        for kept in SPELLING_KEPT:
+            line = line.replace(kept, "")
+        found += [(n, m.group(0)) for m in BRITISH.finditer(line)]
+    return found
 
 
 def check_cli():

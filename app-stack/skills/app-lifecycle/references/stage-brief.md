@@ -75,5 +75,5 @@ Run tests against development with dedicated test accounts. Hand back each suite
 
 ## Needs a person
 
-- <Dashboard settings, accounts, numbers that are judgements — anything the builder cannot do or decide.>
+- <Dashboard settings, accounts, numbers that are judgments — anything the builder cannot do or decide.>
 ```

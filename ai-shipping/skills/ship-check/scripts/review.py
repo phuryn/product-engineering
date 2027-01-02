@@ -58,7 +58,7 @@ Usage:
     python review.py --reviewer claude ...   # force a fresh Claude Code reviewer
 
 There is deliberately NO way to pass a prompt inline. The brief goes in a file
-(a command over ~10k chars is downgraded by the permission analyser, and a
+(a command over ~10k chars is downgraded by the permission analyzer, and a
 brief in a file is better practice anyway), and --cwd is mandatory (without it
 a delegate works in the *session's* directory and can resume another repo's
 thread). Both are correctness rules that happen to also avoid a prompt.
@@ -419,7 +419,7 @@ def write_subject(cwd: Path, rng: str, net: bool = False, exclude: tuple[str, ..
     working tree too, and an untracked file is how a change goes unreviewed)."""
     def git(*a: str, env: dict | None = None, raw: bool = False) -> str:
         """raw keeps a lone carriage return, which text mode would turn into a line break.
-        The user's config can't change what the reviewer reads: colour is off (color.diff=always
+        The user's config can't change what the reviewer reads: color is off (color.diff=always
         would start every removed line with an escape code, not "-"), the big-file threshold is
         git's default (a low core.bigFileThreshold shows a text file as binary), and replace
         refs are off (a graft hides commits a push still sends)."""

@@ -2,7 +2,7 @@
 
 import unittest
 
-from validate import DATED, reference_stories
+from validate import DATED, british, reference_stories
 
 
 class DatePatternTest(unittest.TestCase):
@@ -15,6 +15,21 @@ class DatePatternTest(unittest.TestCase):
         for text in ("2.1.310", "0.169.0", "v12026-12", "20261213abc", "v2026-12", "2026-123", "2000/10s"):
             with self.subTest(text=text):
                 self.assertNotRegex(text, DATED)
+
+
+class SpellingTest(unittest.TestCase):
+    def test_british_words_are_found(self):
+        for word in ("behaviour", "Coloured", "judgement", "unlabelled", "licence", "centred", "grey", "normalised",
+                     "unrecognised", "organisation", "cancelled", "analyser", "hex_colour"):
+            with self.subTest(word=word):
+                self.assertEqual(british(f"One.\nA {word} here."), [(2, word)])
+
+    def test_american_words_and_kept_phrases_pass(self):
+        for text in ("behavior color judgment labeled license center gray normalized canceled", "aria-labelledby",
+                     "precise exercise revise promise analysis cancellation minimal authors organism",
+                     'Its "a coloured rail or header"', '`"stopReason": "cancelled"`'):
+            with self.subTest(text=text):
+                self.assertEqual(british(text), [])
 
 
 class ReferenceStoryTest(unittest.TestCase):

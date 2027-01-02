@@ -151,7 +151,7 @@ Apply the `delegation`, `test-harness`, `code-review` and `independent-review` s
 **Before release, the agent proposes optional checks for you to choose.** The release checks cover:
 
 - Docs: where strategy, segments, roles, flows, rules, integrations and legal pages are written, and whether they match code. Apply `document-app` in `check` mode and `intended-vs-implemented`. Check mode reports without rewriting. When docs and code disagree about what the product should do, you decide. Rewriting a doc to match faulty code blesses the bug.
-- Tests: what is missing, and whether each test would fail if the behaviour broke. Apply `derive-tests` in `check` mode; it reports and writes nothing. Where a test, the coverage map and a doc disagree, you decide which moves.
+- Tests: what is missing, and whether each test would fail if the behavior broke. Apply `derive-tests` in `check` mode; it reports and writes nothing. Where a test, the coverage map and a doc disagree, you decide which moves.
 - Apply the `static-audit` skill for security, performance and legal audits. Follow the `release-gate` skill for required first-release audits and later proposals.
 
 **Review everything unreleased again until the release bar holds.** The fresh reviewer already ran at each phase (§ 5), along with `code-review` where you or the plan asked for it. At release, `release-gate` reviews everything unreleased, round after round. Stop when one finds nothing introduced above low after `independent-review` § Triage, and nothing high or critical of any age.

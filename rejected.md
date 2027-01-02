@@ -19,7 +19,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **2026-10-27 · rejected.**
 - **Request:** a test-driven-development skill: tests written first at agreed seams.
 - **Reason:** what it protects is already a rule where it matters: a fix lands with a regression test whose failing half is run before the fix (the `test-harness` skill). Writing every test first makes the code the human checks; here the human checks the product.
-- **Evidence:** `test-harness`'s `receipts.md`, § A bug fix lands with a regression test run against broken behaviour (`2026-10-23`: a fix's journey check passed on the commit before it, so the fix was reverted and the assertion kept).
+- **Evidence:** `test-harness`'s `receipts.md`, § A bug fix lands with a regression test run against broken behavior (`2026-10-23`: a fix's journey check passed on the commit before it, so the fix was reverted and the assertion kept).
 - **Decided by:** the owner, accepting the comparison's recommendation.
 
 ## A glossary or domain-modeling skill
@@ -40,7 +40,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 
 ## Debugging as its own skill
 
-- **2026-10-27 · rejected, in favour of a section in `test-harness`.**
+- **2026-10-27 · rejected, in favor of a section in `test-harness`.**
 - **Request:** a separate debugging skill.
 - **Reason:** models already know that a fix should fail without the change and pass with it. The receipts show the failure is elsewhere: the agent's picture of the problem is wrong, so correct, green fixes don't move the symptom. That is one rule, now `test-harness` § When a fix doesn't land: after two such fixes, stop and get one observation that tells the explanations apart.
 - **Evidence:** `2026-08-21`, a remote-control product: four rounds of correct, green fixes, none fixing what the owner saw; `2026-08-19`: a fix tested twice against the previous night's build.
@@ -49,7 +49,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 ## An interview ("grilling") skill
 
 - **2026-12-28 · partly reopened by the owner.** `propose` now asks up to three questions before researching a new idea, about what only the owner knows, and interviews at length when asked. New evidence: a blind reader stopped at a proposal that assumed they wanted to sell. Still rejected: a skill of its own, and deciding things in an interview.
-- **2026-10-27 · rejected, in favour of `propose`.**
+- **2026-10-27 · rejected, in favor of `propose`.**
 - **Request:** a skill that interviews the builder about the open decisions before anything is built.
 - **Reason:** questions sharpen what the builder already thinks; they don't bring in what the builder doesn't know. Here the agent researches first and asks only what the evidence can't decide, inside `propose` (step 7).
 - **Evidence:** the other collection's users: "10+ questions at once is unbearable", and decisions lost between the interview, the spec and the tickets.
@@ -117,7 +117,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 - **Request:** a rule to grep every selling page when a change makes a selling sentence false, until the product has a launch list.
 - **Reason:** `ui-design`'s "Sell only what runs" already requires every selling page to read one launch list in code. A workaround teaches the wrong solution; add the list instead.
 - **Evidence:** `2026-09-20`, a live Q&A product without the list changed a plan, corrected three surfaces and left its plan summary promising a footer logo that was absent; no gate failed on the marketing strings.
-- **Decided by:** the maintaining session, as the proposing session offered to decline it in favour of the launch list.
+- **Decided by:** the maintaining session, as the proposing session offered to decline it in favor of the launch list.
 
 ## An incident-response skill, with the collection's default monitor
 
@@ -139,7 +139,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 
 - **2026-11-16 · rejected.**
 - **Request:** require reuse of the owner's tools as every plan's first option, cap work in lines or turns, or mandate another review per stage.
-- **Reason:** the coordinator chooses the phase split for agent capacity and quality. Every option carries an estimated size and what it adds to run. Reuse needs judgement, not a fixed position; stage checks stay light and phases receive the full gate and review series.
+- **Reason:** the coordinator chooses the phase split for agent capacity and quality. Every option carries an estimated size and what it adds to run. Reuse needs judgment, not a fixed position; stage checks stay light and phases receive the full gate and review series.
 - **Evidence:** a live Q&A product's first three invoice stages took 301 critical-path minutes, including 110 in full gates and 137 building. Decisions without sizes led to a build the owner called "that's too complex"; the documents moved to the accounting tool already used. On prescribing reuse first, the owner said "overcomplicates. That's common sense" and asked to trust the agent's split.
 - **Decided by:** the owner.
 
@@ -206,7 +206,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 
 - **2026-12-07 · rejected.**
 - **Request:** from its coordinator's feedback (points 56 and 57): a `/health` with one `{ok}` object per dependency a core journey needs, and a web manifest with `theme-color`, so a monitor's scan finds them; and walking the category leader's same journey on a phone before a key journey is built.
-- **Reason:** AGENTS.md rule 11. The default monitor's site scan (its source, read 7 December) asserts the top-level status for `{"status":"ok"}` and `{"ok":true}` alike, and proposes nested component assertions for either, so the new shape gains nothing; `uptime-monitoring` already gives each dependency its own check. A manifest and `theme-color` are two of several places the scan reads a colour from. The owner narrowed point 57 to the two rules taken: one product's competitor is that product's concern.
+- **Reason:** AGENTS.md rule 11. The default monitor's site scan (its source, read 7 December) asserts the top-level status for `{"status":"ok"}` and `{"ok":true}` alike, and proposes nested component assertions for either, so the new shape gains nothing; `uptime-monitoring` already gives each dependency its own check. A manifest and `theme-color` are two of several places the scan reads a color from. The owner narrowed point 57 to the two rules taken: one product's competitor is that product's concern.
 - **Evidence:** one product, one coordinator, 7 December.
 - **Reopen when:** a monitor the collection recommends reads only per-component flags.
 - **Decided by:** the maintaining session (point 56) and the owner (point 57's walk); the owner can overrule.
@@ -252,7 +252,7 @@ Each entry: the date, the request, **rejected** or **deferred**, the reason, the
 
 - **2026-12-23 · deferred.**
 - **Request:** keep and grow the guidance on automated judges of a product's outputs, as a capability or as skills of its own.
-- **Reason:** evaluation is a method of its own, and another public collection covers it well. The one capability here was too thin to follow and too specialised for most products, so it left. What stays is the part nobody can recover later: store people's verdicts on real outputs from the first version (`app-lifecycle`, Record now, automate later).
+- **Reason:** evaluation is a method of its own, and another public collection covers it well. The one capability here was too thin to follow and too specialized for most products, so it left. What stays is the part nobody can recover later: store people's verdicts on real outputs from the first version (`app-lifecycle`, Record now, automate later).
 - **Evidence:** a search of every pack found the capability's one row and section, and no other skill that used it.
 - **Reopen when:** the owner wants simplified evaluation skills of our own.
 - **Decided by:** the owner.
