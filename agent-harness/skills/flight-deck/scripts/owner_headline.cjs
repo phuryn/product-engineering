@@ -39,7 +39,8 @@ function report(status, page) {
     const said = !done ? show(m.eta, "ETA ") : done.text + (instant(done.live) ? stamp(instant(done.live)) : "") + (done.sub ? ", " + done.sub.toLowerCase() : "");
     lines.push(`  ${m.state === "done" ? "✓" : m.state === "now" ? "●" : "○"} ${m.release ? "[Release] " : ""}${name}  |  ${said}`);
     ignored(m, MILESTONE, where);
-    if (!["done", "now", "next"].includes(m.state)) warnings.push(`${where}state "${m.state}" is not one the page knows (done, now, next)`);
+    if (m.state === undefined) warnings.push(where + 'has no state; write "next"');
+    else if (!["done", "now", "next"].includes(m.state)) warnings.push(`${where}state "${m.state}" is not one the page knows (done, now, next)`);
     if (!done && !eta(m.eta)) warnings.push(where + "no ETA");
     if (!done && eta(m.eta)?.late) warnings.push(where + "its ETA has passed");
     if (done && m.go && m.release === undefined && all.some((x) => x.release)) warnings.push(where + 'finished on a go but has no "release": say "release": true with its "at" if it was one, or the phases before it look unreleased; false if it wasn\'t');

@@ -459,6 +459,12 @@ class LinuxSandboxTests(GitRepo):
                     self.assertIn(phrase, self.stderr)
                 self.assertNotIn("--model=test-model", self.stderr)
 
+    def test_sandbox_reason_skips_warnings(self):
+        probe = subprocess.CompletedProcess([], 1, "", "WARNING: config\ndenied\nWarning: config")
+        self.assertEqual(self.run_review(probe=probe), 3)
+        self.assertIn("exit 1 denied", self.stderr)
+        self.assertNotIn("Warning: config", self.stderr)
+
     def test_usage_and_sandbox_failures_print_the_same_rerun_without_codex_options(self):
         self.assertEqual(self.run_review(), 3)
         rerun = self.stderr[self.stderr.index("  Rerun the round"):]

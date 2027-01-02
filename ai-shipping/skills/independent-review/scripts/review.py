@@ -314,6 +314,10 @@ def sandbox_problem(binary: str, cwd: Path) -> str:
         sys.stderr.write("[review.py] this Codex build's `sandbox` command takes other arguments, so its sandbox wasn't checked.\n")
         return ""
     if proc.returncode:
+        for stream in (proc.stderr, proc.stdout):
+            reason = "\n".join(line for line in stream.splitlines() if not line.upper().startswith("WARNING")).strip()
+            if reason:
+                return f"exit {proc.returncode} {reason}"
         return f"exit {proc.returncode} {proc.stderr.strip() or proc.stdout.strip()}".rstrip()
     return "" if "ok" in proc.stdout.splitlines() else f"expected 'ok' on stdout, got {proc.stdout[:200]!r}"
 

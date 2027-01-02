@@ -40,6 +40,7 @@ assert.match(say({ see: [{ title: "Old", eta: "2020-01-01T10:00:00Z" }, { title:
 
 // What the page ignores or can't show right is warned about; a clean status has no warning.
 assert.deepEqual(say({ milestones: [phase("A", "now")], percent: 10 }).warnings, []);
+assert.deepEqual(say({ milestones: [{ name: "A", eta: later }] }).warnings, ['"A": has no state; write "next"']);
 const warned = report({ phase: "Old", progress: 3, milestones: [{ name: "A", state: "current", eta: "2020-01-01T10:00:00Z", owner: "x" }, { name: "B", state: "next" }, release("done")] }, page).warnings.join("\n");
 for (const part of ['"progress" is not shown', '"phase" is not shown', '"updated" is missing', 'state "current"', "ETA has passed", '"B": no ETA', '"owner" is not shown', '"at", when it went live'])
   assert(warned.includes(part), part);

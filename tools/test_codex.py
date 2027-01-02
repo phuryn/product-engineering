@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -45,6 +46,99 @@ def fake_codex(cmd, work_dir):
     return subprocess.CompletedProcess(cmd, 0, stdout="ok\n", stderr=header)
 
 
+class RunTests(unittest.TestCase):
+    HEADER = "--------\nsession id: s-1\n--------\n"
+    FAKE = r'''
+import json, sys, time
+from datetime import datetime, timezone
+from pathlib import Path
+
+mode, dash = sys.argv[1:]
+assert dash == "-"
+sys.stderr.write("--------\nsession id: s-1\n--------\n")
+sys.stderr.flush()
+if mode == "normal":
+    sys.stdout.buffer.write(b"x" * 200000 + b"\r\n\xff")
+    sys.stdout.flush()
+    sys.stdout.buffer.write(sys.stdin.buffer.read())
+    sys.exit(0)
+sys.stdin.read()
+if mode == "fail":
+    sys.stderr.write("failed\n")
+    sys.exit(7)
+if mode != "missing":
+    path = Path("sessions/2026/01/01/rollout-s-1.jsonl")
+    path.parent.mkdir(parents=True)
+    def event(kind):
+        stamp = "2000-01-01T00:00:00Z" if mode == "old" else datetime.now(timezone.utc).isoformat()
+        return json.dumps({"timestamp": stamp.replace("+00:00", "Z"), "type": "event_msg",
+                           "payload": {"type": kind, "last_agent_message": "answer"}}) + "\n"
+    with path.open("w", encoding="utf-8") as log:
+        line = event("task_complete")
+        if mode == "stuck":
+            log.write(line[:20])
+            log.flush()
+            time.sleep(0.15)
+            line = line[20:]
+        log.write(line)
+        log.flush()
+        if mode == "follow":
+            time.sleep(0.1)
+            line = event("task_started")
+            log.write(line[:20])
+            log.flush()
+            time.sleep(0.3)
+            log.write(line[20:])
+if mode in ("stuck", "partial"):
+    if mode == "partial":
+        print("actual output", end="", flush=True)
+    time.sleep(3)
+time.sleep(0.5)
+print("normal exit")
+'''
+
+    def run_fake(self, mode, prompt="go"):
+        with tempfile.TemporaryDirectory() as home, mock.patch.dict(os.environ, {"CODEX_HOME": home}), \
+                mock.patch.object(codex, "_list_leftovers"), contextlib.redirect_stderr(io.StringIO()) as err:
+            cmd = [sys.executable, "-B", "-c", self.FAKE, mode]
+            result = codex._run(cmd, Path(home), prompt, grace=0.25)
+            self.note = err.getvalue()
+            return result
+
+    def test_normal_exit_drains_output_while_writing_the_prompt(self):
+        prompt = "large\n" + "é" * 100000
+        proc = self.run_fake("normal", prompt)
+        self.assertEqual(proc.returncode, 0)
+        self.assertEqual(proc.stdout, "x" * 200000 + "\n\ufffd" + prompt)
+        self.assertEqual(proc.stderr, self.HEADER)
+        self.assertEqual(self.note, "")
+
+    def test_stops_only_after_completion_and_prefers_stdout(self):
+        for mode, answer in (("stuck", "answer"), ("partial", "actual output")):
+            with self.subTest(mode=mode):
+                start = time.monotonic()
+                proc = self.run_fake(mode)
+                self.assertTrue(0.25 <= time.monotonic() - start < 2)
+                self.assertEqual(proc.returncode, 0)
+                self.assertEqual(proc.stdout, answer)
+                self.assertEqual(proc.stderr, self.HEADER)
+                self.assertRegex(self.note, r"turn ended at \d\d:\d\d:\d\dZ")
+                self.assertIn("Stopped only codex", self.note)
+
+    def test_waits_for_follow_up_old_completion_or_missing_rollout(self):
+        for mode in ("follow", "old", "missing"):
+            with self.subTest(mode=mode):
+                proc = self.run_fake(mode)
+                self.assertEqual(proc.returncode, 0)
+                self.assertEqual(proc.stdout, "normal exit\n")
+                self.assertEqual(self.note, "")
+
+    def test_nonzero_exit_keeps_the_error(self):
+        proc = self.run_fake("fail")
+        self.assertEqual(proc.returncode, 7)
+        self.assertEqual(proc.stderr, self.HEADER + "failed\n")
+
+
 class ResumeSandboxTests(unittest.TestCase):
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
@@ -68,11 +162,16 @@ class ResumeSandboxTests(unittest.TestCase):
                     raise self.probe_result
                 return self.probe_result
             self.calls.append(cmd)
-            self.stdin = kwargs["input"]
-            return fake_codex(cmd, cwd)
+            result = fake_codex(cmd, cwd)
+            proc = mock.MagicMock(args=cmd, returncode=0)
+            proc.stdin.write.side_effect = lambda prompt: setattr(self, "stdin", prompt)
+            proc.stdout = io.TextIOWrapper(io.BytesIO(result.stdout.encode()))
+            proc.stderr = io.TextIOWrapper(io.BytesIO(result.stderr.encode()))
+            return proc
         err = io.StringIO()
         self.errors = err
         with mock.patch.object(codex.subprocess, "run", side_effect=record), \
+                mock.patch.object(codex.subprocess, "Popen", side_effect=record), \
                 mock.patch.object(sys, "argv", ["codex.py", "--cwd", str(ROOT), *args, prompt]), \
                 contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(err):
             codex.main()
@@ -111,6 +210,11 @@ class ResumeSandboxTests(unittest.TestCase):
                     self.assertIn(phrase, self.errors.getvalue())
                 self.assertEqual(self.calls, [])
                 self.assertEqual(self.marker.read_bytes(), original)
+
+    def test_sandbox_reason_skips_warnings_unless_alone(self):
+        for detail, expected in (("warning: config\ndenied", "denied"), ("WARNING: config", "WARNING: config")):
+            with mock.patch.object(codex.subprocess, "run", return_value=subprocess.CompletedProcess([], 1, "", detail)):
+                self.assertEqual(codex.sandbox_problem("codex", ROOT), "exit 1 " + expected)
 
     def test_no_check_outside_linux(self):
         for system in ("Windows", "Darwin"):

@@ -449,7 +449,7 @@ def check_review_tests():
     """The scripts' regression tests run wherever the validator does, the hosted run included. They share nothing, so
     they run side by side, four at a time."""
     commands = [(test, sys.executable, "-B") for test in (
-        "tools/test_review.py", "tools/test_codex.py", "tools/test_validate.py",
+        "tools/test_review.py", "tools/test_codex.py", "tools/test_check_budgets.py", "tools/test_validate.py",
         "product/skills/newcomer-check/scripts/test_newcomer_check.py",
         "agent-teams/skills/delegation/scripts/test_claude_agent.py")]
     node = shutil.which("node")

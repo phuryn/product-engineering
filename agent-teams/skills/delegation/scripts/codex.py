@@ -87,10 +87,15 @@ Piped, codex writes its metadata header (workdir, model, sandbox, session id)
 to stderr and the answer to stdout. The wrapper reads the model, the sandbox
 and the session id from that header, records the id, and prints the model and
 the sandbox after each run.
+If the session rollout records a completed turn and codex stays open another
+minute without a new turn, the wrapper stops only codex and returns the answer.
+On Windows it lists possible leftovers. Without a readable rollout it waits
+for codex to exit, however quiet the session.
+
 `-s SANDBOX` is an exec-level flag not valid on `exec resume`, which takes
 the sandbox as `-c sandbox_mode=...` instead. Outside a git
 repository a resume needs `--skip-git-repo-check` too, or codex refuses it and
-the wrapper falls back to a new session. Stdin must be closed (input="") or
+the wrapper falls back to a new session. Stdin must be closed after writing or
 codex hangs.
 """
 
@@ -104,7 +109,9 @@ import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import deck_check
@@ -185,6 +192,10 @@ def sandbox_problem(binary: str, cwd: Path) -> str:
         sys.stderr.write("[codex.py] this Codex build's `sandbox` command takes other arguments, so its sandbox wasn't checked.\n")
         return ""
     if proc.returncode:
+        for stream in (proc.stderr, proc.stdout):
+            reason = "\n".join(line for line in stream.splitlines() if not line.upper().startswith("WARNING")).strip()
+            if reason:
+                return f"exit {proc.returncode} {reason}"
         return f"exit {proc.returncode} {proc.stderr.strip() or proc.stdout.strip()}".rstrip()
     return "" if "ok" in proc.stdout.splitlines() else f"expected 'ok' on stdout, got {proc.stdout[:200]!r}"
 
@@ -303,16 +314,135 @@ def reported_sandbox(proc: subprocess.CompletedProcess) -> str | None:
     return header_field(proc, "sandbox")
 
 
-def _run(cmd: list[str], work_dir: Path, prompt: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [*cmd, "-"],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        input=prompt,
-        cwd=str(work_dir),
-    )
+def _wait_for_turn(proc, snapshot, started, grace):
+    """Wait for exit or a confirmed completion. A resumed rollout includes earlier turns."""
+    home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    session = rollout = complete = None
+    offset, partial = 0, b""
+    while True:
+        try:
+            proc.wait(timeout=min(1, grace / 4))
+            return None
+        except subprocess.TimeoutExpired:
+            pass
+        if not session:
+            session = reported_session(snapshot())
+            if not session:
+                continue
+            if not re.fullmatch(r"[\w-]+", session):
+                return None
+        if rollout is None:
+            rollout = next((home / "sessions").glob(f"*/*/*/*{session}*.jsonl"), None)
+            if rollout is None:
+                continue
+        with rollout.open("rb") as stream:
+            if os.fstat(stream.fileno()).st_size < offset:
+                return None  # the file was truncated, so the last completion is no longer reliable
+            stream.seek(offset)
+            for line in stream:
+                line, partial = partial + line, b""
+                if not line.endswith(b"\n"):
+                    partial = line
+                    break
+                entry = json.loads(line)
+                if entry.get("type") != "event_msg":
+                    continue
+                payload = entry["payload"]
+                if payload["type"] not in ("task_started", "task_complete"):
+                    continue
+                stamp = datetime.fromisoformat(entry["timestamp"].replace("Z", "+00:00"))
+                if stamp <= started:
+                    continue
+                complete = None
+                if payload["type"] == "task_complete":
+                    complete = stamp, payload.get("last_agent_message") or ""
+                    deadline = time.monotonic() + grace
+            offset = stream.tell()
+        if complete and not partial and time.monotonic() >= deadline:
+            return complete
+
+
+def _list_leftovers(started):
+    """A detached program's shell may already be gone. Never request command lines."""
+    script = f"""
+$ErrorActionPreference = 'Stop'
+$start = [DateTimeOffset]::Parse('{started.isoformat()}').UtcDateTime
+$end = [DateTimeOffset]::Parse('{datetime.now(timezone.utc).isoformat()}').UtcDateTime
+$all = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,Name,CreationDate
+$ids = $all.ProcessId
+$all | Where-Object {{
+    $_.CreationDate -and $_.CreationDate.ToUniversalTime() -ge $start -and
+    $_.CreationDate.ToUniversalTime() -le $end -and $ids -notcontains $_.ParentProcessId
+}} | Select-Object -First 10 | ForEach-Object {{
+    '{{0}}  {{1}}  {{2:HH:mm:ss}}Z' -f $_.ProcessId, $_.Name, $_.CreationDate.ToUniversalTime()
+}}
+"""
+    try:
+        result = subprocess.run(["powershell.exe", "-NoProfile", "-NonInteractive", "-Command", script],
+                                capture_output=True, encoding="utf-8", errors="replace", timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return
+    if not result.returncode and result.stdout.strip():
+        sys.stderr.write("[codex.py] Leftover candidates (id, name, start time) may belong to something else.\n")
+        sys.stderr.write(result.stdout)
+
+
+def _run(cmd: list[str], work_dir: Path, prompt: str, grace: float = 60) -> subprocess.CompletedProcess:
+    stdout, stderr = bytearray(), bytearray()
+
+    def read(pipe, output):
+        # read1 also saves output without a final newline when a child holds the pipe open.
+        with pipe:
+            while chunk := pipe.buffer.read1(65536):
+                output.extend(chunk)
+
+    def write():
+        try:
+            with proc.stdin:
+                proc.stdin.write(prompt)
+        except BrokenPipeError:
+            pass  # codex exited before reading the prompt
+
+    def snapshot():
+        def text(data):
+            return data.decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+        return subprocess.CompletedProcess(proc.args, proc.returncode, text(stdout), text(stderr))
+
+    started = datetime.now(timezone.utc)
+    proc = subprocess.Popen([*cmd, "-"], cwd=str(work_dir), stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, encoding="utf-8", errors="replace")
+    try:
+        threads = [threading.Thread(target=read, args=(pipe, data), daemon=True)
+                   for pipe, data in ((proc.stdout, stdout), (proc.stderr, stderr))]
+        threads.append(threading.Thread(target=write, daemon=True))
+        for thread in threads:
+            thread.start()
+        try:
+            complete = _wait_for_turn(proc, snapshot, started, grace)
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            complete = None  # unreadable rollout, wait as usual
+        stopped = complete is not None and proc.poll() is None
+        if stopped:
+            proc.kill()
+        proc.wait()
+        for thread in threads:
+            thread.join(timeout=0.25 if stopped else None)
+    except BaseException:
+        proc.kill()
+        proc.wait()
+        raise
+
+    result = snapshot()
+    if stopped:
+        stamp, message = complete
+        result.returncode = 0
+        result.stdout = result.stdout or message
+        sys.stderr.write(f"[codex.py] The turn ended at {stamp.astimezone(timezone.utc):%H:%M:%S}Z, but codex "
+                         "stayed open, probably because a program it started is still running. "
+                         "Stopped only codex and left that program running, so stop it if it isn't needed.\n")
+        if platform.system() == "Windows":
+            _list_leftovers(started)
+    return result
 
 
 def _exit_on_failure(proc: subprocess.CompletedProcess) -> subprocess.CompletedProcess:
